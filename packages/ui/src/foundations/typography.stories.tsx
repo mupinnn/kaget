@@ -38,7 +38,7 @@ function Samples({ family, styles }: { family: string; styles: string[] }) {
 
 export const Typography: StoryObj = {
   render: () => (
-    <div className="flex flex-col gap-4">
+    <div className="flex flex-col gap-12">
       <Samples family="display" styles={display} />
       <Samples family="text" styles={text} />
     </div>

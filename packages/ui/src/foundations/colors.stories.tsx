@@ -26,15 +26,15 @@ export default meta;
 
 export const Colors: StoryObj = {
   render: () => (
-    <div className="grid gap-6">
+    <div className="grid gap-20">
       {Object.entries(groups).map(([group, names]) => (
         <section key={group}>
           <h2>{group}</h2>
-          <ul className="flex flex-wrap gap-4">
+          <ul className="flex flex-wrap gap-16">
             {names.map((name) => (
               <li key={name}>
                 <div
-                  className="size-24 border border-track"
+                  className="size-[96px] border border-track"
                   style={{ background: `var(--color-${name})` }}
                 />
                 {name}

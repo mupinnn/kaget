@@ -113,6 +113,25 @@
   --text-nav--font-weight: 600;
 }
 
+/*
+ * Spacing names are pixels: `p-20` is 20px, not Tailwind's usual 80px. Clearing the base
+ * `--spacing` multiplier means a step outside this list produces no CSS.
+ */
+@theme static {
+  --spacing: initial;
+  --spacing-0: 0px;
+  --spacing-2: 2px; /* Title and subtitle stacked */
+  --spacing-4: 4px; /* Label to field, segmented control inset */
+  --spacing-6: 6px; /* Chips in a row, keypad gap */
+  --spacing-8: 8px; /* Elements inside a card */
+  --spacing-10: 10px; /* Wallet tile grid, record rows */
+  --spacing-12: 12px; /* Form screen gap between cards */
+  --spacing-14: 14px; /* Default screen gap, card side padding in forms */
+  --spacing-16: 16px; /* Card side padding in lists, nav inset from edges */
+  --spacing-20: 20px; /* Screen and hero side padding */
+  --spacing-22: 22px; /* Screen top padding */
+}
+
 @layer base {
   body {
     @apply bg-ground text-body text-ink;
