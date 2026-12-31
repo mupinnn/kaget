@@ -11,6 +11,7 @@ import { useLedger } from "../../data/queries";
 import { useForms } from "../../lib/forms";
 import { useMoney } from "../../lib/money";
 import { useToday } from "../../lib/today";
+import { ReachedActions } from "./reached-actions";
 
 const LATEST = 6;
 
@@ -46,7 +47,9 @@ export function GoalDetail({ goal }: { goal: Goal }) {
         </div>
       </BalanceHero>
       <p className="text-caption text-muted">
-        {!reached && "Locked from spending. You can withdraw any time."}
+        {reached
+          ? "Your money is unlocked. What would you like to do?"
+          : "Locked from spending. You can withdraw any time."}
         {plan.length > 0 && <span className="block">{plan.join(" · ")}</span>}
       </p>
       <Section
@@ -86,8 +89,17 @@ export function GoalDetail({ goal }: { goal: Goal }) {
         </Section>
       )}
       <div className="flex flex-col gap-10 md:mt-auto md:pt-14">
-        <Button onClick={() => forms.open("add-to-goal", { id: goal.id })}>Add to goal</Button>
-        {held > 0 && (
+        {reached && <ReachedActions goal={goal} />}
+        {/* Finish or keep a reached goal first. */}
+        {(!reached || goal.keep) && (
+          <Button
+            variant={reached ? "add" : "primary"}
+            onClick={() => forms.open("add-to-goal", { id: goal.id })}
+          >
+            Add to goal
+          </Button>
+        )}
+        {held > 0 && (!reached || goal.keep) && (
           <Button variant="dark" onClick={() => forms.open("withdraw", { id: goal.id })}>
             Withdraw
           </Button>

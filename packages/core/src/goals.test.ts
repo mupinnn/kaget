@@ -1,6 +1,7 @@
 import { expect, test } from "vitest";
-import { addGoal, addToGoal, archiveGoal, editGoal, withdraw } from "./goals";
+import { addGoal, addToGoal, archiveGoal, buyGoal, editGoal, withdraw } from "./goals";
 import { activeGoals, type Goal, goalStatus, type Ledger, walletBalance } from "./ledger";
+import { removeRecord } from "./records";
 import { assertSound, Refusal } from "./rules";
 import { sampleLedger } from "./sample";
 
@@ -55,4 +56,31 @@ test("withdraws into a wallet without goal money", () => {
   assertSound(ledger);
   expect(walletBalance(ledger, "cash").free).toBe(1040_00);
   expect(() => withdraw(ledger, "laptop", { amount: 1, to: "cash", date })).toThrow(Refusal);
+});
+
+test("buying moves the money to the paying wallet and ends the goal", () => {
+  const before = sampleLedger();
+  const input = { walletId: "main", amount: 850_00, date, note: "" };
+  const ledger = buyGoal(before, "laptop", input);
+  assertSound(ledger);
+  expect(activeGoals(ledger).map(({ id }) => id)).toEqual(["emergency"]);
+  // $400 was there, $450 came from Second Bank and the last $50 is free there.
+  expect(walletBalance(ledger, "main")).toMatchObject({ balance: 2000_00, free: 1620_00 });
+  expect(walletBalance(ledger, "second")).toMatchObject({ balance: 1200_00, free: 352_00 });
+
+  // Deleting the purchase opens the goal again, with the money where it is now.
+  const purchase = ledger.records.find((record) => record.type === "expense" && record.goalId);
+  const undone = removeRecord(ledger, purchase?.id ?? "");
+  assertSound(undone);
+  const status = goalStatus(undone, goalOf(undone, "laptop"));
+  expect(status.held).toBe(900_00);
+  expect(Object.fromEntries(status.wallets)).toEqual({ main: 850_00, second: 50_00 });
+});
+
+test("a purchase above the goal uses free money, but not more", () => {
+  const input = { walletId: "second", amount: 1200_00, date, note: "" };
+  const ledger = buyGoal(sampleLedger(), "laptop", input);
+  assertSound(ledger);
+  expect(walletBalance(ledger, "second").free).toBe(2_00);
+  expect(() => buyGoal(sampleLedger(), "laptop", { ...input, amount: 1203_00 })).toThrow(Refusal);
 });

@@ -1,5 +1,6 @@
 import {
   activeWallets,
+  type Expense,
   type Goal,
   type GoalMove,
   goalStatus,
@@ -8,6 +9,7 @@ import {
   type Transfer,
 } from "./ledger";
 import type { DateKey } from "./month";
+import { saveRecord } from "./records";
 import { Refusal } from "./rules";
 import { newId, nextOrder } from "./setup";
 
@@ -124,4 +126,66 @@ export function withdraw(
     records: [...ledger.records, ...transfers],
     goalMoves: [...ledger.goalMoves, ...moves],
   };
+}
+
+/** The user reached the target but isn't done saving, so stop asking what to do. */
+export const keepGoal = (ledger: Ledger, id: string): Ledger =>
+  updateGoal(ledger, id, (goal) => ({ ...goal, keep: true }));
+
+/**
+ * Records the purchase a goal was for, and ends the goal. Money held in other wallets is transferred
+ * to the paying one first. What the purchase doesn't need becomes free where it is, and what the
+ * goal can't pay comes from free money.
+ */
+export function buyGoal(
+  ledger: Ledger,
+  id: string,
+  input: { walletId: string; amount: number; date: DateKey; note: string },
+): Ledger {
+  const goal = ledger.goals.find((row) => row.id === id);
+  if (!goal) throw new Refusal({ code: "invalid", message: "This goal no longer exists." });
+
+  const { walletId, date } = input;
+  const paid = Math.min(input.amount, goalStatus(ledger, goal).held);
+  const records: Transfer[] = [];
+  const moves: GoalMove[] = [];
+  const move = (wallet: string, amount: number, recordId: string) =>
+    moves.push({ id: newId(), goalId: id, walletId: wallet, amount, date, recordId });
+
+  for (const take of withdrawPlan(ledger, goal, paid, walletId)) {
+    if (take.walletId === walletId) continue;
+    const transfer: Transfer = {
+      id: newId(),
+      type: "transfer",
+      date,
+      createdAt: Date.now(),
+      walletId: take.walletId,
+      toWalletId: walletId,
+      amount: take.amount,
+      fee: 0,
+      note: "",
+      goalId: id,
+    };
+    records.push(transfer);
+    // Still goal money, now in the paying wallet.
+    move(take.walletId, -take.amount, transfer.id);
+    move(walletId, take.amount, transfer.id);
+  }
+
+  const expense: Expense = {
+    id: newId(),
+    type: "expense",
+    date,
+    createdAt: Date.now(),
+    walletId,
+    amount: input.amount,
+    note: input.note.trim() || goal.name,
+    goalId: id,
+  };
+  if (paid > 0) move(walletId, -paid, expense.id);
+
+  // The goal ends first, so its money is there for the expense.
+  const ended = archiveGoal({ ...ledger, records: [...ledger.records, ...records] }, id, date);
+  const saved = saveRecord(ended, expense);
+  return { ...saved, goalMoves: [...saved.goalMoves, ...moves] };
 }

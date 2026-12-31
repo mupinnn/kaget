@@ -58,3 +58,36 @@ test("withdraws into another wallet and records the transfer", async ({ page }) 
   await page.getByRole("button", { name: "Cash", exact: true }).click();
   await expect(page.getByText("Transfer from Main Bank")).toBeVisible();
 });
+
+test("records the purchase of a reached goal", async ({ page }) => {
+  await setUp(page, {
+    wallets: [
+      ["Main Bank", "1000"],
+      ["Cash", "100"],
+    ],
+  });
+  await page.goto("/goals?form=goal");
+  await page.getByLabel("Goal name").fill("Bike");
+  await page.getByLabel("Target amount").fill("300");
+  await page.getByRole("button", { name: "Add first money" }).click();
+  await page.getByRole("spinbutton", { name: "Main Bank" }).fill("250");
+  await page.getByRole("spinbutton", { name: "Cash" }).fill("50");
+  await page.getByRole("button", { name: "Lock $300" }).click();
+
+  await page.getByRole("button", { name: "Bike" }).click();
+  await page.getByRole("button", { name: "Keep it set aside" }).click();
+  await expect(page.getByRole("button", { name: "Keep it set aside" })).toBeHidden();
+  await page.getByRole("button", { name: "I bought it" }).click();
+  await expect(page.getByText(/^Move \$50 from Cash to Main Bank in real life/)).toBeVisible();
+  await page.getByRole("button", { name: "Record $300" }).click();
+  await expect(page.getByRole("heading", { name: "No goals yet" })).toBeVisible();
+
+  // Deleting the purchase brings the goal back.
+  await page.getByRole("link", { name: "Records" }).click();
+  await page.getByRole("button", { name: "Bike" }).click();
+  await page.getByRole("button", { name: "Delete" }).click();
+  await page.getByRole("button", { name: "Delete record" }).click();
+  await expect(page.getByRole("button", { name: "Bike" })).toBeHidden();
+  await page.getByRole("link", { name: "Goals" }).click();
+  await expect(page.getByText("Goal reached · from Main Bank")).toBeVisible();
+});
