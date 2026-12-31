@@ -3,6 +3,16 @@ import { setUp } from "./app";
 
 const record = (page: Page) => page.getByRole("dialog", { name: "Record" });
 
+async function addBudget(page: Page, name: string, amount: string, wallet: string) {
+  await page.goto("/budgets?form=budget");
+  await page.getByLabel("Budget name").fill(name);
+  await page.getByLabel("Amount each month").fill(amount);
+  await page.getByRole("button", { name: "Choose wallets" }).click();
+  await page.getByRole("spinbutton", { name: wallet }).fill(amount);
+  await page.getByRole("button", { name: `Set aside $${amount}` }).click();
+  await expect(page.getByRole("dialog")).toBeHidden();
+}
+
 test("records income with a new source", async ({ page }) => {
   await setUp(page);
   await page.getByRole("link", { name: "Record", exact: true }).click();
@@ -19,4 +29,47 @@ test("records income with a new source", async ({ page }) => {
   await page.getByRole("button", { name: "Main Bank" }).click();
   await expect(page.getByText("Tutoring")).toBeVisible();
   await expect(page.getByText("+$250.50")).toBeVisible();
+});
+
+test("an expense goes over budget, borrows from a budget, then needs a goal", async ({ page }) => {
+  await setUp(page, { wallets: [["Main Bank", "500"]] });
+  await addBudget(page, "Food", "100", "Main Bank");
+  await addBudget(page, "Fun", "100", "Main Bank");
+  await page.goto("/goals?form=goal");
+  await page.getByLabel("Goal name").fill("Trip");
+  await page.getByLabel("Target amount").fill("900");
+  await page.getByRole("button", { name: "Add first money" }).click();
+  await page.getByRole("spinbutton", { name: "Main Bank" }).fill("200");
+  await page.getByRole("button", { name: "Lock $200" }).click();
+  await expect(page.getByRole("dialog")).toBeHidden();
+
+  // $100 budgeted and $100 free, so $150 is $50 over.
+  await page.goto("/budgets?form=record");
+  await record(page).getByLabel("Amount").fill("150");
+  await expect(record(page).getByText("$50 over budget, taken from free money")).toBeVisible();
+
+  // $250 also needs $50 from Fun.
+  await record(page).getByLabel("Amount").fill("250");
+  await expect(record(page).getByText("Needs $50 from another budget")).toBeVisible();
+  await record(page).getByRole("button", { name: "Save expense" }).click();
+  await expect(record(page).getByText("Use budgeted money?")).toBeVisible();
+  await record(page).getByRole("checkbox", { name: "Fun" }).check({ force: true });
+  await expect(record(page).getByText("$100 now, $50 after")).toBeVisible();
+
+  // $350 is $50 more than everything outside the goal.
+  await record(page).getByRole("button", { name: "Change the expense" }).click();
+  await record(page).getByLabel("Amount").fill("350");
+  await record(page).getByRole("button", { name: "Save expense" }).click();
+  await expect(record(page).getByText("Not enough free money")).toBeVisible();
+  await record(page).getByRole("button", { name: "Withdraw $50 from Trip" }).click();
+  await record(page).getByRole("button", { name: "Withdraw $50", exact: true }).click();
+
+  // The expense is still there, and now the budgets can cover it.
+  await expect(record(page).getByRole("button", { name: "Save expense" })).toBeVisible();
+  await expect(record(page).getByLabel("Amount")).toHaveValue("$350");
+  await record(page).getByRole("button", { name: "Save expense" }).click();
+  await record(page).getByRole("checkbox", { name: "Fun" }).check({ force: true });
+  await record(page).getByRole("button", { name: "Save expense" }).click();
+  await expect(record(page)).toBeHidden();
+  await expect(page.getByRole("main").getByText("$250 over")).toBeVisible();
 });
