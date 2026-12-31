@@ -1,0 +1,45 @@
+import { expect, test } from "@playwright/test";
+import { setUp } from "./app";
+
+test("adds, corrects and deletes a wallet", async ({ page }) => {
+  await setUp(page);
+  await page.getByRole("link", { name: "Wallets" }).click();
+  await page.getByRole("button", { name: "Add wallet" }).click();
+
+  const form = page.getByRole("dialog", { name: "New wallet" });
+  await form.getByLabel("Wallet name").fill("Cash");
+  await form.getByText("Cash", { exact: true }).click();
+  await form.getByLabel("Opening balance").fill("180");
+  // Enter saves.
+  await form.getByLabel("Opening balance").press("Enter");
+  await expect(form).toBeHidden();
+  await expect(page.getByRole("main").getByText("$1,180", { exact: true })).toBeVisible();
+
+  await page.getByRole("button", { name: "Cash", exact: true }).click();
+  await expect(page).toHaveURL(/\/wallets\/.+/);
+  await page.getByRole("button", { name: "Edit wallet" }).click();
+  await page.getByLabel("Current balance").fill("150");
+  await page.getByRole("button", { name: "Save wallet" }).click();
+  await expect(page.getByText("Balance adjustment")).toBeVisible();
+  await expect(page.getByText("−$30.00")).toBeVisible();
+
+  await page.getByRole("button", { name: "Edit wallet" }).click();
+  await page.getByRole("button", { name: "Delete wallet" }).click();
+  await page.getByRole("alertdialog").getByRole("button", { name: "Delete wallet" }).click();
+  await expect(page.getByRole("button", { name: "Cash", exact: true })).toBeHidden();
+  await expect(page.getByText("Total in 1 wallet")).toBeVisible();
+});
+
+test("shows a wallet on its own screen on a phone", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await setUp(page);
+  await page.goto("/wallets");
+  await page.getByRole("button", { name: "Main Bank" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Main Bank" })).toBeVisible();
+  await page.getByRole("button", { name: "Edit wallet" }).click();
+  await expect(page.getByRole("dialog", { name: "Edit wallet" })).toBeVisible();
+  await page.goBack();
+  await expect(page.getByRole("dialog")).toBeHidden();
+  await page.getByRole("button", { name: "Back" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Wallets" })).toBeVisible();
+});

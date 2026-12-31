@@ -3,17 +3,22 @@ import { Dialog } from "@kaget/ui/dialog";
 import type { ComponentType } from "react";
 import { useLedger } from "../../data/queries";
 import { type FormName, type FormSearch, useForms } from "../../lib/forms";
+import { useIsMobile } from "../../lib/media";
+import { WalletForm } from "../wallets/wallet-form";
 
 type FormEntry = {
   title: (search: FormSearch, ledger: Ledger) => string;
   Component: ComponentType;
 };
 
-const forms: Partial<Record<FormName, FormEntry>> = {};
+const forms: Partial<Record<FormName, FormEntry>> = {
+  wallet: { title: ({ id }) => (id ? "Edit wallet" : "New wallet"), Component: WalletForm },
+};
 
 /** Shows the form named in the URL: full screen under 768px, a dialog above. */
 export function FormHost() {
   const ledger = useLedger();
+  const mobile = useIsMobile();
   const { search, close } = useForms();
   const entry = search.form && forms[search.form];
 
@@ -23,6 +28,10 @@ export function FormHost() {
       onOpenChange={(details) => !details.open && close()}
       // A stray click shouldn't throw away what was typed.
       closeOnInteractOutside={false}
+      // On a phone this would open the keyboard over the form.
+      initialFocusEl={
+        mobile ? undefined : () => document.querySelector<HTMLElement>("form input[type=text]")
+      }
       title={entry?.title(search, ledger) ?? ""}
     >
       {entry && <entry.Component key={`${search.form}-${search.id}`} />}
