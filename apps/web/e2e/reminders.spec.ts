@@ -1,5 +1,22 @@
-import { chromium, expect, test } from "@playwright/test";
+import { chromium, expect, type Page, test } from "@playwright/test";
 import { setUp } from "./app";
+
+const savedSettings = (page: Page) =>
+  page.evaluate(
+    () =>
+      new Promise((resolve, reject) => {
+        const opening = indexedDB.open("kaget");
+        opening.onerror = () => reject(opening.error);
+        opening.onsuccess = () => {
+          const reading = opening.result
+            .transaction("settings")
+            .objectStore("settings")
+            .get("settings");
+          reading.onsuccess = () => resolve(reading.result);
+          reading.onerror = () => reject(reading.error);
+        };
+      }),
+  );
 
 test("explains why reminders are off when KaGet isn't installed", async ({ page }) => {
   await setUp(page);
@@ -29,7 +46,8 @@ test("shows a reminder when nothing was recorded", async ({ baseURL }) => {
     });
     await page.goto("/settings");
     await page.getByText("Daily reminder to record").click();
-    await expect(page.getByRole("switch", { name: "Daily reminder to record" })).toBeChecked();
+    // The checkbox flips at the click, before it is saved, so look at what the worker will read.
+    await expect.poll(() => savedSettings(page)).toMatchObject({ remindDaily: true });
 
     const registration = new Promise<string>((resolve) => {
       client.on("ServiceWorker.workerRegistrationUpdated", ({ registrations }) => {
