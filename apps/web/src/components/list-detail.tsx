@@ -18,6 +18,16 @@ export type ListDetailProps = {
   children?: ReactNode;
 };
 
+/** Fills the panel beside the list until something is picked. */
+export function NothingSelected({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <div className="flex flex-1 flex-col items-center justify-center gap-4 rounded-card border border-outline-dashed border-dashed p-20 text-center text-muted">
+      <b className="font-display text-section text-ink">{title}</b>
+      {children}
+    </div>
+  );
+}
+
 /**
  * A list with the detail of one item: on its own screen under 768px, in a drawer up to 1200px and
  * beside the list above that.

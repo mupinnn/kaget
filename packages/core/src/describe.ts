@@ -71,3 +71,49 @@ export function recordsOf(ledger: Ledger, walletId: string): LedgerRecord[] {
     )
     .sort(byNewest);
 }
+
+export type MonthTotals = {
+  expenses: number;
+  income: number;
+  transfers: number;
+  fees: number;
+  adjustments: number;
+};
+
+/** What was recorded in one month. */
+export function monthTotals(ledger: Ledger, month: MonthKey): MonthTotals {
+  const starts = ledger.settings?.monthStarts ?? [];
+  const totals = { expenses: 0, income: 0, transfers: 0, fees: 0, adjustments: 0 };
+  for (const record of ledger.records) {
+    if (monthOf(record.date, starts) !== month) continue;
+    switch (record.type) {
+      case "expense":
+        totals.expenses += record.amount;
+        break;
+      case "income":
+        totals.income += record.amount;
+        break;
+      case "transfer":
+        totals.transfers += record.amount;
+        totals.fees += record.fee;
+        break;
+      case "adjustment":
+        totals.adjustments += record.amount;
+    }
+  }
+  return totals;
+}
+
+/** Everything a search should find a record by, in lower case. */
+export function searchText(ledger: Ledger, record: LedgerRecord): string {
+  const wallets = [walletName(ledger, record.walletId)];
+  const words = [recordTitle(ledger, record), record.note];
+  if (record.type === "expense") {
+    words.push(...budgetNames(ledger, record), ...(record.items ?? []).map((item) => item.name));
+  } else if (record.type === "income") {
+    words.push(record.source);
+  } else if (record.type === "transfer") {
+    wallets.push(walletName(ledger, record.toWalletId));
+  }
+  return [...words, ...wallets].join(" ").toLowerCase();
+}

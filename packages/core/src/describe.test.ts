@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { effectOn, recordsOf, recordTitle } from "./describe";
+import { effectOn, monthTotals, recordsOf, recordTitle, searchText, spendingOf } from "./describe";
 import type { Expense, Transfer } from "./ledger";
 import { sampleLedger } from "./sample";
 
@@ -31,4 +31,35 @@ test("a transfer counts for both wallets", () => {
   expect(effectOn(transfer, "cash")).toBe(60_00);
   const next = { ...ledger, records: [...ledger.records, transfer] };
   expect(recordsOf(next, "cash").map((record) => record.id)).toEqual(["t", "r4"]);
+});
+
+test("adds up a month", () => {
+  const next = { ...ledger, records: [...ledger.records, transfer] };
+  expect(monthTotals(next, "2027-01")).toEqual({
+    expenses: 1177_00,
+    income: 0,
+    transfers: 60_00,
+    fees: 1_00,
+    adjustments: 0,
+  });
+  expect(monthTotals(next, "2027-02").expenses).toBe(0);
+  expect(spendingOf(ledger, "food", "2027-01").map(({ record }) => record.id)).toEqual([
+    "r2",
+    "r1",
+  ]);
+});
+
+test("search finds items, budgets and wallets", () => {
+  const split: Expense = {
+    ...base,
+    id: "s",
+    type: "expense",
+    walletId: "main",
+    amount: 3,
+    place: "City Mart",
+    items: [{ id: "i", name: "Soap", amount: 3, budgetId: "fun" }],
+  };
+  expect(searchText(ledger, split)).toContain("soap");
+  expect(searchText(ledger, split)).toContain("fun");
+  expect(searchText(ledger, transfer)).toContain("cash");
 });

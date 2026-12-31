@@ -1,23 +1,14 @@
-import { Button } from "@kaget/ui/button";
-import { EmptyState } from "@kaget/ui/empty-state";
-import { NoRecordsIllustration } from "@kaget/ui/illustrations";
-import { createFileRoute } from "@tanstack/react-router";
-import { Page } from "../components/page";
-import { useForms } from "../lib/forms";
+import { createFileRoute, useParams } from "@tanstack/react-router";
+import { RecordsPage } from "../features/records/records-page";
 
-export const Route = createFileRoute("/records")({ component: RecordsPage });
+export const Route = createFileRoute("/records")({
+  validateSearch: (search: Record<string, unknown>): { q?: string } =>
+    typeof search.q === "string" && search.q ? { q: search.q } : {},
+  component: RecordsRoute,
+});
 
-function RecordsPage() {
-  const forms = useForms();
-
-  return (
-    <Page title="Records">
-      <EmptyState
-        illustration={<NoRecordsIllustration className="w-[300px]" />}
-        title="Nothing recorded yet"
-        description="Your expenses, income and transfers will show here."
-        action={<Button onClick={() => forms.open("record")}>Record something</Button>}
-      />
-    </Page>
-  );
+function RecordsRoute() {
+  const { recordId } = useParams({ strict: false });
+  const { q } = Route.useSearch();
+  return <RecordsPage recordId={recordId} query={q} />;
 }

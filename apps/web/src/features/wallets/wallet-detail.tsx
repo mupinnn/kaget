@@ -13,8 +13,10 @@ import { formatDate } from "@kaget/core/month";
 import { BalanceHero } from "@kaget/ui/balance-hero";
 import { List, ListRow } from "@kaget/ui/list-row";
 import { cn } from "@kaget/utils/cn";
+import { useNavigate } from "@tanstack/react-router";
 import type { ReactNode } from "react";
 import { Section } from "../../components/section";
+import { TextLink } from "../../components/text-link";
 import { useLedger } from "../../data/queries";
 import { useMoney } from "../../lib/money";
 import { useToday } from "../../lib/today";
@@ -32,6 +34,7 @@ export function WalletDetail({ wallet, action }: { wallet: Wallet; action: React
   const ledger = useLedger();
   const { format } = useMoney();
   const today = useToday();
+  const navigate = useNavigate();
   const balance = walletBalance(ledger, wallet.id);
 
   const budgets = ledger.budgets
@@ -111,13 +114,23 @@ export function WalletDetail({ wallet, action }: { wallet: Wallet; action: React
         </List>
       </Section>
       {latest.length > 0 && (
-        <Section title="Latest">
+        <Section
+          title="Latest"
+          action={
+            <TextLink to="/records" search={{ q: wallet.name }}>
+              See all
+            </TextLink>
+          }
+        >
           <List className="md:p-0">
             {latest.map((record) => {
               const effect = effectOn(record, wallet.id);
               return (
                 <ListRow
                   key={record.id}
+                  onClick={() =>
+                    navigate({ to: "/records/$recordId", params: { recordId: record.id } })
+                  }
                   title={
                     record.type !== "transfer"
                       ? recordTitle(ledger, record)

@@ -7,7 +7,7 @@ import { FirstWalletIllustration } from "@kaget/ui/illustrations";
 import { cardOutline, OpenButton } from "@kaget/ui/open-button";
 import { cn } from "@kaget/utils/cn";
 import { useNavigate } from "@tanstack/react-router";
-import { ListDetail } from "../../components/list-detail";
+import { ListDetail, NothingSelected } from "../../components/list-detail";
 import { Page } from "../../components/page";
 import { TextButton } from "../../components/text-button";
 import { useLedger } from "../../data/queries";
@@ -52,10 +52,9 @@ export function WalletsPage({ walletId }: { walletId?: string }) {
         <>
           <h2 className="font-display text-header-title">All wallets</h2>
           <BalanceHero label={`Free in ${count}`} amount={format(total.free)} />
-          <p className="m-auto text-center text-muted">
-            <b className="block text-ink">No wallet selected</b>
+          <NothingSelected title="No wallet selected">
             Pick a wallet to see where its money belongs.
-          </p>
+          </NothingSelected>
         </>
       }
       list={

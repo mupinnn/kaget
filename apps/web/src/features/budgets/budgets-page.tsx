@@ -9,7 +9,7 @@ import { NoBudgetsIllustration } from "@kaget/ui/illustrations";
 import { LogoMarkCalm } from "@kaget/ui/logo";
 import { cn } from "@kaget/utils/cn";
 import { useNavigate } from "@tanstack/react-router";
-import { ListDetail } from "../../components/list-detail";
+import { ListDetail, NothingSelected } from "../../components/list-detail";
 import { Page } from "../../components/page";
 import { useLedger } from "../../data/queries";
 import { useForms } from "../../lib/forms";
@@ -73,10 +73,9 @@ export function BudgetsPage({ budgetId }: { budgetId?: string }) {
                 : "No budget is over"
             }
           />
-          <p className="m-auto text-center text-muted">
-            <b className="block text-ink">No budget selected</b>
+          <NothingSelected title="No budget selected">
             Pick a budget to see which wallets it uses.
-          </p>
+          </NothingSelected>
         </>
       }
       list={

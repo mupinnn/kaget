@@ -7,7 +7,7 @@ import { GoalCard } from "@kaget/ui/goal-card";
 import { NoGoalsIllustration } from "@kaget/ui/illustrations";
 import { cn } from "@kaget/utils/cn";
 import { useNavigate } from "@tanstack/react-router";
-import { ListDetail } from "../../components/list-detail";
+import { ListDetail, NothingSelected } from "../../components/list-detail";
 import { Page } from "../../components/page";
 import { useLedger } from "../../data/queries";
 import { useForms } from "../../lib/forms";
@@ -51,10 +51,9 @@ export function GoalsPage({ goalId }: { goalId?: string }) {
             amount={format(sum(rows.map(({ status }) => status.remaining)))}
             caption={`for ${count}`}
           />
-          <p className="m-auto text-center text-muted">
-            <b className="block text-ink">No goal selected</b>
+          <NothingSelected title="No goal selected">
             Pick a goal to see where its money is held.
-          </p>
+          </NothingSelected>
         </>
       }
       list={

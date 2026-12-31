@@ -94,3 +94,32 @@ test("records a transfer of free money on a phone", async ({ page }) => {
   await expect(page.getByText("Total in 2 wallets")).toBeVisible();
   await expect(page.getByText("$99", { exact: true })).toBeVisible();
 });
+
+test("searches and filters records", async ({ page }) => {
+  await setUp(page);
+  for (const [type, amount, note] of [
+    ["expense", "32", "Green Market"],
+    ["income", "100", "Refund"],
+  ]) {
+    await page.goto(`/records?form=record&type=${type}`);
+    await record(page)
+      .getByLabel("Amount")
+      .fill(amount as string);
+    await record(page)
+      .getByLabel("Note, optional")
+      .fill(note as string);
+    await record(page).getByLabel("Note, optional").press("Enter");
+    await expect(record(page)).toBeHidden();
+  }
+
+  const rows = page.getByRole("table", { name: "Records" }).getByRole("row");
+  await expect(rows).toHaveCount(3);
+  await page.getByText("Income", { exact: true }).first().click();
+  await expect(rows).toHaveCount(2);
+  await page.getByText("All", { exact: true }).click();
+  await page.getByLabel("Search records").fill("green");
+  await page.getByRole("button", { name: "Green Market" }).click();
+  await expect(page.getByRole("complementary", { name: "Expense" })).toContainText("−$32.00");
+  await page.getByLabel("Search records").fill("nothing");
+  await expect(page.getByText("No records match.")).toBeVisible();
+});

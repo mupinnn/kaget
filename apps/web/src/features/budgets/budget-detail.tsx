@@ -6,8 +6,10 @@ import { BalanceHero } from "@kaget/ui/balance-hero";
 import { Button } from "@kaget/ui/button";
 import { List, ListRow } from "@kaget/ui/list-row";
 import { ProgressBar } from "@kaget/ui/progress-bar";
+import { useNavigate } from "@tanstack/react-router";
 import { Section } from "../../components/section";
 import { TextButton } from "../../components/text-button";
+import { TextLink } from "../../components/text-link";
 import { useLedger } from "../../data/queries";
 import { useForms } from "../../lib/forms";
 import { useMoney } from "../../lib/money";
@@ -20,6 +22,7 @@ export function BudgetDetail({ budget }: { budget: Budget }) {
   const { format, currency } = useMoney();
   const { month, today, daysLeft } = useMonth();
   const forms = useForms();
+  const navigate = useNavigate();
   const status = budgetStatus(ledger, budget.id, month);
   const spending = spendingOf(ledger, budget.id, month).slice(0, LATEST);
   const over = Math.max(0, -status.left);
@@ -102,11 +105,21 @@ export function BudgetDetail({ budget }: { budget: Budget }) {
         </p>
       )}
       {spending.length > 0 && (
-        <Section title="Spending">
+        <Section
+          title="Spending"
+          action={
+            <TextLink to="/records" search={{ q: budget.name }}>
+              See all
+            </TextLink>
+          }
+        >
           <List className="md:p-0">
             {spending.map(({ record, amount }) => (
               <ListRow
                 key={record.id}
+                onClick={() =>
+                  navigate({ to: "/records/$recordId", params: { recordId: record.id } })
+                }
                 title={recordTitle(ledger, record)}
                 subtitle={`${record.date === today ? "Today" : formatDate(record.date, today)} · ${walletName(ledger, record.walletId)}`}
                 amount={format(-amount, { cents: "always" })}
