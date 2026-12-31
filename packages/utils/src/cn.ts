@@ -17,6 +17,7 @@ const twMerge = extendTailwindMerge({
         "sheet-out",
         "drawer-in",
         "drawer-out",
+        "skeleton",
       ],
       spacing: ["touch", "field", "button", "row", "fab", "nav"],
       shadow: ["hero"],
