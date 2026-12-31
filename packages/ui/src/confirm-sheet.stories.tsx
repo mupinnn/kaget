@@ -1,12 +1,13 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, fn, screen, waitFor } from "storybook/test";
+import { settled } from "../.storybook/settled";
 import { ConfirmSheet } from "./confirm-sheet";
 
 const meta = {
   component: ConfirmSheet,
   args: {
     open: true,
-    onClose: fn(),
+    onOpenChange: fn(),
     onConfirm: fn(),
     title: "Delete this goal?",
     description: "$900 returns to free money in Main Bank and Second Bank.",
@@ -23,6 +24,7 @@ export const Mobile: Story = {
   globals: { viewport: { value: "mobile" } },
   play: async ({ args, userEvent }) => {
     const sheet = screen.getByRole("alertdialog", { name: "Delete this goal?" });
+    await settled();
     await expect(sheet.getBoundingClientRect().bottom).toBe(window.innerHeight);
     // The safe choice is the one Enter would press.
     const cancel = screen.getByRole("button", { name: "Keep it" });
@@ -30,10 +32,10 @@ export const Mobile: Story = {
 
     await userEvent.click(screen.getByRole("button", { name: "Delete goal" }));
     await expect(args.onConfirm).toHaveBeenCalledOnce();
-    await expect(args.onClose).not.toHaveBeenCalled();
+    await expect(args.onOpenChange).not.toHaveBeenCalled();
 
     await userEvent.click(cancel);
-    await expect(args.onClose).toHaveBeenCalledOnce();
+    await expect(args.onOpenChange).toHaveBeenCalledExactlyOnceWith({ open: false });
   },
 };
 
