@@ -18,6 +18,7 @@ import { Route as SettingsRouteImport } from './routes/settings'
 import { Route as SetupRouteImport } from './routes/setup'
 import { Route as WalletsRouteImport } from './routes/wallets'
 import { Route as BudgetsBudgetIdRouteImport } from './routes/budgets.$budgetId'
+import { Route as BudgetsHistoryRouteImport } from './routes/budgets_.history'
 import { Route as GoalsGoalIdRouteImport } from './routes/goals.$goalId'
 import { Route as RecordsRecordIdRouteImport } from './routes/records.$recordId'
 import { Route as WalletsWalletIdRouteImport } from './routes/wallets.$walletId'
@@ -67,6 +68,11 @@ const BudgetsBudgetIdRoute = BudgetsBudgetIdRouteImport.update({
   path: '/$budgetId',
   getParentRoute: () => BudgetsRoute,
 } as any)
+const BudgetsHistoryRoute = BudgetsHistoryRouteImport.update({
+  id: '/budgets_/history',
+  path: '/budgets/history',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const GoalsGoalIdRoute = GoalsGoalIdRouteImport.update({
   id: '/$goalId',
   path: '/$goalId',
@@ -93,6 +99,7 @@ export interface FileRoutesByFullPath {
   '/setup': typeof SetupRoute
   '/wallets': typeof WalletsRouteWithChildren
   '/budgets/$budgetId': typeof BudgetsBudgetIdRoute
+  '/budgets/history': typeof BudgetsHistoryRoute
   '/goals/$goalId': typeof GoalsGoalIdRoute
   '/records/$recordId': typeof RecordsRecordIdRoute
   '/wallets/$walletId': typeof WalletsWalletIdRoute
@@ -107,6 +114,7 @@ export interface FileRoutesByTo {
   '/setup': typeof SetupRoute
   '/wallets': typeof WalletsRouteWithChildren
   '/budgets/$budgetId': typeof BudgetsBudgetIdRoute
+  '/budgets/history': typeof BudgetsHistoryRoute
   '/goals/$goalId': typeof GoalsGoalIdRoute
   '/records/$recordId': typeof RecordsRecordIdRoute
   '/wallets/$walletId': typeof WalletsWalletIdRoute
@@ -122,6 +130,7 @@ export interface FileRoutesById {
   '/setup': typeof SetupRoute
   '/wallets': typeof WalletsRouteWithChildren
   '/budgets/$budgetId': typeof BudgetsBudgetIdRoute
+  '/budgets_/history': typeof BudgetsHistoryRoute
   '/goals/$goalId': typeof GoalsGoalIdRoute
   '/records/$recordId': typeof RecordsRecordIdRoute
   '/wallets/$walletId': typeof WalletsWalletIdRoute
@@ -138,6 +147,7 @@ export interface FileRouteTypes {
     | '/setup'
     | '/wallets'
     | '/budgets/$budgetId'
+    | '/budgets/history'
     | '/goals/$goalId'
     | '/records/$recordId'
     | '/wallets/$walletId'
@@ -152,6 +162,7 @@ export interface FileRouteTypes {
     | '/setup'
     | '/wallets'
     | '/budgets/$budgetId'
+    | '/budgets/history'
     | '/goals/$goalId'
     | '/records/$recordId'
     | '/wallets/$walletId'
@@ -166,6 +177,7 @@ export interface FileRouteTypes {
     | '/setup'
     | '/wallets'
     | '/budgets/$budgetId'
+    | '/budgets_/history'
     | '/goals/$goalId'
     | '/records/$recordId'
     | '/wallets/$walletId'
@@ -180,6 +192,7 @@ export interface RootRouteChildren {
   SettingsRoute: typeof SettingsRoute
   SetupRoute: typeof SetupRoute
   WalletsRoute: typeof WalletsRouteWithChildren
+  BudgetsHistoryRoute: typeof BudgetsHistoryRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -246,6 +259,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/budgets/$budgetId'
       preLoaderRoute: typeof BudgetsBudgetIdRouteImport
       parentRoute: typeof BudgetsRoute
+    }
+    '/budgets_/history': {
+      id: '/budgets_/history'
+      path: '/budgets/history'
+      fullPath: '/budgets/history'
+      preLoaderRoute: typeof BudgetsHistoryRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/goals/$goalId': {
       id: '/goals/$goalId'
@@ -323,6 +343,7 @@ const rootRouteChildren: RootRouteChildren = {
   SettingsRoute: SettingsRoute,
   SetupRoute: SetupRoute,
   WalletsRoute: WalletsRouteWithChildren,
+  BudgetsHistoryRoute: BudgetsHistoryRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

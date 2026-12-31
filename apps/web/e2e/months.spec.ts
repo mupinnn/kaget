@@ -57,3 +57,17 @@ test("returns or rolls over what is left, then settles what is short", async ({ 
   await expect(form).toBeHidden();
   await expect(page.getByText("February is $20 short")).toBeHidden();
 });
+
+test("looks back at a past month", async ({ page }) => {
+  await setDate(page, "2027-01-12");
+  await setUp(page, { wallets: [["Main Bank", "500"]] });
+  await addBudget(page, "Food", "100", "Main Bank");
+  await addRecord(page, "expense", "120");
+
+  await setDate(page, "2027-02-01");
+  await page.goto("/budgets");
+  await page.getByRole("link", { name: "Past months" }).click();
+  await expect(page.getByRole("heading", { name: "January 2027" })).toBeVisible();
+  await expect(page.getByText("$20 over")).toBeVisible();
+  await expect(page.getByText("Spent $120 of $100")).toBeVisible();
+});

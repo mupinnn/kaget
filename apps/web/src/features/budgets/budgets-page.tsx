@@ -1,4 +1,5 @@
 import { walletName } from "@kaget/core/describe";
+import { pastMonths } from "@kaget/core/history";
 import { type BudgetStatus, budgetStatus, budgetsIn, sum } from "@kaget/core/ledger";
 import { monthName } from "@kaget/core/month";
 import { BalanceHero } from "@kaget/ui/balance-hero";
@@ -11,6 +12,7 @@ import { cn } from "@kaget/utils/cn";
 import { useNavigate } from "@tanstack/react-router";
 import { ListDetail, NothingSelected } from "../../components/list-detail";
 import { Page } from "../../components/page";
+import { TextLink } from "../../components/text-link";
 import { useLedger } from "../../data/queries";
 import { useForms } from "../../lib/forms";
 import { useMoney } from "../../lib/money";
@@ -96,6 +98,12 @@ export function BudgetsPage({ budgetId }: { budgetId?: string }) {
             caption={`of ${format(total((status) => status.setAside))} budgeted · ${format(total((status) => status.spent))} spent`}
             badge={over.length === 0 && <OnBudget />}
           />
+          {pastMonths(ledger, month).length > 0 && (
+            <div className="flex items-baseline justify-between">
+              <h2 className="font-display text-section">{monthName(month)}</h2>
+              <TextLink to="/budgets/history">Past months</TextLink>
+            </div>
+          )}
           <div className="grid gap-12 md:grid-cols-2 md:gap-16">
             {rows.map(({ budget, status }) => {
               const missing = budget.amount - status.setAside;
