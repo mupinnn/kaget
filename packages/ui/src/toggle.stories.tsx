@@ -1,0 +1,34 @@
+import type { Meta, StoryObj } from "@storybook/react-vite";
+import { useState } from "react";
+import { expect } from "storybook/test";
+import { List } from "./list-row";
+import { Toggle } from "./toggle";
+
+const meta = {
+  component: Toggle,
+  args: { label: "Remind me at month start", checked: true, onChange: () => {} },
+  render: (args) => {
+    const [checked, setChecked] = useState(args.checked);
+    return (
+      <List className="w-[350px]">
+        <Toggle {...args} checked={checked} onChange={setChecked} />
+      </List>
+    );
+  },
+} satisfies Meta<typeof Toggle>;
+
+export default meta;
+type Story = StoryObj<typeof meta>;
+
+export const On: Story = {};
+
+export const Off: Story = {
+  args: { label: "Hide amounts", checked: false },
+  play: async ({ canvas, userEvent }) => {
+    const toggle = canvas.getByRole("switch", { name: "Hide amounts" });
+    await expect(toggle).not.toBeChecked();
+    // Clicking the text works too, because the row itself is the switch.
+    await userEvent.click(canvas.getByText("Hide amounts"));
+    await expect(toggle).toBeChecked();
+  },
+};
