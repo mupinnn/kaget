@@ -38,3 +38,57 @@ export const Danger: Story = {
 export const Add: Story = {
   args: { variant: "add", children: "+ Add item" },
 };
+
+export const Disabled: Story = {
+  args: { disabled: true },
+  render: (args) => (
+    <div className="flex flex-col gap-12">
+      <Button {...args}>New budget</Button>
+      <Button {...args} variant="dark">
+        Save expense
+      </Button>
+      <Button {...args} variant="danger">
+        Delete budget
+      </Button>
+      <Button {...args} variant="add">
+        + Add item
+      </Button>
+    </div>
+  ),
+  play: async ({ canvas }) => {
+    for (const button of canvas.getAllByRole("button")) await expect(button).toBeDisabled();
+  },
+};
+
+const onSubmit = fn((event: { preventDefault: () => void }) => event.preventDefault());
+
+export const Loading: Story = {
+  args: { loading: true },
+  render: (args) => (
+    <form className="flex flex-col gap-12" onSubmit={onSubmit}>
+      <Button {...args} type="submit">
+        Creating
+      </Button>
+      <Button {...args} variant="dark">
+        Saving
+      </Button>
+      <Button {...args} variant="danger">
+        Deleting
+      </Button>
+      <Button {...args} variant="add">
+        Adding
+      </Button>
+    </form>
+  ),
+  play: async ({ args, canvas, userEvent }) => {
+    onSubmit.mockClear();
+    const submit = canvas.getByRole("button", { name: "Creating" });
+    await expect(submit).toHaveAttribute("aria-busy", "true");
+
+    submit.focus();
+    await userEvent.keyboard("{Enter}");
+    await expect(args.onClick).not.toHaveBeenCalled();
+    await expect(onSubmit).not.toHaveBeenCalled();
+    await expect(submit).toHaveFocus();
+  },
+};
