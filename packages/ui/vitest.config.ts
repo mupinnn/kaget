@@ -5,8 +5,8 @@ import { defineConfig } from "vitest/config";
 // Every story runs as a test in a real browser.
 export default defineConfig({
   plugins: [storybookTest({ configDir: `${import.meta.dirname}/.storybook` })],
-  // Find every dependency before the first test. Finding one midway reloads the page and fails the run.
-  optimizeDeps: { entries: ["src/**/*.stories.tsx"] },
+  // Bundle all of Ark UI up front. Finding a new part midway reloads the page and fails the run.
+  optimizeDeps: { include: ["@ark-ui/react/*"] },
   test: {
     name: "ui",
     browser: {
