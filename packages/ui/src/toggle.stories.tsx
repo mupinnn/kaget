@@ -39,3 +39,23 @@ export const Off: Story = {
     await expect(toggle).not.toBeChecked();
   },
 };
+
+export const Loading: Story = {
+  args: { label: "Hide amounts", checked: false, loading: true },
+  play: async ({ canvas, userEvent }) => {
+    const toggle = canvas.getByRole("switch");
+    await expect(toggle).toHaveAttribute("aria-busy", "true");
+    toggle.focus();
+    await userEvent.keyboard(" ");
+    await expect(toggle).not.toBeChecked();
+  },
+};
+
+export const Failed: Story = {
+  args: { label: "Hide amounts", checked: false, error: "Not saved. Try again." },
+  play: async ({ canvas }) => {
+    await expect(canvas.getByRole("switch")).toHaveAccessibleDescription("Not saved. Try again.");
+  },
+};
+
+export const Disabled: Story = { args: { label: "Hide amounts", checked: false, disabled: true } };
