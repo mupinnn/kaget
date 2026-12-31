@@ -6,7 +6,7 @@ test("home page is interactive and styled", async ({ page }) => {
 
   const button = page.getByRole("button", { name: "Clicked 0 times" });
   // The height comes from a Tailwind class that lives in @kaget/ui.
-  await expect(button).toHaveCSS("height", "40px");
+  await expect(button).toHaveCSS("height", "52px");
 
   await button.click();
   await expect(page.getByRole("button", { name: "Clicked 1 times" })).toBeVisible();

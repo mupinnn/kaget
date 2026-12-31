@@ -2,22 +2,27 @@ import { cn } from "@kaget/utils/cn";
 import type { ComponentProps } from "react";
 
 const variants = {
-  primary: "bg-lime text-ink",
-  secondary: "bg-ink text-surface",
+  /** The main step forward. One per screen. */
+  primary: "h-button rounded-button bg-lime text-ink",
+  /** Saving a record, and the safe choice in a confirm sheet. */
+  dark: "h-button rounded-button bg-ink text-surface",
+  /** Deletes. Always confirm in a sheet. */
+  danger: "h-button rounded-button border-[1.5px] border-danger text-danger",
+  /** Adds an item inside a form. */
+  add: "h-touch rounded-field border-[1.5px] border-dashed border-outline-dashed text-ink",
 };
 
 export type ButtonProps = ComponentProps<"button"> & {
   variant?: keyof typeof variants;
 };
 
+/** Full-width action. Label it with a verb and, where it helps, the amount: "Set aside $600". */
 export function Button({ variant = "primary", type = "button", className, ...props }: ButtonProps) {
   return (
     <button
       type={type}
       className={cn(
-        "inline-flex h-[40px] items-center justify-center rounded-button px-16 text-body-strong transition-colors",
-        "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink",
-        "disabled:pointer-events-none disabled:opacity-50",
+        "flex w-full shrink-0 cursor-pointer items-center justify-center gap-8 px-20 text-body-strong",
         variants[variant],
         className,
       )}
