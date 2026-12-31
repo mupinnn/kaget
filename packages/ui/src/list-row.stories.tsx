@@ -26,3 +26,5 @@ export const Clickable: Story = {
     await expect(args.onClick).toHaveBeenCalledOnce();
   },
 };
+
+export const Selected: Story = { args: { onClick: fn(), selected: true } };

@@ -20,11 +20,27 @@ export type ListRowProps = {
   income?: boolean;
   /** Makes the whole row a button. */
   onClick?: () => void;
+  /** The record shown in the DetailPanel. */
+  selected?: boolean;
   className?: string;
 };
 
-export function ListRow({ title, subtitle, amount, income, onClick, className }: ListRowProps) {
-  const rowClassName = cn("flex min-h-row w-full items-center gap-12 text-left", className);
+export function ListRow({
+  title,
+  subtitle,
+  amount,
+  income,
+  onClick,
+  selected,
+  className,
+}: ListRowProps) {
+  const rowClassName = cn(
+    "relative isolate flex min-h-row w-full items-center gap-12 text-left",
+    // The fill is wider than the row and rounded, so it gets its own layer under the content.
+    "before:absolute before:inset-y-0 before:-inset-x-8 before:-z-10 before:rounded-input",
+    selected && "before:bg-lime-soft",
+    className,
+  );
   const content = (
     <>
       <span className="flex min-w-0 flex-1 flex-col gap-2">
@@ -38,7 +54,17 @@ export function ListRow({ title, subtitle, amount, income, onClick, className }:
   );
 
   return onClick ? (
-    <button type="button" onClick={onClick} className={cn(rowClassName, "cursor-pointer")}>
+    <button
+      type="button"
+      aria-current={selected || undefined}
+      onClick={onClick}
+      className={cn(
+        "cursor-pointer before:transition-colors before:duration-100",
+        !selected && "hover:before:bg-ground active:before:bg-ground",
+        "focus-visible:outline-none focus-visible:before:focus-ring",
+        rowClassName,
+      )}
+    >
       {content}
     </button>
   ) : (
