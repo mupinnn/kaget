@@ -28,7 +28,7 @@ export type AmountKeypadProps = {
   className?: string;
 };
 
-/** In-app number pad for mobile. On web, amounts are typed in a TextField. */
+/** In-app number pad for mobile. On web, amounts are typed in a CurrencyField. */
 export function AmountKeypad({
   value,
   onChange,

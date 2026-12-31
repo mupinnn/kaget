@@ -6,7 +6,7 @@ import { FieldFrame, type FieldFrameProps, fieldVariants } from "./field-frame";
 export type TextFieldProps = ComponentProps<"input"> & FieldFrameProps;
 
 /**
- * Text input. For money, pass `inputMode="decimal"`. Takes Ark UI's `Field.Root` options and everything an
+ * Text input. For money, use CurrencyField. Takes Ark UI's `Field.Root` options and everything an
  * input takes. `className` goes to the input.
  */
 export function TextField({

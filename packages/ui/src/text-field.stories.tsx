@@ -23,24 +23,14 @@ const inCard: Story["decorators"] = (Story) => (
 );
 
 export const Form: Story = {
-  args: { label: "Budget name", defaultValue: "Food" },
+  args: { id: "name", label: "Budget name", defaultValue: "Food" },
   decorators: inCard,
   play: async ({ canvas, userEvent }) => {
     const input = canvas.getByRole("textbox", { name: "Budget name" });
+    // A custom id must not break the link to the label.
+    await expect(input).toHaveAttribute("id", "name");
     await userEvent.type(input, " and drinks");
     await expect(input).toHaveValue("Food and drinks");
-  },
-};
-
-export const Money: Story = {
-  args: { id: "limit", label: "Monthly limit", defaultValue: "600", inputMode: "decimal" },
-  decorators: inCard,
-  play: async ({ canvas }) => {
-    // A custom id must not break the link to the label.
-    await expect(canvas.getByRole("textbox", { name: "Monthly limit" })).toHaveAttribute(
-      "id",
-      "limit",
-    );
   },
 };
 
