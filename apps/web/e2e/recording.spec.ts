@@ -163,3 +163,32 @@ test("edits and deletes records, unless the money is needed", async ({ page }) =
   await page.getByRole("button", { name: "Delete record" }).click();
   await expect(page.getByRole("heading", { name: "Nothing recorded yet" })).toBeVisible();
 });
+
+test("splits one payment over budgets", async ({ page }) => {
+  await setUp(page);
+  await addBudget(page, "Food", "50", "Main Bank");
+  await addBudget(page, "Fun", "50", "Main Bank");
+  await page.goto("/records?form=record");
+  await record(page).getByRole("button", { name: "Split items" }).click();
+
+  const form = page.getByRole("dialog", { name: "Split" });
+  await form.getByLabel("Where you paid").fill("City Mart");
+  const item = (index: number) => form.getByRole("group", { name: `Item ${index}` });
+  await item(1).getByLabel("Item", { exact: true }).fill("Groceries");
+  await item(1).getByLabel("Amount").fill("42");
+  await item(2).getByLabel("Item", { exact: true }).fill("Movie snacks");
+  await item(2).getByLabel("Amount").fill("6");
+  await item(2).getByRole("combobox", { name: "Budget" }).click();
+  await item(2).getByRole("option", { name: "Fun" }).click();
+  await expect(form.getByText("Food $42 · Fun $6")).toBeVisible();
+  await form.getByRole("button", { name: "Save expense" }).click();
+  await expect(form).toBeHidden();
+
+  await expect(page.getByText("Food, Fun, 2 items")).toBeVisible();
+  await page.getByRole("button", { name: "City Mart" }).click();
+  await expect(page.getByRole("complementary", { name: "Expense" })).toContainText("Movie snacks");
+  await page.getByRole("button", { name: "Edit record" }).click();
+  await expect(
+    page.getByRole("dialog", { name: "Edit split" }).getByLabel("Item", { exact: true }).first(),
+  ).toHaveValue("Groceries");
+});

@@ -10,6 +10,7 @@ import {
 import { monthOf } from "@kaget/core/month";
 import { removeRecord, saveRecord } from "@kaget/core/records";
 import { budgetShare, checkExpense, type ExpenseCheck } from "@kaget/core/rules";
+import { Button } from "@kaget/ui/button";
 import { ChoiceChips } from "@kaget/ui/choice-chips";
 import { Notice } from "@kaget/ui/notice";
 import { useMemo, useState } from "react";
@@ -17,8 +18,7 @@ import { Form } from "../../components/form";
 import { useChange, useLedger } from "../../data/queries";
 import { useForms } from "../../lib/forms";
 import { useMoney } from "../../lib/money";
-import { BlockedExpense } from "./blocked-expense";
-import { ChooseBudgets } from "./choose-budgets";
+import { AskAboutExpense } from "./ask-about-expense";
 import type { RecordTypeFormProps } from "./income-form";
 import { AmountInput, FieldCard, NoteAndDate, useWalletOptions } from "./record-draft";
 
@@ -45,7 +45,7 @@ function bestWallet(ledger: Ledger, budgetId: string, walletIds: string[]): stri
 export function ExpenseForm({ draft, record, onSaved }: RecordTypeFormProps<Expense>) {
   const ledger = useLedger();
   const save = useChange();
-  const { search } = useForms();
+  const { search, open } = useForms();
   const { formatOpen } = useMoney();
   const wallets = useWalletOptions();
   const month = monthOf(draft.date, ledger.settings?.monthStarts ?? []);
@@ -92,11 +92,12 @@ export function ExpenseForm({ draft, record, onSaved }: RecordTypeFormProps<Expe
   const submit = (coverFrom?: string[]) =>
     save.mutate((current) => saveRecord(current, expense(), coverFrom), { onSuccess: onSaved });
 
-  if (asked?.status === "cover") {
+  if (asked && asked.status !== "ok") {
     return (
-      <ChooseBudgets
-        short={asked.short}
-        options={asked.options}
+      <AskAboutExpense
+        asked={asked}
+        amount={draft.amount}
+        walletId={walletId}
         why={
           budget
             ? `${formatOpen(draft.amount)} ${budget.name} expense. ${wallet} has ${left > 0 ? `${formatOpen(left)} left for ${budget.name} and ` : ""}${formatOpen(free)} free.`
@@ -105,17 +106,6 @@ export function ExpenseForm({ draft, record, onSaved }: RecordTypeFormProps<Expe
         pending={save.isPending}
         error={save.error}
         onSave={submit}
-        onBack={() => setAsked(undefined)}
-      />
-    );
-  }
-  if (asked?.status === "blocked") {
-    return (
-      <BlockedExpense
-        amount={draft.amount}
-        walletId={walletId}
-        short={asked.short}
-        before={asked.before}
         onBack={() => setAsked(undefined)}
       />
     );
@@ -172,6 +162,11 @@ export function ExpenseForm({ draft, record, onSaved }: RecordTypeFormProps<Expe
           value={walletId}
           onValueChange={(details) => setWallet(details.value)}
         />
+        {!record && (
+          <Button variant="add" onClick={() => open("split")}>
+            Split items
+          </Button>
+        )}
       </FieldCard>
       <NoteAndDate draft={draft} noteHelp="Shown as the title in your records." />
     </Form>

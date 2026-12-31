@@ -10,6 +10,7 @@ import { AddToGoalForm } from "../goals/add-to-goal-form";
 import { GoalForm } from "../goals/goal-form";
 import { WithdrawForm } from "../goals/withdraw-form";
 import { RecordForm } from "../records/record-form";
+import { SplitForm } from "../records/split-form";
 import { WalletForm } from "../wallets/wallet-form";
 
 type FormEntry = {
@@ -19,6 +20,11 @@ type FormEntry = {
 };
 
 const forms: Partial<Record<FormName, FormEntry>> = {
+  split: {
+    title: ({ id }) => (id ? "Edit split" : "Split"),
+    className: "max-md:bg-ground",
+    Component: SplitForm,
+  },
   record: {
     title: ({ id }) => (id ? "Edit record" : "Record"),
     className: "max-md:bg-ground",
