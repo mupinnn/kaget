@@ -1,5 +1,6 @@
 import { sum } from "@kaget/core/ledger";
-import { leftovers } from "@kaget/core/month-start";
+import { monthName } from "@kaget/core/month";
+import { leftovers, shortfalls } from "@kaget/core/month-start";
 import { Link } from "@tanstack/react-router";
 import { useLedger } from "../../data/queries";
 import { useMoney } from "../../lib/money";
@@ -11,14 +12,23 @@ export function MonthBanner() {
   const { month } = useMonth();
   const { format } = useMoney();
   const rows = leftovers(ledger, month);
-  if (rows.length === 0) return null;
+  const gaps = shortfalls(ledger, month);
+  if (rows.length === 0 && gaps.length === 0) return null;
 
-  const title = `${format(sum(rows.map((row) => row.total)))} left over`;
-  const text =
-    rows.length === 1
-      ? `${rows[0]?.budget.name} is waiting for your choice.`
-      : `${rows.length} budgets are waiting for your choice.`;
-  const action = "Review leftovers";
+  const [title, text, action] =
+    rows.length > 0
+      ? [
+          `${format(sum(rows.map((row) => row.total)))} left over`,
+          rows.length === 1
+            ? `${rows[0]?.budget.name} is waiting for your choice.`
+            : `${rows.length} budgets are waiting for your choice.`,
+          "Review leftovers",
+        ]
+      : [
+          `${monthName(month)} is ${format(sum(gaps.map((gap) => gap.short)))} short`,
+          "Some budgets or goals got less than usual.",
+          "See what is short",
+        ];
 
   return (
     <section

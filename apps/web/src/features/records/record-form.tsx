@@ -1,8 +1,11 @@
 import type { LedgerRecord } from "@kaget/core/ledger";
 import { SegmentedControl } from "@kaget/ui/segmented-control";
+import { useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
-import { useLedger } from "../../data/queries";
+import { ledgerQuery, useLedger } from "../../data/queries";
 import { type FormRecordType, useForms } from "../../lib/forms";
+import { useMonth } from "../../lib/today";
+import { FillGap, fillsFrom } from "../month-start/fill-gap";
 import { ExpenseForm } from "./expense-form";
 import { IncomeForm } from "./income-form";
 import { useRecordDraft } from "./record-draft";
@@ -17,19 +20,30 @@ const types: { value: FormRecordType; label: string }[] = [
 export function RecordForm() {
   const { search, close } = useForms();
   const ledger = useLedger();
+  const queryClient = useQueryClient();
+  const { month } = useMonth();
   // The form starts from the record as it was when it opened.
   const [record] = useState(() => ledger.records.find(({ id }) => id === search.id));
 
+  // Set after saving, when that wallet can now close gaps of this month.
+  const [receivedIn, setReceivedIn] = useState<string>();
+  const saved = (walletId?: string) => {
+    const latest = queryClient.getQueryData(ledgerQuery.queryKey) ?? ledger;
+    if (walletId && fillsFrom(latest, month, walletId).length > 0) setReceivedIn(walletId);
+    else close();
+  };
+
+  if (receivedIn) return <FillGap walletId={receivedIn} onDone={close} />;
   if (search.id && !record) return <p>This record no longer exists.</p>;
   return (
     <>
-      {record ? <EditRecord record={record} onSaved={close} /> : <NewRecord onSaved={close} />}
+      {record ? <EditRecord record={record} onSaved={saved} /> : <NewRecord onSaved={saved} />}
       <p className="text-center text-caption text-muted max-md:hidden">Enter saves · Esc closes</p>
     </>
   );
 }
 
-function NewRecord({ onSaved }: { onSaved: () => void }) {
+function NewRecord({ onSaved }: { onSaved: (receivedIn?: string) => void }) {
   const { search } = useForms();
   const draft = useRecordDraft();
   const [type, setType] = useState<FormRecordType>(search.type ?? "expense");
@@ -51,7 +65,13 @@ function NewRecord({ onSaved }: { onSaved: () => void }) {
   );
 }
 
-function EditRecord({ record, onSaved }: { record: LedgerRecord; onSaved: () => void }) {
+function EditRecord({
+  record,
+  onSaved,
+}: {
+  record: LedgerRecord;
+  onSaved: (receivedIn?: string) => void;
+}) {
   const props = { draft: useRecordDraft(record), onSaved };
   switch (record.type) {
     case "expense":

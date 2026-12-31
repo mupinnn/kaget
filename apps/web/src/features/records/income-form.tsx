@@ -20,7 +20,8 @@ export type RecordTypeFormProps<T> = {
   draft: RecordDraft;
   /** The record being edited. */
   record?: T;
-  onSaved: () => void;
+  /** Told which wallet got money, if any. */
+  onSaved: (receivedIn?: string) => void;
 };
 
 export function IncomeForm({ draft, record, onSaved }: RecordTypeFormProps<Income>) {
@@ -40,7 +41,7 @@ export function IncomeForm({ draft, record, onSaved }: RecordTypeFormProps<Incom
       onSubmit={() =>
         save.mutate(
           (current) => saveRecord(current, { ...draft.base(), type: "income", walletId, source }),
-          { onSuccess: onSaved },
+          { onSuccess: () => onSaved(walletId) },
         )
       }
     >

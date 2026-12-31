@@ -90,7 +90,9 @@ export function ExpenseForm({ draft, record, onSaved }: RecordTypeFormProps<Expe
   const left = share ? Math.max(0, share.setAside - share.spent) : 0;
 
   const submit = (coverFrom?: string[]) =>
-    save.mutate((current) => saveRecord(current, expense(), coverFrom), { onSuccess: onSaved });
+    save.mutate((current) => saveRecord(current, expense(), coverFrom), {
+      onSuccess: () => onSaved(),
+    });
 
   if (asked && asked.status !== "ok") {
     return (
