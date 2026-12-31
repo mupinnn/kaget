@@ -50,7 +50,7 @@ export const Desktop: Story = {
     onSave.mockClear();
     await userEvent.type(screen.getByRole("textbox", { name: "Note" }), "Lunch{Enter}");
     await expect(onSave).toHaveBeenCalledOnce();
-    await waitFor(() => expect(dialog).not.toBeVisible());
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
   },
 };
 
@@ -59,5 +59,37 @@ export const Mobile: Story = {
   play: async () => {
     const { width, height } = screen.getByRole("dialog").getBoundingClientRect();
     await expect([width, height]).toEqual([window.innerWidth, window.innerHeight]);
+  },
+};
+
+export const Closing: Story = {
+  args: { open: false },
+  play: async ({ canvas, userEvent }) => {
+    const opener = canvas.getByRole("button", { name: "Record" });
+    const open = async () => {
+      await userEvent.click(opener);
+      const dialog = await screen.findByRole("dialog", { name: "Record" });
+      await waitFor(() => expect(dialog).toContainElement(document.activeElement as HTMLElement));
+      return dialog;
+    };
+    const expectClosed = async () => {
+      await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+      await waitFor(() => expect(opener).toHaveFocus());
+    };
+
+    await open();
+    await userEvent.keyboard("{Escape}");
+    await expectClosed();
+
+    await open();
+    await userEvent.click(screen.getByRole("button", { name: "Close" }));
+    await expectClosed();
+
+    // Clicking beside it keeps it open, so typed values are safe.
+    const dialog = await open();
+    await userEvent.click(document.documentElement);
+    // Closing is not immediate, so give it the chance to go wrong.
+    await new Promise((resolve) => setTimeout(resolve, 100));
+    await expect(dialog).toBeInTheDocument();
   },
 };
