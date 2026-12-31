@@ -34,6 +34,7 @@ export function CurrencyField({
   readOnly,
   required,
   currency = "USD",
+  min = 0,
   formatOptions,
   placeholder,
   className,
@@ -52,7 +53,7 @@ export function CurrencyField({
       required={required}
     >
       <NumberInput.Root
-        min={0}
+        min={min}
         clampValueOnBlur={false}
         onKeyDownCapture={keepHomeAndEnd}
         {...props}
@@ -62,6 +63,9 @@ export function CurrencyField({
           placeholder={placeholder}
           // Ark also sets this while an amount outside the range is still being typed.
           aria-invalid={invalid}
+          onBeforeInput={(event) => {
+            if (min >= 0 && event.data?.includes("-")) event.preventDefault();
+          }}
           className={cn(fieldVariants.form.input, "text-input", className)}
         />
       </NumberInput.Root>
