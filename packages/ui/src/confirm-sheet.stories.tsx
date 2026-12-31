@@ -44,6 +44,20 @@ export const Desktop: Story = {
   globals: { viewport: { value: "desktop" } },
 };
 
+export const WithDetails: Story = {
+  args: {
+    title: "Replace everything?",
+    description: "This backup replaces all data in this browser.",
+    children: <p className="font-bold">kaget-2027-01-12.json</p>,
+    cancelLabel: "Keep my current data",
+    confirmLabel: "Replace with this backup",
+  },
+  play: async () => {
+    const sheet = screen.getByRole("alertdialog", { name: "Replace everything?" });
+    await expect(sheet).toHaveTextContent("kaget-2027-01-12.json");
+  },
+};
+
 export const Closing: Story = {
   render: (args) => {
     const [open, setOpen] = useState(true);
