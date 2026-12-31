@@ -4,8 +4,8 @@ import type { ComponentProps } from "react";
 export type IllustrationProps = ComponentProps<"svg">;
 
 /**
- * Base for the doodle scenes: a wobbly 3.5px ink line, 3px for small details, and offset fills. They
- * keep their light colors in the dark theme, on a light card.
+ * Base for the doodle scenes: a wobbly 3.5px ink line, 3px for small details, and offset fills. The
+ * fills are the same in both themes. In the dark theme the lines are lighter and there is no card.
  */
 const lightColors =
   "[--color-ground:#f2f3ec] [--color-surface:#ffffff] [--color-ink:#15191a] [--color-lavender-soft:#dcd4f7]";
@@ -17,7 +17,12 @@ function Illustration({ className, ...props }: IllustrationProps) {
       viewBox="0 0 330 252"
       width="300"
       fill="none"
-      className={cn("max-w-full rounded-hero bg-ground stroke-ink", lightColors, className)}
+      className={cn(
+        "max-w-full rounded-hero bg-[light-dark(var(--color-ground),transparent)]",
+        "stroke-[color:light-dark(var(--color-ink),var(--color-on-ink-muted))]",
+        lightColors,
+        className,
+      )}
       strokeWidth="3.5"
       strokeLinecap="round"
       strokeLinejoin="round"
@@ -68,7 +73,14 @@ export function FirstWalletIllustration(props: IllustrationProps) {
         strokeWidth="3"
       />
       <path d="M213.1 83.5C213.6 81.3 213.3 73.7 216.1 70.7C219.0 67.7 226.4 64.8 230.2 65.6C234.0 66.3 239.0 72.1 238.8 75.4C238.6 78.7 231.2 82.3 229.0 85.5C226.9 88.8 226.4 93.5 225.9 95.1" />
-      <circle cx="226" cy="109" r="3.5" className="fill-ink" stroke="none" />
+      {/* Dot of the question mark. Filled, but the color of the lines. */}
+      <circle
+        cx="226"
+        cy="109"
+        r="3.5"
+        className="fill-[light-dark(var(--color-ink),var(--color-on-ink-muted))]"
+        stroke="none"
+      />
       <path
         d="M285.5 78.8C285.6 80.1 286.2 83.5 286.3 86.5C286.4 89.6 286.0 95.3 286.0 97.0"
         className="stroke-lavender"
