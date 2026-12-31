@@ -5,6 +5,7 @@ import { Section } from "../../components/section";
 import { useLedger } from "../../data/queries";
 import { download } from "../../lib/download";
 import { useToday } from "../../lib/today";
+import { ReminderToggle } from "./reminder-toggle";
 import { RestoreBackup } from "./restore-backup";
 
 export function DataSection() {
@@ -24,6 +25,7 @@ export function DataSection() {
   return (
     <Section title="Data">
       <List>
+        <ReminderToggle setting="remindDaily" label="Daily reminder to record" />
         {ledger.records.length > 0 && (
           <ListRow
             title="Export transactions"

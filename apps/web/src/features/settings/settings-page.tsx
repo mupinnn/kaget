@@ -24,6 +24,7 @@ import { count } from "../../lib/text";
 import { useMonth } from "../../lib/today";
 import { leftoverOptions } from "../budgets/budget-form";
 import { DataSection } from "./data-section";
+import { ReminderToggle } from "./reminder-toggle";
 
 const currencyOptions = Object.entries(currencies).map(([value, { label }]) => ({
   value: value as Currency,
@@ -118,6 +119,9 @@ export function SettingsPage() {
         </Section>
 
         <Section title="Budgets">
+          <List>
+            <ReminderToggle setting="remindMonthStart" label="Remind me at month start" />
+          </List>
           <Card className="gap-10">
             <ChoiceChips
               label="Suggested choice for leftovers"

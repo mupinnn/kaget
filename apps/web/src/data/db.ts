@@ -9,11 +9,15 @@ import type {
   Settings,
   Wallet,
 } from "@kaget/core/ledger";
+import type { ReminderKind } from "@kaget/core/reminders";
 import { Dexie, type EntityTable } from "dexie";
 
+/** The last reminder of each kind, so it is shown once. Not part of the ledger or of backups. */
+export type ShownReminder = { kind: ReminderKind; about: string };
+
 /**
- * The user's data. It lives only in this browser. To change what is stored, add a `version(2)` with
- * an upgrade and keep version 1, so existing data moves along.
+ * The user's data. It lives only in this browser. To change what is stored, add a new version with
+ * an upgrade and keep the earlier ones, so existing data moves along.
  */
 export const db = new Dexie("kaget") as Dexie & {
   settings: EntityTable<Settings, "id">;
@@ -24,6 +28,7 @@ export const db = new Dexie("kaget") as Dexie & {
   goalMoves: EntityTable<GoalMove, "id">;
   records: EntityTable<LedgerRecord, "id">;
   months: EntityTable<MonthState, "month">;
+  shownReminders: EntityTable<ShownReminder, "kind">;
 };
 
 db.version(1).stores({
@@ -36,6 +41,8 @@ db.version(1).stores({
   records: "id",
   months: "month",
 });
+
+db.version(2).stores({ shownReminders: "kind" });
 
 /** Loads everything at once. Most screens need balances that span all tables. */
 export function readLedger(): Promise<Ledger> {
