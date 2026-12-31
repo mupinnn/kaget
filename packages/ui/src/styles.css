@@ -170,7 +170,75 @@
   --breakpoint-xl: 75rem; /* 1200px */
 }
 
+/* Entrances ease out and exits are a little faster. `forwards` holds the last frame until unmount. */
+@theme static {
+  --animate-fade-in: fade-in 200ms ease-out;
+  --animate-fade-out: fade-out 150ms ease-in forwards;
+  --animate-pop-in: pop-in 200ms ease-out; /* Centered dialogs */
+  --animate-pop-out: pop-out 150ms ease-in forwards;
+  --animate-sheet-in: sheet-in 250ms ease-out; /* From the bottom edge */
+  --animate-sheet-out: sheet-out 200ms ease-in forwards;
+  --animate-drawer-in: drawer-in 250ms ease-out; /* From the right edge */
+  --animate-drawer-out: drawer-out 200ms ease-in forwards;
+
+  @keyframes fade-in {
+    from {
+      opacity: 0;
+    }
+  }
+  @keyframes fade-out {
+    to {
+      opacity: 0;
+    }
+  }
+  @keyframes pop-in {
+    from {
+      opacity: 0;
+      scale: 0.96;
+    }
+  }
+  @keyframes pop-out {
+    to {
+      opacity: 0;
+      scale: 0.96;
+    }
+  }
+  /* These use `translate` because Ark's drawer sets `transform` while it is being swiped. */
+  @keyframes sheet-in {
+    from {
+      translate: 0 100%;
+    }
+  }
+  @keyframes sheet-out {
+    to {
+      translate: 0 100%;
+    }
+  }
+  @keyframes drawer-in {
+    from {
+      translate: 100% 0;
+    }
+  }
+  @keyframes drawer-out {
+    to {
+      translate: 100% 0;
+    }
+  }
+}
+
 @layer base {
+  /* Nothing moves or scales with reduced motion on. It only fades. */
+  @media (prefers-reduced-motion: reduce) {
+    :root {
+      --animate-pop-in: var(--animate-fade-in);
+      --animate-pop-out: var(--animate-fade-out);
+      --animate-sheet-in: var(--animate-fade-in);
+      --animate-sheet-out: var(--animate-fade-out);
+      --animate-drawer-in: var(--animate-fade-in);
+      --animate-drawer-out: var(--animate-fade-out);
+    }
+  }
+
   body {
     @apply bg-ground text-body text-ink;
   }

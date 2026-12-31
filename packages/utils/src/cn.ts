@@ -8,6 +8,16 @@ import { extendTailwindMerge } from "tailwind-merge";
 const twMerge = extendTailwindMerge({
   extend: {
     theme: {
+      animate: [
+        "fade-in",
+        "fade-out",
+        "pop-in",
+        "pop-out",
+        "sheet-in",
+        "sheet-out",
+        "drawer-in",
+        "drawer-out",
+      ],
       spacing: ["touch", "field", "button", "row", "fab", "nav"],
       shadow: ["hero"],
       radius: [

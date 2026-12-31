@@ -1,8 +1,11 @@
 import type { Preview } from "@storybook/react-vite";
 import "../src/styles.css";
+import { settled } from "./settled";
 
 const preview: Preview = {
   tags: ["autodocs"],
+  // Runs before the accessibility check, which would misread colors that are still fading.
+  afterEach: settled,
   parameters: {
     layout: "centered",
     // Accessibility violations fail the story's test.
