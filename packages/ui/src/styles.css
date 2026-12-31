@@ -148,6 +148,11 @@
   --radius-nav: 33px; /* Bottom nav bar */
 }
 
+@theme static {
+  --shadow-*: initial;
+  --shadow-hero: 0 12px 24px rgb(21 25 26 / 0.18); /* Home hero card only */
+}
+
 @layer base {
   body {
     @apply bg-ground text-body text-ink;

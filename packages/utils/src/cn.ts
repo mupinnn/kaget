@@ -8,6 +8,7 @@ import { extendTailwindMerge } from "tailwind-merge";
 const twMerge = extendTailwindMerge({
   extend: {
     theme: {
+      shadow: ["hero"],
       radius: [
         "bar",
         "chip",
