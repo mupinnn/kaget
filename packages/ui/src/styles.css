@@ -174,4 +174,9 @@
   body {
     @apply bg-ground text-body text-ink;
   }
+
+  /* The page behind an open dialog should not scroll. */
+  html:has(dialog:modal) {
+    overflow: hidden;
+  }
 }
