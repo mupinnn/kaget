@@ -43,7 +43,9 @@ Browse it with `pnpm storybook`.
 - Tokens live in `packages/ui/src/styles.css` and replace Tailwind's defaults, so `bg-red-500` or
   `p-5` produce no CSS.
 - Spacing names are pixels: `p-20` is 20px.
-- When adding a text, radius, shadow or size token, also add its name to `packages/utils/src/cn.ts`.
+- Interactive components are built on [Ark UI](https://ark-ui.com) and take its root props.
+- Overlays use the `animate-*` tokens. With reduced motion on, they only fade.
+- When adding a text, radius, shadow, size or animation token, also add its name to `packages/utils/src/cn.ts`.
 
 ## Updating Playwright
 
