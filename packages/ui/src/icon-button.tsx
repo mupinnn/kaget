@@ -27,7 +27,7 @@ export function IconButton({
       // Not `disabled`, which would drop focus.
       onClick={loading ? (event) => event.preventDefault() : onClick}
       className={cn(
-        "flex size-touch shrink-0 cursor-pointer items-center justify-center rounded-pill bg-surface text-ink",
+        "flex size-touch shrink-0 cursor-pointer items-center justify-center rounded-pill bg-surface text-ink transition-colors duration-100",
         "hover:bg-lime-soft active:bg-lime-soft",
         "disabled:cursor-not-allowed disabled:bg-track disabled:text-control-off",
         "aria-busy:pointer-events-none",

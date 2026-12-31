@@ -54,7 +54,7 @@ export function Button({
       // Not `disabled`, which would drop focus. Preventing the click also stops a form submit.
       onClick={loading ? (event) => event.preventDefault() : onClick}
       className={cn(
-        "flex w-full shrink-0 cursor-pointer items-center justify-center gap-8 px-20 text-body-strong",
+        "flex w-full shrink-0 cursor-pointer items-center justify-center gap-8 px-20 text-body-strong transition-colors duration-100",
         "disabled:cursor-not-allowed aria-busy:pointer-events-none",
         variants[variant],
         className,
