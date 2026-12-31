@@ -1,8 +1,9 @@
+import { Drawer } from "@ark-ui/react/drawer";
+import { Portal } from "@ark-ui/react/portal";
 import { cn } from "@kaget/utils/cn";
 import { type ReactNode, useSyncExternalStore } from "react";
 import { IconButton } from "./icon-button";
 import { CloseIcon } from "./icons";
-import { Modal } from "./modal";
 
 // Same width as `--breakpoint-xl` in styles.css; media queries can't read variables.
 const INLINE_QUERY = "(min-width: 75rem)";
@@ -26,7 +27,7 @@ export type DetailPanelProps = {
 
 /**
  * Shows the selected record, budget, goal or wallet. Sits beside the list from 1200px and opens
- * over the page below that. Under 768px, give the detail its own screen instead.
+ * over the page as a drawer below that. Under 768px, give the detail its own screen instead.
  */
 export function DetailPanel({ open, onClose, title, children, className }: DetailPanelProps) {
   const inline = useSyncExternalStore(subscribe, () => window.matchMedia(INLINE_QUERY).matches);
@@ -46,22 +47,34 @@ export function DetailPanel({ open, onClose, title, children, className }: Detai
   }
 
   return (
-    <Modal
+    <Drawer.Root
       open={open}
-      onClose={onClose}
-      aria-label={title}
-      className={cn(
-        "ml-auto h-dvh w-[360px] gap-14 overflow-y-auto bg-surface p-[24px] backdrop:bg-ink/40",
-        className,
-      )}
+      onOpenChange={(details) => !details.open && onClose()}
+      swipeDirection="end"
+      lazyMount
+      unmountOnExit
     >
-      <div className="flex items-center justify-between gap-12">
-        <h2 className="font-display text-header-title">{title}</h2>
-        <IconButton label="Close" onClick={onClose} className="bg-ground">
-          <CloseIcon />
-        </IconButton>
-      </div>
-      {children}
-    </Modal>
+      <Portal>
+        <Drawer.Backdrop className="fixed inset-0 bg-ink/40" />
+        <Drawer.Positioner className="fixed inset-0 flex justify-end">
+          <Drawer.Content
+            className={cn(
+              "flex w-[360px] max-w-full flex-col gap-14 overflow-y-auto bg-surface p-[24px]",
+              className,
+            )}
+          >
+            <div className="flex items-center justify-between gap-12">
+              <Drawer.Title className="font-display text-header-title">{title}</Drawer.Title>
+              <Drawer.CloseTrigger asChild>
+                <IconButton label="Close" className="bg-ground">
+                  <CloseIcon />
+                </IconButton>
+              </Drawer.CloseTrigger>
+            </div>
+            {children}
+          </Drawer.Content>
+        </Drawer.Positioner>
+      </Portal>
+    </Drawer.Root>
   );
 }
