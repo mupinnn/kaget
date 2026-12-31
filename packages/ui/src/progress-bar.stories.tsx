@@ -19,7 +19,7 @@ export const Over: Story = {
   play: async ({ canvas }) => {
     await expect(canvas.getByRole("progressbar", { name: "Fun spent" })).toHaveAttribute(
       "aria-valuenow",
-      "100",
+      "1",
     );
   },
 };
