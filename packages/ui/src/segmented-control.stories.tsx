@@ -13,12 +13,17 @@ const meta = {
       { value: "transfer", label: "Transfer" },
     ],
     value: "expense",
-    onChange: () => {},
     className: "w-[350px]",
   },
   render: (args) => {
     const [value, setValue] = useState(args.value);
-    return <SegmentedControl {...args} value={value} onChange={setValue} />;
+    return (
+      <SegmentedControl
+        {...args}
+        value={value}
+        onValueChange={(details) => setValue(details.value)}
+      />
+    );
   },
 } satisfies Meta<typeof SegmentedControl>;
 
