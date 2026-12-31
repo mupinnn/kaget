@@ -30,5 +30,8 @@ export const Off: Story = {
     // Clicking the text works too, because the row itself is the switch.
     await userEvent.click(canvas.getByText("Hide amounts"));
     await expect(toggle).toBeChecked();
+
+    await userEvent.keyboard(" ");
+    await expect(toggle).not.toBeChecked();
   },
 };
