@@ -17,6 +17,9 @@ export const Goal: Story = { args: { label: "New laptop saved", value: 0.6, tone
 export const Over: Story = {
   args: { label: "Fun spent", value: 1.2, tone: "over" },
   play: async ({ canvas }) => {
-    await expect(canvas.getByRole("progressbar")).toHaveAttribute("aria-valuenow", "100");
+    await expect(canvas.getByRole("progressbar", { name: "Fun spent" })).toHaveAttribute(
+      "aria-valuenow",
+      "100",
+    );
   },
 };

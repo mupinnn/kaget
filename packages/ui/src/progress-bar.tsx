@@ -1,3 +1,4 @@
+import { Progress } from "@ark-ui/react/progress";
 import { cn } from "@kaget/utils/cn";
 
 const tones = {
@@ -23,18 +24,10 @@ export function ProgressBar({ label, value, tone = "budget", className }: Progre
   const percent = Math.round(Math.min(Math.max(value, 0), 1) * 100);
 
   return (
-    <div
-      role="progressbar"
-      aria-label={label}
-      aria-valuenow={percent}
-      aria-valuemin={0}
-      aria-valuemax={100}
-      className={cn("rounded-bar bg-track", tones[tone].track, className)}
-    >
-      <div
-        className={cn("h-full rounded-bar", tones[tone].fill)}
-        style={{ width: `${percent}%` }}
-      />
-    </div>
+    <Progress.Root value={percent} className={className}>
+      <Progress.Track aria-label={label} className={cn("rounded-bar bg-track", tones[tone].track)}>
+        <Progress.Range className={cn("h-full rounded-bar", tones[tone].fill)} />
+      </Progress.Track>
+    </Progress.Root>
   );
 }
