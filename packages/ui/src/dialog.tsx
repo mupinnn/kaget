@@ -36,7 +36,7 @@ export function Dialog({ title, children, className, ...props }: DialogProps) {
           >
             <ArkDialog.Context>
               {(dialog) => (
-                <HoldWhileClosing open={dialog.open}>
+                <HoldWhileClosing open={props.open !== false && dialog.open}>
                   <div className="flex items-center justify-between gap-12">
                     <ArkDialog.Title className="font-display text-header-title">
                       {title}

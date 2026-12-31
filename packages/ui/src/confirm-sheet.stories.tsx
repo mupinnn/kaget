@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
+import { useState } from "react";
 import { expect, fn, screen, waitFor } from "storybook/test";
 import { settled } from "../.storybook/settled";
 import { ConfirmSheet } from "./confirm-sheet";
@@ -41,4 +42,26 @@ export const Mobile: Story = {
 
 export const Desktop: Story = {
   globals: { viewport: { value: "desktop" } },
+};
+
+export const Closing: Story = {
+  render: (args) => {
+    const [open, setOpen] = useState(true);
+    return (
+      <ConfirmSheet
+        {...args}
+        open={open}
+        onOpenChange={(details) => setOpen(details.open)}
+        title={open ? args.title : "Nothing to delete"}
+      />
+    );
+  },
+  play: async ({ userEvent }) => {
+    const sheet = screen.getByRole("alertdialog");
+    await userEvent.click(screen.getByRole("button", { name: "Keep it" }));
+    // It leaves with the text it had, though the page has already changed it.
+    await waitFor(() => expect(sheet).toHaveAttribute("data-state", "closed"));
+    await expect(sheet).toHaveTextContent("Delete this goal?");
+    await waitFor(() => expect(sheet).not.toBeInTheDocument());
+  },
 };

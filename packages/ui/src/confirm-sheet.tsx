@@ -52,7 +52,7 @@ export function ConfirmSheet({
           >
             <Dialog.Context>
               {(dialog) => (
-                <HoldWhileClosing open={dialog.open}>
+                <HoldWhileClosing open={props.open !== false && dialog.open}>
                   <Dialog.Title className="font-display text-sheet-title">{title}</Dialog.Title>
                   <Dialog.Description className="text-muted">{description}</Dialog.Description>
                   <Dialog.CloseTrigger asChild>
