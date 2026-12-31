@@ -43,7 +43,8 @@ export function SideNavItem({ icon, className, children, ...props }: SideNavItem
   return (
     <a
       className={cn(
-        "flex h-[60px] w-[68px] flex-col items-center justify-center gap-4 rounded-field text-nav text-muted",
+        "flex h-[60px] w-[68px] flex-col items-center justify-center gap-4 rounded-field text-nav text-muted transition-colors duration-100",
+        "hover:bg-track hover:text-ink active:bg-track active:text-ink",
         "xl:h-touch xl:w-full xl:flex-row xl:justify-start xl:gap-12 xl:rounded-control xl:px-14 xl:text-body xl:font-semibold",
         "aria-[current=page]:bg-surface aria-[current=page]:text-ink",
         className,
@@ -62,6 +63,7 @@ export function SideNavAdd({ className, ...props }: ComponentProps<"a">) {
     <a
       className={cn(
         "my-14 flex size-[56px] shrink-0 items-center justify-center gap-8 rounded-full bg-lime font-bold text-on-lime",
+        "transition-colors duration-100 hover:bg-lime-deep active:bg-lime-deep",
         "xl:mt-0 xl:h-[48px] xl:w-full",
         className,
       )}
@@ -80,7 +82,7 @@ export function SideNavProfile({ name, className, ...props }: SideNavProfileProp
   return (
     <a
       className={cn(
-        "flex min-h-touch min-w-touch items-center justify-center gap-10 rounded-control xl:p-8",
+        "flex min-h-touch min-w-touch items-center justify-center gap-10 rounded-control transition-colors duration-100 hover:bg-track active:bg-track xl:p-8",
         className,
       )}
       {...props}
