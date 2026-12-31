@@ -77,7 +77,7 @@ export function SideNavAdd({ className, ...props }: ComponentProps<"a">) {
 
 export type SideNavProfileProps = ComponentProps<"a"> & { name: string };
 
-/** Profile that opens Settings. */
+/** Profile that opens Settings. With no name, it shows Si Kaget. */
 export function SideNavProfile({ name, className, ...props }: SideNavProfileProps) {
   return (
     <a
@@ -91,9 +91,11 @@ export function SideNavProfile({ name, className, ...props }: SideNavProfileProp
         aria-hidden="true"
         className="flex size-[40px] items-center justify-center rounded-full bg-lavender-soft font-bold max-xl:hidden"
       >
-        {name.charAt(0)}
+        {name.charAt(0).toUpperCase() || <LogoMark className="h-[40px]" />}
       </span>
-      <span className="min-w-0 flex-1 truncate font-bold max-xl:hidden">{name}</span>
+      <span aria-hidden={!name} className="min-w-0 flex-1 truncate font-bold max-xl:hidden">
+        {name || "Settings"}
+      </span>
       <SettingsIcon className="shrink-0" />
       <span className="sr-only">Settings</span>
     </a>

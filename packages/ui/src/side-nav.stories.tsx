@@ -44,6 +44,14 @@ export const Full: Story = {
   },
 };
 
+export const NoName: Story = {
+  globals: { viewport: { value: "desktop" } },
+  args: { footer: <SideNavProfile href="#settings" name="" /> },
+  play: async ({ canvas }) => {
+    await expect(canvas.getByRole("link", { name: "Settings" })).toBeVisible();
+  },
+};
+
 export const Slim: Story = {
   globals: { viewport: { value: "tablet" } },
   play: async ({ canvas }) => {
