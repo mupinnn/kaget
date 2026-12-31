@@ -6,12 +6,16 @@ import { Toggle } from "./toggle";
 
 const meta = {
   component: Toggle,
-  args: { label: "Remind me at month start", checked: true, onChange: () => {} },
+  args: { label: "Remind me at month start", checked: true },
   render: (args) => {
     const [checked, setChecked] = useState(args.checked);
     return (
       <List className="w-[350px]">
-        <Toggle {...args} checked={checked} onChange={setChecked} />
+        <Toggle
+          {...args}
+          checked={checked}
+          onCheckedChange={(details) => setChecked(details.checked)}
+        />
       </List>
     );
   },
