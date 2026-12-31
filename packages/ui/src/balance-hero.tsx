@@ -5,13 +5,15 @@ export type BalanceHeroProps = {
   label: string;
   /** Formatted amount: the one number that matters on this screen. */
   amount: string;
-  caption?: string;
+  caption?: ReactNode;
   /** Adds the shadow. Only for the hero on Home. */
   elevated?: boolean;
   /** Beside the amount: Si Kaget with "On budget". */
   badge?: ReactNode;
   /** BalanceHeroPill elements. */
   children?: ReactNode;
+  /** Goes to the row of pills. */
+  pillsClassName?: string;
   className?: string;
 };
 
@@ -23,6 +25,7 @@ export function BalanceHero({
   elevated,
   badge,
   children,
+  pillsClassName,
   className,
 }: BalanceHeroProps) {
   return (
@@ -41,7 +44,7 @@ export function BalanceHero({
         </div>
         {badge}
       </div>
-      {children && <div className="mt-8 flex gap-8">{children}</div>}
+      {children && <div className={cn("mt-8 flex gap-8", pillsClassName)}>{children}</div>}
     </div>
   );
 }

@@ -6,8 +6,8 @@ import { IconLink } from "./icon-link";
 
 export type PageProps = {
   title: ReactNode;
-  /** Small line above the title on a phone, below it from 768px. */
-  subtitle?: string;
+  /** Small line above the title on a phone, at the end of the header from 768px. */
+  subtitle?: ReactNode;
   /** Shows a back button. For screens below a tab. */
   onBack?: () => void;
   /** Main action, at the end of the header from 768px. Under that, put it in the page. */
@@ -41,8 +41,12 @@ export function Page({
             <BackIcon />
           </IconButton>
         )}
-        <div className="flex min-w-0 flex-1 flex-col md:flex-col-reverse">
-          {subtitle && <p className="text-caption text-muted">{subtitle}</p>}
+        <div className="flex min-w-0 flex-1 flex-col md:flex-row-reverse md:items-center md:justify-between md:gap-12">
+          {subtitle && (
+            <p className="shrink-0 text-caption text-muted md:text-label md:font-normal">
+              {subtitle}
+            </p>
+          )}
           <h1
             className={cn(
               "truncate font-display",
