@@ -132,6 +132,22 @@
   --spacing-22: 22px; /* Screen top padding */
 }
 
+@theme static {
+  --radius-*: initial;
+  --radius-bar: 4px; /* Progress bars */
+  --radius-chip: 10px; /* Small tags */
+  --radius-input: 12px; /* Inputs inside a card */
+  --radius-control: 14px; /* Choice chips, hero pills, notices */
+  --radius-field: 16px; /* Keypad keys, note and search fields */
+  --radius-tile: 18px; /* Wallet tiles */
+  --radius-card: 20px; /* Cards and list groups */
+  --radius-pill: 22px; /* 44px icon buttons, goal cards */
+  --radius-hero: 24px; /* Dark hero card */
+  --radius-button: 26px; /* 52px buttons and segmented control */
+  --radius-sheet: 30px; /* Bottom sheet top corners */
+  --radius-nav: 33px; /* Bottom nav bar */
+}
+
 @layer base {
   body {
     @apply bg-ground text-body text-ink;

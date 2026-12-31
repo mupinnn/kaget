@@ -8,6 +8,20 @@ import { extendTailwindMerge } from "tailwind-merge";
 const twMerge = extendTailwindMerge({
   extend: {
     theme: {
+      radius: [
+        "bar",
+        "chip",
+        "input",
+        "control",
+        "field",
+        "tile",
+        "card",
+        "pill",
+        "hero",
+        "button",
+        "sheet",
+        "nav",
+      ],
       text: [
         "display-xl",
         "display-md",
