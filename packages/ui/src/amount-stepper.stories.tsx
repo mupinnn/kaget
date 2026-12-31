@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useState } from "react";
-import { expect } from "storybook/test";
+import { expect, waitFor } from "storybook/test";
 import { AmountStepper } from "./amount-stepper";
 import { List } from "./list-row";
 
@@ -34,9 +34,9 @@ export const Default: Story = {
   play: async ({ canvas, userEvent }) => {
     const input = canvas.getByRole("spinbutton", { name: "Second Bank" });
     await userEvent.click(canvas.getByRole("button", { name: "More from Second Bank" }));
-    await expect(input).toHaveValue("$260");
+    await waitFor(() => expect(input).toHaveValue("$260"));
     await userEvent.click(canvas.getByRole("button", { name: "Less from Second Bank" }));
-    await expect(input).toHaveValue("$240");
+    await waitFor(() => expect(input).toHaveValue("$240"));
   },
 };
 
@@ -46,7 +46,7 @@ export const TypedAboveMax: Story = {
     await userEvent.clear(input);
     await userEvent.type(input, "500");
     await userEvent.tab();
-    await expect(input).toHaveValue("$302");
+    await waitFor(() => expect(input).toHaveValue("$302"));
     await expect(canvas.getByRole("button", { name: "More from Second Bank" })).toBeDisabled();
   },
 };
