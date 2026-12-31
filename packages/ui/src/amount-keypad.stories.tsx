@@ -50,6 +50,11 @@ export const WithoutDecimals: Story = {
   },
 };
 
+export const LongAmount: Story = {
+  args: { value: "1000000000" },
+  render: (args) => <AmountKeypad {...args} amount="Rp 1,000,000,000" decimals={0} />,
+};
+
 export const Invalid: Story = {
   args: { value: "950", error: "That is $50 more than this goal holds." },
   play: async ({ canvas }) => {

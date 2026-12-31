@@ -4,7 +4,8 @@ import { ErrorMessage } from "./error-message";
 
 const keys = ["1", "2", "3", "4", "5", "6", "7", "8", "9", ".", "0", "delete"] as const;
 
-const MAX_LENGTH = 8;
+/** Enough for billions of rupiah. */
+const MAX_LENGTH = 10;
 
 /** Applies one key to the typed amount. Ignores keys that would make it invalid. */
 function press(value: string, key: (typeof keys)[number], decimals: number) {
@@ -45,7 +46,13 @@ export function AmountKeypad({
   return (
     <div className={cn("flex flex-col gap-12", className)}>
       <div className="text-center">
-        <output className={cn("block font-display text-display-xl", error && "text-danger")}>
+        <output
+          className={cn(
+            "block font-display wrap-anywhere",
+            amount.length > 11 ? "text-display-md" : "text-display-xl",
+            error && "text-danger",
+          )}
+        >
           {amount}
         </output>
         {error ? (
