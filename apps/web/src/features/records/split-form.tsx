@@ -9,20 +9,20 @@ import { Button } from "@kaget/ui/button";
 import { ChoiceChips } from "@kaget/ui/choice-chips";
 import { IconButton } from "@kaget/ui/icon-button";
 import { CloseIcon } from "@kaget/ui/icons";
-import { Notice } from "@kaget/ui/notice";
 import { SelectField } from "@kaget/ui/select-field";
 import { TextField } from "@kaget/ui/text-field";
 import { useMemo, useState } from "react";
 import { Form, MoneyField } from "../../components/form";
 import { useChange, useLedger } from "../../data/queries";
 import { useForms } from "../../lib/forms";
+import { useIsMobile } from "../../lib/media";
 import { useMoney } from "../../lib/money";
 import { joinNames } from "../../lib/text";
 import { AskAboutExpense } from "./ask-about-expense";
 import {
-  FieldCard,
   MAX_NOTE_LENGTH,
-  NoteAndDate,
+  NoteField,
+  RecordDate,
   useRecordDraft,
   useWalletOptions,
 } from "./record-draft";
@@ -36,6 +36,7 @@ export function SplitForm() {
   const { search, close } = useForms();
   const { currency, formatOpen } = useMoney();
   const wallets = useWalletOptions();
+  const mobile = useIsMobile();
 
   // The form starts from the record as it was when it opened.
   const [record] = useState(() =>
@@ -117,96 +118,119 @@ export function SplitForm() {
   const submit = (coverFrom?: string[]) =>
     save.mutate((current) => saveRecord(current, expense(), coverFrom), { onSuccess: close });
 
-  if (asked && asked.status !== "ok") {
-    return (
-      <AskAboutExpense
-        asked={asked}
-        amount={total}
-        walletId={walletId}
-        why={`${formatOpen(total)} for ${lines.length} items. ${wallet} has ${formatOpen(walletBalance(without, walletId).free)} free.`}
-        pending={save.isPending}
-        error={save.error}
-        onSave={submit}
-        onBack={() => setAsked(undefined)}
-      />
-    );
-  }
-
-  return (
-    <Form
-      submit={record ? "Save changes" : "Save expense"}
-      disabled={total <= 0 || !walletId}
+  const question = asked && asked.status !== "ok" && (
+    <AskAboutExpense
+      asked={asked}
+      amount={total}
+      walletId={walletId}
+      why={`${formatOpen(total)} for ${lines.length} items. ${wallet} has ${formatOpen(walletBalance(without, walletId).free)} free.`}
       pending={save.isPending}
       error={save.error}
-      onSubmit={() => (check.status === "ok" ? submit() : setAsked(check))}
-    >
-      <FieldCard>
+      onSave={submit}
+      onBack={() => setAsked(undefined)}
+    />
+  );
+  // On a phone the expense stays visible behind the sheet.
+  if (question && !(mobile && asked.status === "blocked")) return question;
+
+  return (
+    <>
+      <Form
+        submit={record ? "Save changes" : "Save expense"}
+        disabled={total <= 0 || !walletId}
+        pending={save.isPending}
+        error={save.error}
+        onSubmit={() => (check.status === "ok" ? submit() : setAsked(check))}
+      >
         <TextField
+          variant="standalone"
           label="Where you paid"
+          placeholder="Where you paid"
           maxLength={MAX_NOTE_LENGTH}
           value={place}
           onChange={(event) => setPlace(event.target.value)}
+          className="text-input md:bg-ground"
         />
         <ChoiceChips
+          raised
           label="Paid with, one payment"
           options={wallets}
           value={walletId}
           onValueChange={(details) => setWalletId(details.value)}
         />
-      </FieldCard>
-      {items.map((item, index) => (
-        <fieldset
-          key={item.id}
-          className="flex flex-col gap-8 rounded-card bg-surface p-16 md:border md:border-divider"
-        >
-          <legend className="sr-only">Item {index + 1}</legend>
-          <div className="flex items-end gap-8">
-            <TextField
-              label="Item"
-              maxLength={MAX_NOTE_LENGTH}
-              value={item.name}
-              onChange={(event) => edit(item.id, { name: event.target.value })}
-            />
-            <IconButton
-              label={`Remove item ${index + 1}`}
-              className="shrink-0 bg-ground"
-              disabled={items.length === 1}
-              onClick={() => setItems(items.filter(({ id }) => id !== item.id))}
+        <div className="flex flex-col gap-8">
+          {items.map((item, index) => (
+            <fieldset
+              key={item.id}
+              className="flex flex-col gap-4 rounded-pill bg-surface px-10 py-8 md:border md:border-divider"
             >
-              <CloseIcon />
-            </IconButton>
-          </div>
-          <div className="grid grid-cols-2 gap-8">
-            <MoneyField
-              label="Amount"
-              value={item.amount}
-              onChange={(amount) => edit(item.id, { amount })}
-            />
-            <SelectField
-              label="Budget"
-              options={options}
-              value={item.budget}
-              onValueChange={(details) => edit(item.id, { budget: details.value })}
-            />
-          </div>
-        </fieldset>
-      ))}
-      <Button variant="add" onClick={() => setItems([...items, newItem()])}>
-        + Add item
-      </Button>
-      <div className="flex flex-col gap-4">
-        <div className="flex justify-between font-bold">
-          <span>
-            {lines.length} {lines.length === 1 ? "item" : "items"}
-          </span>
-          <output>{formatOpen(total, { cents: "always" })}</output>
+              <legend className="sr-only">Item {index + 1}</legend>
+              <div className="flex items-center gap-8">
+                <TextField
+                  hideLabel
+                  label="Item"
+                  placeholder="Item"
+                  maxLength={MAX_NOTE_LENGTH}
+                  value={item.name}
+                  onChange={(event) => edit(item.id, { name: event.target.value })}
+                  className="bg-transparent px-4"
+                />
+                <div className="w-[120px] shrink-0">
+                  <MoneyField
+                    hideLabel
+                    label="Amount"
+                    placeholder={formatOpen(0)}
+                    value={item.amount}
+                    onChange={(amount) => edit(item.id, { amount })}
+                    className="text-right"
+                  />
+                </div>
+              </div>
+              <div className="flex items-center justify-between">
+                <SelectField
+                  compact
+                  label="Budget"
+                  options={options}
+                  value={item.budget}
+                  onValueChange={(details) => edit(item.id, { budget: details.value })}
+                />
+                <IconButton
+                  label={`Remove item ${index + 1}`}
+                  className="bg-transparent text-muted disabled:bg-transparent"
+                  disabled={items.length === 1}
+                  onClick={() => setItems(items.filter(({ id }) => id !== item.id))}
+                >
+                  <CloseIcon width="16" height="16" />
+                </IconButton>
+              </div>
+            </fieldset>
+          ))}
+          <Button variant="add" onClick={() => setItems([...items, newItem()])}>
+            + Add item
+          </Button>
         </div>
-        <p className="text-caption text-muted">
-          {groups.map((group) => `${group.label} ${formatOpen(group.amount)}`).join(" · ")}
-        </p>
-      </div>
-      {warning && <Notice>{warning}</Notice>}
-      <NoteAndDate draft={draft} />
-    </Form>
+        <NoteField draft={draft} />
+        <RecordDate draft={draft} />
+        <div className="flex flex-col gap-2 rounded-card bg-panel px-[18px] py-12 text-on-panel">
+          <div className="flex items-baseline justify-between gap-12">
+            <span>
+              {lines.length} {lines.length === 1 ? "item" : "items"}
+            </span>
+            <output className="font-display text-figure-md">
+              {formatOpen(total, { cents: "always" })}
+            </output>
+          </div>
+          <p className="text-caption text-on-ink-muted">
+            {groups.map((group) => `${group.label} ${formatOpen(group.amount)}`).join(" · ")}
+          </p>
+          {warning && (
+            <p role="status" className="text-caption text-[#ffc870]">
+              {warning}
+            </p>
+          )}
+        </div>
+      </Form>
+      {question}
+    </>
   );
 }

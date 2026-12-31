@@ -1,9 +1,7 @@
 import { budgetNames, walletName } from "@kaget/core/describe";
 import type { LedgerRecord } from "@kaget/core/ledger";
 import { BalanceHero } from "@kaget/ui/balance-hero";
-import { List, ListRow } from "@kaget/ui/list-row";
 import { Facts } from "../../components/facts";
-import { Section } from "../../components/section";
 import { useLedger } from "../../data/queries";
 import { useMoney } from "../../lib/money";
 import { useRecordText } from "./record-text";
@@ -23,6 +21,7 @@ export function RecordDetail({ record }: { record: LedgerRecord }) {
     (record.type === "expense" || record.type === "transfer") &&
     ledger.goals.find(({ id }) => id === record.goalId);
   const items = record.type === "expense" ? (record.items ?? []) : [];
+  const severalBudgets = new Set(items.map((item) => item.budgetId)).size > 1;
   const covers = ledger.fundings.filter((row) => row.recordId === record.id);
   const budgetName = (id?: string) => ledger.budgets.find((budget) => budget.id === id)?.name;
 
@@ -69,18 +68,15 @@ export function RecordDetail({ record }: { record: LedgerRecord }) {
       />
       <Facts rows={facts.filter((row): row is [string, string] => Boolean(row))} />
       {items.length > 0 && (
-        <Section title="Items">
-          <List className="md:p-0">
-            {items.map((item) => (
-              <ListRow
-                key={item.id}
-                title={item.name || "Item"}
-                subtitle={budgetName(item.budgetId) ?? "No budget"}
-                amount={format(item.amount, { cents: "always" })}
-              />
-            ))}
-          </List>
-        </Section>
+        <Facts
+          rows={items.map((item) => [
+            // With one budget for everything, it is named above.
+            [item.name || "Item", severalBudgets && (budgetName(item.budgetId) ?? "No budget")]
+              .filter(Boolean)
+              .join(" · "),
+            format(item.amount, { cents: "always" }),
+          ])}
+        />
       )}
       {record.type === "adjustment" && (
         <p className="text-caption text-muted">

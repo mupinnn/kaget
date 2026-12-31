@@ -6,7 +6,7 @@ import { Button } from "@kaget/ui/button";
 import { DataTable } from "@kaget/ui/data-table";
 import { EmptyState } from "@kaget/ui/empty-state";
 import { NoRecordsIllustration } from "@kaget/ui/illustrations";
-import { List, ListRow } from "@kaget/ui/list-row";
+import { ExpandableRow, List, ListRow } from "@kaget/ui/list-row";
 import { SegmentedControl } from "@kaget/ui/segmented-control";
 import { TextField } from "@kaget/ui/text-field";
 import { Navigate, useNavigate } from "@tanstack/react-router";
@@ -14,7 +14,7 @@ import { useMemo, useState } from "react";
 import { Facts } from "../../components/facts";
 import { ListDetail, NothingSelected } from "../../components/list-detail";
 import { Page } from "../../components/page";
-import { Section } from "../../components/section";
+import { TextButton } from "../../components/text-button";
 import { useLedger } from "../../data/queries";
 import { type FormRecordType, useForms } from "../../lib/forms";
 import { useIsMobile } from "../../lib/media";
@@ -81,6 +81,7 @@ export function RecordsPage({ recordId, query = "" }: RecordsPageProps) {
   return (
     <ListDetail
       title={selected && recordKinds[selected.type]}
+      page={{ settings: false, bottomBar: false }}
       onClose={() => navigate({ to: "/records" })}
       idleTitle="Records"
       idle={<MonthSummary shown={matches.length} />}
@@ -155,40 +156,67 @@ export function RecordsPage({ recordId, query = "" }: RecordsPageProps) {
 function Days({ records, onSelect }: { records: LedgerRecord[]; onSelect: (id: string) => void }) {
   const { today } = useMonth();
   const text = useRecordText();
+  const { format } = useMoney();
   const days = new Map<string, LedgerRecord[]>();
   for (const record of records) {
     days.set(record.date, [...(days.get(record.date) ?? []), record]);
   }
 
-  return [...days].map(([date, rows]) => (
-    <Section
-      key={date}
-      title={`${date === today ? "Today · " : ""}${rows[0] && text.date(rows[0])}`}
-    >
-      <List>
-        {rows.map((record) => {
-          const note = text.extraNote(record);
-          return (
-            <ListRow
-              key={record.id}
-              title={text.title(record)}
-              subtitle={
-                <>
-                  {text.category(record)}
-                  {/* A transfer already names its wallets. */}
-                  {record.type !== "transfer" && ` · ${text.wallet(record)}`}
-                  {note && <span className="block">“{note}”</span>}
-                </>
-              }
-              amount={text.amount(record)}
-              income={record.type === "income"}
-              onClick={() => onSelect(record.id)}
-            />
-          );
-        })}
-      </List>
-    </Section>
-  ));
+  return (
+    <div className="flex flex-col gap-10">
+      {[...days].map(([date, rows]) => (
+        <section key={date} className="flex flex-col gap-6">
+          <h2 className="text-caption font-semibold text-muted">
+            {date === today && "Today · "}
+            {rows[0] && text.date(rows[0])}
+          </h2>
+          <List className="px-14 py-2">
+            {rows.map((record) => {
+              const note = text.extraNote(record);
+              const items = (record.type === "expense" && record.items) || [];
+              const row = {
+                className: "min-h-[58px] py-6",
+                title: text.title(record),
+                subtitle: (
+                  <>
+                    {text.details(record)}
+                    {note && <span className="block italic">“{note}”</span>}
+                  </>
+                ),
+                amount: text.amount(record),
+                income: record.type === "income",
+              };
+              return items.length > 0 ? (
+                <ExpandableRow
+                  key={record.id}
+                  {...row}
+                  badge={`${items.length} ${items.length === 1 ? "item" : "items"}`}
+                >
+                  {items.map((item) => (
+                    <span
+                      key={item.id}
+                      className="flex justify-between gap-12 text-label font-normal"
+                    >
+                      {item.name || "Item"}
+                      <b>{format(item.amount, { cents: "always" })}</b>
+                    </span>
+                  ))}
+                  <TextButton
+                    className="flex min-h-touch items-center self-start font-bold after:hidden"
+                    onClick={() => onSelect(record.id)}
+                  >
+                    Open record
+                  </TextButton>
+                </ExpandableRow>
+              ) : (
+                <ListRow key={record.id} {...row} onClick={() => onSelect(record.id)} />
+              );
+            })}
+          </List>
+        </section>
+      ))}
+    </div>
+  );
 }
 
 function MonthSummary({ shown }: { shown: number }) {

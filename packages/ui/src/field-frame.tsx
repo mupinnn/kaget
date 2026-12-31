@@ -1,4 +1,5 @@
 import { Field } from "@ark-ui/react/field";
+import { cn } from "@kaget/utils/cn";
 import type { ReactNode } from "react";
 import { ErrorMessage } from "./error-message";
 
@@ -24,6 +25,10 @@ export const fieldVariants = {
 export type FieldFrameProps = Omit<Field.RootBaseProps, "asChild"> & {
   label: string;
   variant?: keyof typeof fieldVariants;
+  /** Only for screen readers, where the place already says what it is. */
+  hideLabel?: boolean;
+  /** Puts the label before the input instead of above it, on a phone. */
+  inline?: boolean;
   /** A short hint under the input. */
   help?: ReactNode;
   /**
@@ -37,6 +42,8 @@ export type FieldFrameProps = Omit<Field.RootBaseProps, "asChild"> & {
 export function FieldFrame({
   label,
   variant = "form",
+  hideLabel = false,
+  inline = false,
   help,
   error,
   invalid = Boolean(error),
@@ -44,8 +51,17 @@ export function FieldFrame({
   ...props
 }: FieldFrameProps & { children: ReactNode }) {
   return (
-    <Field.Root invalid={invalid} className="relative flex w-full flex-col gap-4" {...props}>
-      <Field.Label className={fieldVariants[variant].label}>{label}</Field.Label>
+    <Field.Root
+      invalid={invalid}
+      className={cn(
+        "relative flex w-full flex-col gap-4",
+        inline && "max-md:flex-row max-md:items-center max-md:justify-between",
+      )}
+      {...props}
+    >
+      <Field.Label className={hideLabel ? "sr-only" : fieldVariants[variant].label}>
+        {label}
+      </Field.Label>
       {children}
       {invalid && error ? (
         <Field.ErrorText asChild>

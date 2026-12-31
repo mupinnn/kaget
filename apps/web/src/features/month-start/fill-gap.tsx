@@ -38,7 +38,7 @@ export function FillGap({ walletId, onDone }: { walletId: string; onDone: () => 
           { onSuccess: onDone },
         )
       }
-      actions={
+      after={
         <Button variant="dark" onClick={onDone}>
           Not now
         </Button>

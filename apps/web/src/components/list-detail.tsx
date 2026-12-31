@@ -1,7 +1,7 @@
 import { DetailPanel } from "@kaget/ui/detail-panel";
 import type { ReactNode } from "react";
 import { useIsMobile } from "../lib/media";
-import { Page } from "./page";
+import { Page, type PageProps } from "./page";
 
 export type ListDetailProps = {
   /** The list, as a `Page`. */
@@ -14,6 +14,8 @@ export type ListDetailProps = {
   onClose: () => void;
   /** Link beside the title, such as "Edit wallet". */
   action?: ReactNode;
+  /** Passed to the `Page` of the selected item on a phone. */
+  page?: Pick<PageProps, "settings" | "bottomBar">;
   /** The selected item. */
   children?: ReactNode;
 };
@@ -39,6 +41,7 @@ export function ListDetail({
   idleTitle,
   onClose,
   action,
+  page,
   children,
 }: ListDetailProps) {
   const mobile = useIsMobile();
@@ -46,7 +49,7 @@ export function ListDetail({
 
   if (mobile) {
     return selected ? (
-      <Page title={title} onBack={onClose}>
+      <Page title={title} onBack={onClose} {...page}>
         {children}
       </Page>
     ) : (

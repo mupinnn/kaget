@@ -1,9 +1,10 @@
 import { activeWallets, type LedgerRecord } from "@kaget/core/ledger";
 import { formatTyped, moneyToText, parseMoney } from "@kaget/core/money";
 import { newId } from "@kaget/core/setup";
+import { AmountDisplay } from "@kaget/ui/amount-display";
 import { AmountKeypad } from "@kaget/ui/amount-keypad";
-import { Card } from "@kaget/ui/card";
 import { DateField } from "@kaget/ui/date-field";
+import { DialogHeaderEnd } from "@kaget/ui/dialog";
 import { ErrorMessage } from "@kaget/ui/error-message";
 import { TextField } from "@kaget/ui/text-field";
 import { type ReactNode, useState } from "react";
@@ -59,22 +60,13 @@ export type AmountInputProps = {
   error?: string | false;
 };
 
-/** The keypad on a phone, where it saves opening the keyboard. A normal field everywhere else. */
+/** A normal field, or on a phone only the amount: it is typed with RecordKeypad. */
 export function AmountInput({ draft, hint, error }: AmountInputProps) {
   const mobile = useIsMobile();
-  const { currency, decimals } = useMoney();
+  const { currency } = useMoney();
 
   if (mobile) {
-    return (
-      <AmountKeypad
-        value={draft.text}
-        onChange={draft.setText}
-        amount={formatTyped(draft.text, currency)}
-        decimals={decimals}
-        hint={typeof hint === "string" ? hint : undefined}
-        error={error}
-      />
-    );
+    return <AmountDisplay amount={formatTyped(draft.text, currency)} hint={hint} error={error} />;
   }
   return (
     <div>
@@ -97,30 +89,42 @@ export function AmountInput({ draft, hint, error }: AmountInputProps) {
   );
 }
 
-export function FieldCard({ children }: { children: ReactNode }) {
-  return <Card className="gap-14 md:p-0">{children}</Card>;
+/** For the `keypad` of a Form. Saves opening the phone's own keyboard over the form. */
+export function RecordKeypad({ draft }: { draft: RecordDraft }) {
+  const { decimals } = useMoney();
+  if (!useIsMobile()) return null;
+  return <AmountKeypad value={draft.text} onChange={draft.setText} decimals={decimals} />;
 }
 
-/** Note and date, at the end of every record form. */
-export function NoteAndDate({ draft, noteHelp }: { draft: RecordDraft; noteHelp?: string }) {
-  const today = useToday();
+/** The note, with an optional button beside it. */
+export function NoteField({ draft, action }: { draft: RecordDraft; action?: ReactNode }) {
   return (
-    <FieldCard>
+    <div className="flex gap-8">
       <TextField
-        label="Note, optional"
-        help={noteHelp}
+        variant="standalone"
+        label="Note"
+        placeholder="Add a note"
         maxLength={MAX_NOTE_LENGTH}
         value={draft.note}
         onChange={(event) => draft.setNote(event.target.value)}
+        className="md:bg-ground"
       />
-      <DateField
-        label="Date"
-        today={today}
-        max={today}
-        value={draft.date}
-        // Every record has a date, so there is no way to clear it.
-        onValueChange={(value) => value && draft.setDate(value)}
-      />
-    </FieldCard>
+      {action}
+    </div>
+  );
+}
+
+/** In the header on a phone, a normal field everywhere else. */
+export function RecordDate({ draft }: { draft: RecordDraft }) {
+  const mobile = useIsMobile();
+  const today = useToday();
+  const props = { label: "Date", max: today, value: draft.date, onValueChange: draft.setDate };
+
+  return mobile ? (
+    <DialogHeaderEnd>
+      <DateField variant="pill" className="w-[116px]" {...props} />
+    </DialogHeaderEnd>
+  ) : (
+    <DateField {...props} />
   );
 }

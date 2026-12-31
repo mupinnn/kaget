@@ -21,7 +21,8 @@ export function GoalsPage({ goalId }: { goalId?: string }) {
   const forms = useForms();
   const navigate = useNavigate();
   const rows = activeGoals(ledger).map((goal) => ({ goal, status: goalStatus(ledger, goal) }));
-  const selected = rows.find(({ goal }) => goal.id === goalId)?.goal;
+  const selected = rows.find(({ goal }) => goal.id === goalId);
+  const reached = selected?.status.reached;
 
   if (rows.length === 0) {
     return (
@@ -40,7 +41,8 @@ export function GoalsPage({ goalId }: { goalId?: string }) {
 
   return (
     <ListDetail
-      title={selected?.name}
+      title={selected?.goal.name}
+      page={{ settings: !reached, bottomBar: false }}
       onClose={() => navigate({ to: "/goals" })}
       idleTitle="Goals"
       idle={
@@ -70,7 +72,7 @@ export function GoalsPage({ goalId }: { goalId?: string }) {
             amount={format(sum(rows.map(({ status }) => status.held)))}
             caption="Not counted as free money · withdraw any time"
           />
-          <div className="grid gap-12 md:grid-cols-2 md:gap-16">
+          <div className="grid gap-14 md:grid-cols-2 md:gap-16">
             {rows.map(({ goal, status }) => (
               <GoalCard
                 key={goal.id}
@@ -91,13 +93,13 @@ export function GoalsPage({ goalId }: { goalId?: string }) {
               />
             ))}
           </div>
-          <Button variant="add" className="md:hidden" onClick={() => forms.open("goal")}>
+          <Button className="md:hidden" onClick={() => forms.open("goal")}>
             New goal
           </Button>
         </Page>
       }
     >
-      {selected && <GoalDetail goal={selected} />}
+      {selected && <GoalDetail goal={selected.goal} />}
     </ListDetail>
   );
 }

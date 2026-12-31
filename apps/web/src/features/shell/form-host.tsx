@@ -17,33 +17,37 @@ import { WalletForm } from "../wallets/wallet-form";
 type FormEntry = {
   title: (search: FormSearch, ledger: Ledger) => string;
   Component: ComponentType;
-  className?: string;
+  /** Comes up over the goal on a phone. */
+  sheet?: boolean;
+  /** Follows another form. */
+  back?: boolean;
 };
 
 const forms: Partial<Record<FormName, FormEntry>> = {
   "goal-reached": { title: () => "I bought it", Component: BoughtForm },
   split: {
     title: ({ id }) => (id ? "Edit split" : "Split"),
-    className: "max-md:bg-ground",
     Component: SplitForm,
   },
   record: {
     title: ({ id }) => (id ? "Edit record" : "Record"),
-    className: "max-md:bg-ground",
     Component: RecordForm,
   },
   withdraw: {
+    sheet: true,
     title: ({ id }, ledger) =>
       `Withdraw from ${ledger.goals.find((goal) => goal.id === id)?.name ?? "goal"}?`,
     Component: WithdrawForm,
   },
   "add-to-goal": {
+    back: true,
     title: ({ id }, ledger) =>
       `Add to ${ledger.goals.find((goal) => goal.id === id)?.name ?? "goal"}`,
     Component: AddToGoalForm,
   },
   goal: { title: ({ id }) => (id ? "Edit goal" : "New goal"), Component: GoalForm },
   "fund-budget": {
+    back: true,
     title: ({ id }, ledger) =>
       `Fund ${ledger.budgets.find((budget) => budget.id === id)?.name ?? "budget"}`,
     Component: FundBudgetForm,
@@ -65,14 +69,15 @@ export function FormHost() {
       onOpenChange={(details) => !details.open && close()}
       // A stray click shouldn't throw away what was typed.
       closeOnInteractOutside={false}
-      // On a phone this would open the keyboard over the form.
       initialFocusEl={
         mobile
-          ? undefined
+          ? // A field would open the keyboard over the form.
+            () => document.querySelector<HTMLElement>("[role=dialog]")
           : () =>
               document.querySelector<HTMLElement>("form input:not([type]), form input[type=text]")
       }
-      className={entry?.className}
+      sheet={entry?.sheet}
+      back={entry?.back}
       title={entry?.title(search, ledger) ?? ""}
     >
       {entry && <entry.Component key={`${search.form}-${search.id}`} />}

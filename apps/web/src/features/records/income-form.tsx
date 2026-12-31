@@ -6,13 +6,14 @@ import { Button } from "@kaget/ui/button";
 import { ChoiceChips } from "@kaget/ui/choice-chips";
 import { TextField } from "@kaget/ui/text-field";
 import { useState } from "react";
-import { Form } from "../../components/form";
+import { FieldCard, Form } from "../../components/form";
 import { useChange, useLedger } from "../../data/queries";
 import {
   AmountInput,
-  FieldCard,
-  NoteAndDate,
+  NoteField,
+  RecordDate,
   type RecordDraft,
+  RecordKeypad,
   useWalletOptions,
 } from "./record-draft";
 
@@ -34,6 +35,8 @@ export function IncomeForm({ draft, record, onSaved }: RecordTypeFormProps<Incom
 
   return (
     <Form
+      variant="dark"
+      keypad={<RecordKeypad draft={draft} />}
       submit={record ? "Save changes" : "Save income"}
       disabled={draft.amount <= 0 || !walletId}
       pending={save.isPending}
@@ -56,6 +59,8 @@ export function IncomeForm({ draft, record, onSaved }: RecordTypeFormProps<Incom
           value={walletId}
           onValueChange={(details) => setWalletId(details.value)}
         />
+      </FieldCard>
+      <FieldCard>
         <ChoiceChips
           label="Source"
           // The source of an old record may be gone from the list.
@@ -63,9 +68,10 @@ export function IncomeForm({ draft, record, onSaved }: RecordTypeFormProps<Incom
           value={source}
           onValueChange={(details) => setSource(details.value)}
         />
-        <AddSource onAdded={setSource} />
       </FieldCard>
-      <NoteAndDate draft={draft} />
+      <AddSource onAdded={setSource} />
+      <NoteField draft={draft} />
+      <RecordDate draft={draft} />
     </Form>
   );
 }
@@ -94,10 +100,13 @@ function AddSource({ onAdded }: { onAdded: (name: string) => void }) {
     );
   }
   return (
-    <div className="flex items-end gap-8">
+    <div className="flex gap-8">
       <TextField
         autoFocus
+        variant="standalone"
         label="New income source"
+        placeholder="Source name"
+        className="md:bg-ground"
         maxLength={MAX_NAME_LENGTH}
         value={name}
         onChange={(event) => setName(event.target.value)}
@@ -108,7 +117,7 @@ function AddSource({ onAdded }: { onAdded: (name: string) => void }) {
           add();
         }}
       />
-      <Button variant="add" className="w-auto" disabled={!name.trim()} onClick={add}>
+      <Button className="h-field w-auto rounded-field" disabled={!name.trim()} onClick={add}>
         Add
       </Button>
     </div>

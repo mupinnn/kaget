@@ -1,7 +1,7 @@
 import { BottomNav, BottomNavAdd, BottomNavItem } from "@kaget/ui/bottom-nav";
 import { BudgetsIcon, GoalsIcon, HomeIcon, RecordsIcon, WalletsIcon } from "@kaget/ui/icons";
 import { SideNav, SideNavAdd, SideNavItem, SideNavProfile } from "@kaget/ui/side-nav";
-import { createLink } from "@tanstack/react-router";
+import { createLink, useParams } from "@tanstack/react-router";
 import { useLedger } from "../../data/queries";
 
 const BottomLink = createLink(BottomNavItem);
@@ -13,6 +13,9 @@ const Profile = createLink(SideNavProfile);
 const record = { to: ".", search: { form: "record" }, state: { formOpened: true } } as const;
 
 export function MobileNav() {
+  const { goalId, recordId } = useParams({ strict: false });
+  // These screens have a back button and end with their own actions.
+  if (goalId || recordId) return null;
   return (
     <BottomNav className="md:hidden">
       <BottomLink to="/" icon={<HomeIcon />}>

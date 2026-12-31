@@ -1,9 +1,10 @@
 import { NumberInput } from "@ark-ui/react/number-input";
 import { cn } from "@kaget/utils/cn";
 import type { ReactNode } from "react";
+import { AddIcon, RemoveIcon } from "./icons";
 
 const button = cn(
-  "flex size-touch shrink-0 cursor-pointer items-center justify-center rounded-pill bg-ground text-key transition-colors duration-100",
+  "flex size-touch shrink-0 cursor-pointer items-center justify-center rounded-pill bg-ground transition-colors duration-100",
   "hover:bg-track active:bg-track disabled:cursor-not-allowed disabled:text-control-off",
 );
 
@@ -14,6 +15,8 @@ export type AmountStepperProps = Omit<NumberInput.RootProps, "children" | "asChi
   hint?: ReactNode;
   /** ISO 4217 code, such as "USD" or "IDR". */
   currency?: string;
+  /** Shown without an amount, such as "$0". */
+  placeholder?: string;
 };
 
 /**
@@ -26,6 +29,7 @@ export function AmountStepper({
   currency = "USD",
   min = 0,
   formatOptions,
+  placeholder = "0",
   className,
   ...props
 }: AmountStepperProps) {
@@ -41,14 +45,14 @@ export function AmountStepper({
         {hint && <span className="text-caption text-muted">{hint}</span>}
       </span>
       <NumberInput.DecrementTrigger aria-label={`Less from ${label}`} className={button}>
-        −
+        <RemoveIcon width="18" height="18" />
       </NumberInput.DecrementTrigger>
       <NumberInput.Input
-        placeholder="0"
+        placeholder={placeholder}
         className="h-touch w-[92px] shrink-0 rounded-input border-[1.5px] border-transparent text-center text-input transition-colors duration-100 placeholder:text-muted hover:border-control-off"
       />
       <NumberInput.IncrementTrigger aria-label={`More from ${label}`} className={button}>
-        +
+        <AddIcon width="18" height="18" />
       </NumberInput.IncrementTrigger>
     </NumberInput.Root>
   );

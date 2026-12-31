@@ -4,11 +4,11 @@ import { moneyToText, parseMoney } from "@kaget/core/money";
 import { removeRecord, saveRecord } from "@kaget/core/records";
 import { ChoiceChips } from "@kaget/ui/choice-chips";
 import { useMemo, useState } from "react";
-import { Form, MoneyField } from "../../components/form";
+import { FieldCard, Form, MoneyField } from "../../components/form";
 import { useChange, useLedger } from "../../data/queries";
 import { useMoney } from "../../lib/money";
 import type { RecordTypeFormProps } from "./income-form";
-import { AmountInput, FieldCard, NoteAndDate, useWalletOptions } from "./record-draft";
+import { AmountInput, NoteField, RecordDate, RecordKeypad, useWalletOptions } from "./record-draft";
 
 export function TransferForm({ draft, record, onSaved }: RecordTypeFormProps<Transfer>) {
   const ledger = useLedger();
@@ -38,6 +38,8 @@ export function TransferForm({ draft, record, onSaved }: RecordTypeFormProps<Tra
 
   return (
     <Form
+      variant="dark"
+      keypad={<RecordKeypad draft={draft} />}
       submit={record ? "Save changes" : "Save transfer"}
       disabled={draft.amount <= 0 || Boolean(error)}
       pending={save.isPending}
@@ -68,20 +70,26 @@ export function TransferForm({ draft, record, onSaved }: RecordTypeFormProps<Tra
           value={from}
           onValueChange={(details) => setFrom(details.value)}
         />
+      </FieldCard>
+      <FieldCard>
         <ChoiceChips
           label="To"
           options={wallets}
           value={to}
           onValueChange={(details) => setTo(details.value)}
         />
+      </FieldCard>
+      <FieldCard className="max-md:py-6 max-md:pr-8">
         <MoneyField
-          label="Transfer fee, optional"
-          help="Paid on top. Only the fee counts as spending."
+          inline
+          label="Transfer fee"
+          className="max-md:w-[120px] max-md:text-right"
           value={feeText}
           onChange={setFeeText}
         />
       </FieldCard>
-      <NoteAndDate draft={draft} />
+      <NoteField draft={draft} />
+      <RecordDate draft={draft} />
     </Form>
   );
 }

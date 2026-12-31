@@ -8,7 +8,7 @@ import { ConfirmSheet } from "@kaget/ui/confirm-sheet";
 import { Notice } from "@kaget/ui/notice";
 import { TextField } from "@kaget/ui/text-field";
 import { useState } from "react";
-import { Form, MoneyField } from "../../components/form";
+import { FieldCard, Form, MoneyField } from "../../components/form";
 import { useChange, useLedger } from "../../data/queries";
 import { useForms } from "../../lib/forms";
 import { useMoney } from "../../lib/money";
@@ -63,7 +63,7 @@ export function WalletForm() {
           { onSuccess: close },
         )
       }
-      actions={
+      before={
         wallet && (
           <>
             {inUse && (
@@ -90,27 +90,33 @@ export function WalletForm() {
         )
       }
     >
-      <TextField
-        label="Wallet name"
-        maxLength={MAX_NAME_LENGTH}
-        value={name}
-        onChange={(event) => setName(event.target.value)}
-      />
-      <ChoiceChips
-        label="Type"
-        options={typeOptions}
-        value={type}
-        onValueChange={(details) => setType(details.value)}
-      />
-      <MoneyField
-        label={wallet ? "Current balance" : "Opening balance"}
-        help={wallet && "A change is saved as an adjustment."}
-        value={amount}
-        onChange={(value) => {
-          save.reset();
-          setAmount(value);
-        }}
-      />
+      <FieldCard>
+        <TextField
+          label="Wallet name"
+          maxLength={MAX_NAME_LENGTH}
+          value={name}
+          onChange={(event) => setName(event.target.value)}
+        />
+      </FieldCard>
+      <FieldCard>
+        <ChoiceChips
+          label="Type"
+          options={typeOptions}
+          value={type}
+          onValueChange={(details) => setType(details.value)}
+        />
+      </FieldCard>
+      <FieldCard>
+        <MoneyField
+          label={wallet ? "Current balance" : "Opening balance"}
+          help={wallet && "A change is saved as an adjustment."}
+          value={amount}
+          onChange={(value) => {
+            save.reset();
+            setAmount(value);
+          }}
+        />
+      </FieldCard>
     </Form>
   );
 }

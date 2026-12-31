@@ -11,6 +11,8 @@ export type SelectFieldProps<T extends string> = Omit<
   options: { value: T; label: string }[];
   value: T;
   onValueChange: (details: { value: T }) => void;
+  /** Small and lavender, without a visible label. For the budget of an item. */
+  compact?: boolean;
 };
 
 /**
@@ -22,6 +24,7 @@ export function SelectField<T extends string>({
   options,
   value,
   onValueChange,
+  compact = false,
   className,
   ...props
 }: SelectFieldProps<T>) {
@@ -29,7 +32,7 @@ export function SelectField<T extends string>({
 
   return (
     <Select.Root
-      positioning={{ sameWidth: true }}
+      positioning={{ sameWidth: !compact }}
       {...props}
       collection={collection}
       value={[value]}
@@ -37,14 +40,17 @@ export function SelectField<T extends string>({
         const next = details.items[0];
         if (next) onValueChange({ value: next.value });
       }}
-      className={cn("flex w-full flex-col gap-4", className)}
+      className={cn("flex flex-col gap-4", !compact && "w-full", className)}
     >
-      <Select.Label className={fieldVariants.form.label}>{label}</Select.Label>
+      <Select.Label className={compact ? "sr-only" : fieldVariants.form.label}>
+        {label}
+      </Select.Label>
       <Select.Control>
         <Select.Trigger
           className={cn(
             fieldVariants.form.input,
             "flex cursor-pointer items-center justify-between gap-8 text-left",
+            compact && "w-auto max-w-[200px] bg-lavender-wash text-label",
           )}
         >
           <Select.ValueText className="truncate" />

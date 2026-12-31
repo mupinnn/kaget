@@ -70,7 +70,7 @@ export function RecordActions({ record }: { record: LedgerRecord }) {
       : undefined;
 
   return (
-    <div className="flex flex-col gap-10 md:mt-auto md:pt-14">
+    <div className="flex flex-col mt-auto gap-10 pt-14">
       {goal && (
         <p className="text-caption text-muted">
           Made with money from {goal.name}, so it can only be deleted.

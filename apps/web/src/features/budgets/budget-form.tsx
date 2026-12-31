@@ -8,7 +8,7 @@ import { ConfirmSheet } from "@kaget/ui/confirm-sheet";
 import { TextField } from "@kaget/ui/text-field";
 import { useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
-import { Form, MoneyField } from "../../components/form";
+import { FieldCard, Form, MoneyField } from "../../components/form";
 import { useChange, useLedger } from "../../data/queries";
 import { useForms } from "../../lib/forms";
 import { useMoney } from "../../lib/money";
@@ -57,7 +57,7 @@ export function BudgetForm() {
       pending={save.isPending}
       error={save.error ?? remove.error}
       onSubmit={submit}
-      actions={
+      before={
         budget && (
           <>
             <Button variant="danger" onClick={() => setAsking(true)}>
@@ -81,33 +81,41 @@ export function BudgetForm() {
         )
       }
     >
-      <TextField
-        label="Budget name"
-        maxLength={MAX_NAME_LENGTH}
-        value={name}
-        onChange={(event) => setName(event.target.value)}
-      />
-      <MoneyField
-        label={repeats ? "Amount each month" : "Amount"}
-        help={budget && "Counts from next month. Use Add funds to change this month."}
-        value={amount}
-        onChange={setAmount}
-      />
-      <ChoiceChips
-        label="Repeats"
-        options={[
-          { value: "month", label: "Every month" },
-          { value: "once", label: "Just once" },
-        ]}
-        value={repeats ? "month" : "once"}
-        onValueChange={(details) => setRepeats(details.value === "month")}
-      />
-      <ChoiceChips
-        label="At month end, suggest"
-        options={leftoverOptions}
-        value={leftover}
-        onValueChange={(details) => setLeftover(details.value)}
-      />
+      <FieldCard>
+        <TextField
+          label="Budget name"
+          maxLength={MAX_NAME_LENGTH}
+          value={name}
+          onChange={(event) => setName(event.target.value)}
+        />
+      </FieldCard>
+      <FieldCard>
+        <MoneyField
+          label={repeats ? "Amount each month" : "Amount"}
+          help={budget && "Counts from next month. Use Add funds to change this month."}
+          value={amount}
+          onChange={setAmount}
+        />
+      </FieldCard>
+      <FieldCard>
+        <ChoiceChips
+          label="Repeats"
+          options={[
+            { value: "month", label: "Every month" },
+            { value: "once", label: "Just once" },
+          ]}
+          value={repeats ? "month" : "once"}
+          onValueChange={(details) => setRepeats(details.value === "month")}
+        />
+      </FieldCard>
+      <FieldCard>
+        <ChoiceChips
+          label="At month end, suggest"
+          options={leftoverOptions}
+          value={leftover}
+          onValueChange={(details) => setLeftover(details.value)}
+        />
+      </FieldCard>
       {!budget && (
         <p className="text-caption text-muted">Next, choose which wallets the money comes from.</p>
       )}

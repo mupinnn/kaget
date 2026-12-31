@@ -60,6 +60,7 @@ export function Withdraw({ goal, needed, to: wantedWallet, onDone, onCancel }: W
 
   return (
     <Form
+      variant="outline"
       submit={valid ? `Withdraw ${formatOpen(amount)}` : "Withdraw"}
       disabled={!valid}
       pending={save.isPending}
@@ -69,13 +70,14 @@ export function Withdraw({ goal, needed, to: wantedWallet, onDone, onCancel }: W
           onSuccess: onDone,
         })
       }
-      actions={
+      before={
         <Button variant="dark" onClick={onCancel}>
           Keep saving
         </Button>
       }
     >
       <ChoiceChips
+        raised
         label={`Amount, up to ${formatOpen(held)}`}
         options={[
           ...quick.map((value) => ({ value: String(value), label: formatOpen(value) })),
@@ -89,11 +91,13 @@ export function Withdraw({ goal, needed, to: wantedWallet, onDone, onCancel }: W
         <MoneyField
           label="Custom amount"
           value={text}
+          className="max-md:h-button max-md:rounded-field max-md:bg-surface"
           onChange={setText}
           error={amount > held && `Only ${formatOpen(held)} is in this goal`}
         />
       )}
       <ChoiceChips
+        raised
         label="Send to"
         options={wallets.map(({ id, name }) => ({ value: id, label: name }))}
         value={to}

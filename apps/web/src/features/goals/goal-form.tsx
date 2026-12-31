@@ -10,7 +10,7 @@ import { TextField } from "@kaget/ui/text-field";
 import { Toggle } from "@kaget/ui/toggle";
 import { useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
-import { Form, MoneyField } from "../../components/form";
+import { FieldCard, Form, MoneyField } from "../../components/form";
 import { useChange, useLedger } from "../../data/queries";
 import { useForms } from "../../lib/forms";
 import { useMoney } from "../../lib/money";
@@ -63,7 +63,7 @@ export function GoalForm() {
       pending={save.isPending}
       error={save.error ?? remove.error}
       onSubmit={submit}
-      actions={
+      before={
         goal && (
           <>
             <Button variant="danger" onClick={() => setAsking(true)}>
@@ -91,30 +91,37 @@ export function GoalForm() {
         )
       }
     >
-      <TextField
-        label="Goal name"
-        maxLength={MAX_NAME_LENGTH}
-        value={name}
-        onChange={(event) => setName(event.target.value)}
-      />
-      <MoneyField label="Target amount" value={target} onChange={setTarget} />
-      <DateField
-        label="Target date, optional"
-        placeholder="No date"
-        clearLabel="Remove date"
-        min={today}
-        value={targetDate}
-        onValueChange={setTargetDate}
-      />
-      {goal?.monthly && (
-        <Toggle
-          label={`Add ${formatOpen(sum(Object.values(goal.monthly)))} every month`}
-          checked={monthly}
-          onCheckedChange={(details) => setMonthly(details.checked)}
+      <FieldCard>
+        <TextField
+          label="Goal name"
+          maxLength={MAX_NAME_LENGTH}
+          value={name}
+          onChange={(event) => setName(event.target.value)}
         />
+      </FieldCard>
+      <FieldCard>
+        <MoneyField label="Target amount" value={target} onChange={setTarget} />
+      </FieldCard>
+      <FieldCard>
+        <DateField
+          label="Target date, optional"
+          clearLabel="Remove date"
+          min={today}
+          value={targetDate}
+          onValueChange={setTargetDate}
+        />
+      </FieldCard>
+      {goal?.monthly && (
+        <FieldCard className="py-0">
+          <Toggle
+            label={`Add ${formatOpen(sum(Object.values(goal.monthly)))} every month`}
+            checked={monthly}
+            onCheckedChange={(details) => setMonthly(details.checked)}
+          />
+        </FieldCard>
       )}
       {!goal && (
-        <p className="text-caption text-muted">
+        <p className="text-label font-normal text-muted">
           Money you add is locked from spending. You can withdraw any time.
         </p>
       )}

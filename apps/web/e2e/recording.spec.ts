@@ -1,5 +1,5 @@
 import { expect, type Page, test } from "@playwright/test";
-import { addBudget, setUp } from "./app";
+import { addBudget, setDate, setUp } from "./app";
 
 const record = (page: Page) => page.getByRole("dialog", { name: "Record" });
 
@@ -76,7 +76,7 @@ test("records a transfer of free money on a phone", async ({ page }) => {
   for (const key of ["1", "0", "0"]) {
     await page.getByRole("button", { name: key, exact: true }).click();
   }
-  await page.getByLabel("Transfer fee, optional").fill("1");
+  await page.getByLabel("Transfer fee").fill("1");
   await expect(page.getByText("Only $100 is free. The rest is reserved or locked")).toBeVisible();
   await page.getByRole("button", { name: "Delete" }).click();
   await expect(page.getByText("$11 leaves Main Bank · $10 arrives")).toBeVisible();
@@ -96,9 +96,9 @@ test("searches and filters records", async ({ page }) => {
       .getByLabel("Amount")
       .fill(amount as string);
     await record(page)
-      .getByLabel("Note, optional")
+      .getByLabel("Note")
       .fill(note as string);
-    await record(page).getByLabel("Note, optional").press("Enter");
+    await record(page).getByLabel("Note").press("Enter");
     await expect(record(page)).toBeHidden();
   }
 
@@ -181,4 +181,31 @@ test("splits one payment over budgets", async ({ page }) => {
   await expect(
     page.getByRole("dialog", { name: "Edit split" }).getByLabel("Item", { exact: true }).first(),
   ).toHaveValue("Groceries");
+});
+
+test("records on an earlier date on a phone, and stops at goal money", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await setDate(page, "2027-01-12");
+  await setUp(page, { wallets: [["Main Bank", "100"]] });
+  await page.goto("/records?form=record");
+  const press = async (...keys: string[]) => {
+    for (const key of keys) await page.getByRole("button", { name: key, exact: true }).click();
+  };
+
+  await press("9", "0", "0");
+  await page.getByRole("button", { name: "Save expense" }).click();
+  const sheet = page.getByRole("dialog", { name: "More than Main Bank holds" });
+  await expect(sheet).toBeVisible();
+  await sheet.getByRole("button", { name: "Change the expense" }).click();
+  await expect(sheet).toBeHidden();
+
+  // What was typed is still there.
+  await press("Delete");
+  await page.getByRole("textbox", { name: "Date" }).click();
+  await page.getByRole("button", { name: /January 8, 2027/ }).click();
+  await expect(page.getByRole("textbox", { name: "Date" })).toHaveValue("01/08/2027");
+  await page.getByRole("button", { name: "Save expense" }).click();
+  await expect(page.getByRole("dialog")).toBeHidden();
+  await expect(page.getByRole("heading", { name: "Jan 8" })).toBeVisible();
+  await expect(page.getByText("−$90.00")).toBeVisible();
 });

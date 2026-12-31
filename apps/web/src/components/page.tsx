@@ -16,6 +16,8 @@ export type PageProps = {
   action?: ReactNode;
   /** Settings has no link to itself. */
   settings?: boolean;
+  /** Off where there is no bottom bar to scroll clear of. */
+  bottomBar?: boolean;
   className?: string;
   children: ReactNode;
 };
@@ -28,13 +30,15 @@ export function Page({
   onBack,
   action,
   settings = true,
+  bottomBar = true,
   className,
   children,
 }: PageProps) {
   return (
     <main
       className={cn(
-        "flex min-w-0 flex-1 flex-col gap-14 px-20 pt-22 pb-[112px]",
+        "flex min-w-0 flex-1 flex-col gap-14 px-20 pt-22",
+        bottomBar ? "pb-[112px]" : "pb-22",
         "md:h-dvh md:gap-20 md:overflow-y-auto md:px-[32px] md:py-[24px]",
       )}
     >
@@ -45,8 +49,10 @@ export function Page({
           </IconButton>
         )}
         {leading && <div className="shrink-0 md:hidden">{leading}</div>}
-        <div className="flex min-w-0 flex-1 flex-col md:flex-row-reverse md:items-center md:justify-between md:gap-12">
-          {subtitle && <p className="shrink-0 text-label font-normal text-muted">{subtitle}</p>}
+        <div className="flex min-w-0 flex-1 flex-col md:flex-row md:items-center md:justify-between md:gap-12">
+          {subtitle && (
+            <p className="shrink-0 md:order-last text-label font-normal text-muted">{subtitle}</p>
+          )}
           <h1
             className={cn(
               "truncate font-display",
@@ -69,7 +75,9 @@ export function Page({
           onBack && <span className="w-touch md:hidden" />
         )}
       </header>
-      <div className={cn("flex flex-col gap-14 md:gap-16", className)}>{children}</div>
+      <div className={cn("flex flex-col gap-14 max-md:flex-1 md:gap-16", className)}>
+        {children}
+      </div>
     </main>
   );
 }

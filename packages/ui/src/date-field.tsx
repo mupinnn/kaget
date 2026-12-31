@@ -1,8 +1,25 @@
 import { DatePicker, parseDate } from "@ark-ui/react/date-picker";
+import { Portal } from "@ark-ui/react/portal";
 import { cn } from "@kaget/utils/cn";
 import { fieldVariants } from "./field-frame";
 import { IconButton } from "./icon-button";
-import { BackIcon } from "./icons";
+import { BackIcon, CalendarIcon } from "./icons";
+
+const variants = {
+  /** Sits inside a Card. */
+  form: {
+    label: fieldVariants.form.label,
+    input: cn(fieldVariants.form.input, "pr-touch"),
+    trigger: "w-touch",
+  },
+  /** Short and round, for the end of a header. Only screen readers get the label. */
+  pill: {
+    label: "sr-only",
+    input:
+      "h-touch w-full rounded-pill border-[1.5px] border-transparent bg-surface pr-[28px] pl-12 text-caption font-bold transition-colors duration-100 hover:border-control-off",
+    trigger: "w-[30px]",
+  },
+};
 
 export type DateFieldProps = Omit<
   DatePicker.RootProps,
@@ -16,131 +33,147 @@ export type DateFieldProps = Omit<
   | "asChild"
 > & {
   label: string;
+  variant?: keyof typeof variants;
   /** `YYYY-MM-DD`, or empty for no date. */
   value: string;
+  /** Only gets an empty text with `clearLabel`. */
   onValueChange: (value: string) => void;
   /** First and last date that can be picked, as `YYYY-MM-DD`. */
   min?: string;
   max?: string;
-  /** Today as `YYYY-MM-DD`. Shown as "Today" when picked. */
-  today?: string;
-  /** Shown without a date. */
-  placeholder?: string;
   /** For optional dates: shows a button that removes the date. */
   clearLabel?: string;
 };
 
-const cell =
-  "flex size-touch cursor-pointer items-center justify-center rounded-pill text-label focus-visible:focus-ring";
+const toText = (value: string) => {
+  const [year, month, day] = value.split("-");
+  return value && `${month}/${day}/${year}`;
+};
 
 /**
- * Picks one date. The calendar opens in place under the field, so it works inside a Dialog on any
- * screen. Takes every prop of Ark UI's `DatePicker.Root`, but with dates as text.
+ * Picks one date from a calendar that opens over the page, or typed as MM/DD/YYYY. Takes every prop
+ * of Ark UI's `DatePicker.Root`, but with dates as text.
  */
 export function DateField({
   label,
+  variant = "form",
   value,
   onValueChange,
   min,
   max,
-  today,
-  placeholder = "Pick a date",
   clearLabel,
   className,
   ...props
 }: DateFieldProps) {
-  const text = value
-    ? new Date(`${value}T12:00:00Z`).toLocaleDateString("en-US", {
-        dateStyle: "medium",
-        timeZone: "UTC",
-      })
-    : placeholder;
+  const styles = variants[variant];
 
   return (
     <DatePicker.Root
       locale="en-US"
+      openOnClick
       {...props}
       value={value ? [parseDate(value)] : []}
-      onValueChange={(details) => onValueChange(details.value[0]?.toString() ?? "")}
+      onValueChange={(details) => {
+        const next = details.value[0]?.toString() ?? "";
+        if (next || clearLabel) onValueChange(next);
+      }}
       min={min ? parseDate(min) : undefined}
       max={max ? parseDate(max) : undefined}
       className={cn("flex w-full flex-col gap-4", className)}
     >
-      <DatePicker.Label className={fieldVariants.form.label}>{label}</DatePicker.Label>
-      <DatePicker.Control>
+      <DatePicker.Label className={styles.label}>{label}</DatePicker.Label>
+      <DatePicker.Control className="relative">
+        <DatePicker.Input
+          // The calendar is easier on a phone than its keyboard. A real keyboard still works.
+          inputMode="none"
+          onBlur={(event) => {
+            // Emptied, but this date is needed.
+            if (!event.currentTarget.value && !clearLabel)
+              event.currentTarget.value = toText(value);
+          }}
+          className={styles.input}
+        />
         <DatePicker.Trigger
-          aria-label={`${label}: ${value === today ? "Today" : text}`}
           className={cn(
-            fieldVariants.form.input,
-            "flex cursor-pointer items-center text-left",
-            !value && "text-muted",
+            "absolute inset-y-0 right-0 flex cursor-pointer items-center justify-center rounded-input focus-visible:focus-ring",
+            styles.trigger,
           )}
         >
-          {value && value === today ? "Today" : text}
+          <CalendarIcon className="size-[14px]" />
         </DatePicker.Trigger>
       </DatePicker.Control>
-      <DatePicker.Content className="rounded-card bg-ground p-10 outline-none">
-        <DatePicker.View view="day">
-          <DatePicker.Context>
-            {(picker) => (
-              <>
-                <DatePicker.ViewControl className="flex items-center justify-between">
-                  <DatePicker.PrevTrigger asChild>
-                    <IconButton label="Previous month" className="bg-ground disabled:opacity-45">
-                      <BackIcon />
-                    </IconButton>
-                  </DatePicker.PrevTrigger>
-                  <DatePicker.RangeText className="font-bold" />
-                  <DatePicker.NextTrigger asChild>
-                    <IconButton label="Next month" className="bg-ground disabled:opacity-45">
-                      <BackIcon className="rotate-180" />
-                    </IconButton>
-                  </DatePicker.NextTrigger>
-                </DatePicker.ViewControl>
-                <DatePicker.Table className="w-full">
-                  <DatePicker.TableHead>
-                    <DatePicker.TableRow>
-                      {picker.weekDays.map((day) => (
-                        <DatePicker.TableHeader
-                          key={day.long}
-                          aria-label={day.long}
-                          className="text-caption font-normal text-muted"
+      <Portal>
+        <DatePicker.Positioner>
+          <DatePicker.Content className="z-20 w-[330px] max-w-[calc(100vw-16px)] rounded-card border border-divider bg-surface p-10 shadow-hero outline-none">
+            <DatePicker.View view="day">
+              <DatePicker.Context>
+                {(picker) => (
+                  <>
+                    <DatePicker.ViewControl className="flex items-center justify-between">
+                      <DatePicker.PrevTrigger asChild>
+                        <IconButton
+                          label="Previous month"
+                          className="disabled:bg-transparent disabled:opacity-45"
                         >
-                          {day.narrow}
-                        </DatePicker.TableHeader>
-                      ))}
-                    </DatePicker.TableRow>
-                  </DatePicker.TableHead>
-                  <DatePicker.TableBody>
-                    {picker.weeks.map((week) => (
-                      <DatePicker.TableRow key={week[0]?.toString()}>
-                        {week.map((day) => (
-                          <DatePicker.TableCell key={day.toString()} value={day}>
-                            <DatePicker.TableCellTrigger
-                              className={cn(
-                                cell,
-                                "mx-auto hover:bg-track data-disabled:cursor-not-allowed data-disabled:text-control-off data-outside-range:invisible",
-                                "data-today:underline data-selected:bg-lime data-selected:text-on-lime",
-                              )}
+                          <BackIcon />
+                        </IconButton>
+                      </DatePicker.PrevTrigger>
+                      <DatePicker.RangeText className="font-bold" />
+                      <DatePicker.NextTrigger asChild>
+                        <IconButton
+                          label="Next month"
+                          className="disabled:bg-transparent disabled:opacity-45"
+                        >
+                          <BackIcon className="rotate-180" />
+                        </IconButton>
+                      </DatePicker.NextTrigger>
+                    </DatePicker.ViewControl>
+                    <DatePicker.Table className="w-full table-fixed">
+                      <DatePicker.TableHead>
+                        <DatePicker.TableRow>
+                          {picker.weekDays.map((day) => (
+                            <DatePicker.TableHeader
+                              key={day.long}
+                              aria-label={day.long}
+                              className="text-caption font-normal text-muted"
                             >
-                              {day.day}
-                            </DatePicker.TableCellTrigger>
-                          </DatePicker.TableCell>
+                              {day.narrow}
+                            </DatePicker.TableHeader>
+                          ))}
+                        </DatePicker.TableRow>
+                      </DatePicker.TableHead>
+                      <DatePicker.TableBody>
+                        {picker.weeks.map((week) => (
+                          <DatePicker.TableRow key={week[0]?.toString()}>
+                            {week.map((day) => (
+                              <DatePicker.TableCell key={day.toString()} value={day}>
+                                <DatePicker.TableCellTrigger
+                                  className={cn(
+                                    "mx-auto flex h-touch max-w-touch cursor-pointer items-center justify-center rounded-pill text-label focus-visible:focus-ring",
+                                    "hover:bg-ground data-disabled:cursor-not-allowed data-disabled:text-control-off data-outside-range:invisible",
+                                    "data-today:underline data-selected:bg-lime data-selected:text-on-lime",
+                                  )}
+                                >
+                                  {day.day}
+                                </DatePicker.TableCellTrigger>
+                              </DatePicker.TableCell>
+                            ))}
+                          </DatePicker.TableRow>
                         ))}
-                      </DatePicker.TableRow>
-                    ))}
-                  </DatePicker.TableBody>
-                </DatePicker.Table>
-              </>
+                      </DatePicker.TableBody>
+                    </DatePicker.Table>
+                  </>
+                )}
+              </DatePicker.Context>
+            </DatePicker.View>
+            {clearLabel && value && (
+              <DatePicker.ClearTrigger className="min-h-touch w-full cursor-pointer text-label underline">
+                {clearLabel}
+              </DatePicker.ClearTrigger>
             )}
-          </DatePicker.Context>
-        </DatePicker.View>
-        {clearLabel && value && (
-          <DatePicker.ClearTrigger className="min-h-touch w-full cursor-pointer text-label underline">
-            {clearLabel}
-          </DatePicker.ClearTrigger>
-        )}
-      </DatePicker.Content>
+          </DatePicker.Content>
+        </DatePicker.Positioner>
+      </Portal>
     </DatePicker.Root>
   );
 }

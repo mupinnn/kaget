@@ -28,7 +28,10 @@ export function ReachedActions({ goal }: { goal: Goal }) {
         Release to free money
       </Button>
       {!goal.keep && (
-        <Button variant="add" onClick={() => save.mutate((current) => keepGoal(current, goal.id))}>
+        <Button
+          variant="outline"
+          onClick={() => save.mutate((current) => keepGoal(current, goal.id))}
+        >
           Keep it set aside
         </Button>
       )}

@@ -8,7 +8,7 @@ import { Notice } from "@kaget/ui/notice";
 import { TextField } from "@kaget/ui/text-field";
 import { useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
-import { Form, MoneyField } from "../../components/form";
+import { FieldCard, Form, MoneyField } from "../../components/form";
 import { useChange, useLedger } from "../../data/queries";
 import { useForms } from "../../lib/forms";
 import { useMoney } from "../../lib/money";
@@ -62,38 +62,40 @@ function Bought({ goal }: { goal: Goal }) {
         })
       }
     >
-      <MoneyField
-        label="What it cost"
-        value={text}
-        onChange={setText}
-        help={
-          extra > 0
-            ? `${formatOpen(extra)} more than the goal holds. It comes from free money in ${wallet}.`
-            : amount > 0 && amount < held
-              ? `The other ${formatOpen(held - amount)} becomes free money.`
-              : undefined
-        }
-        error={extra > free && `${wallet} has only ${formatOpen(free)} free besides the goal`}
-      />
-      <ChoiceChips
-        label="Paid with"
-        options={wallets.map(({ id, name }) => ({ value: id, label: name }))}
-        value={walletId}
-        onValueChange={(details) => setWalletId(details.value)}
-      />
-      <TextField
-        label="Note"
-        maxLength={MAX_NOTE_LENGTH}
-        value={note}
-        onChange={(event) => setNote(event.target.value)}
-      />
-      <DateField
-        label="Date"
-        today={today}
-        max={today}
-        value={date}
-        onValueChange={(value) => value && setDate(value)}
-      />
+      <FieldCard>
+        <MoneyField
+          label="What it cost"
+          value={text}
+          onChange={setText}
+          help={
+            extra > 0
+              ? `${formatOpen(extra)} more than the goal holds. It comes from free money in ${wallet}.`
+              : amount > 0 && amount < held
+                ? `The other ${formatOpen(held - amount)} becomes free money.`
+                : undefined
+          }
+          error={extra > free && `${wallet} has only ${formatOpen(free)} free besides the goal`}
+        />
+      </FieldCard>
+      <FieldCard>
+        <ChoiceChips
+          label="Paid with"
+          options={wallets.map(({ id, name }) => ({ value: id, label: name }))}
+          value={walletId}
+          onValueChange={(details) => setWalletId(details.value)}
+        />
+      </FieldCard>
+      <FieldCard>
+        <TextField
+          label="Note"
+          maxLength={MAX_NOTE_LENGTH}
+          value={note}
+          onChange={(event) => setNote(event.target.value)}
+        />
+      </FieldCard>
+      <FieldCard>
+        <DateField label="Date" max={today} value={date} onValueChange={setDate} />
+      </FieldCard>
       {moves.length > 0 && (
         <Notice>
           Move{" "}

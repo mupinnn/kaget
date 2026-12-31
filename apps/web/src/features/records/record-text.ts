@@ -31,6 +31,20 @@ export function useRecordText() {
 
   return {
     category,
+    /** Under the title on a phone, where the number of items has its own badge. */
+    details: (record: LedgerRecord): string => {
+      const wallet = walletName(ledger, record.walletId);
+      switch (record.type) {
+        case "expense":
+          return `${budgetNames(ledger, record).join(", ") || "No budget"} · ${wallet}`;
+        case "income":
+          return `Income · ${wallet}`;
+        case "transfer":
+          return category(record).replace(", ", " · ");
+        case "adjustment":
+          return wallet;
+      }
+    },
     title: (record: LedgerRecord) => recordTitle(ledger, record),
     date: (record: LedgerRecord) => formatDate(record.date, today),
     wallet: (record: LedgerRecord) => walletName(ledger, record.walletId),

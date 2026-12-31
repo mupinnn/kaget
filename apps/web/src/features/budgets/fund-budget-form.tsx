@@ -1,9 +1,10 @@
 import { fundBudget } from "@kaget/core/budgets";
 import { type Budget, budgetStatus, walletBalance } from "@kaget/core/ledger";
 import { BalanceHero } from "@kaget/ui/balance-hero";
+import { ProgressBar } from "@kaget/ui/progress-bar";
 import { Toggle } from "@kaget/ui/toggle";
 import { useState } from "react";
-import { Form } from "../../components/form";
+import { FieldCard, Form } from "../../components/form";
 import { useWalletAmounts, WalletAmounts } from "../../components/wallet-amounts";
 import { useChange, useLedger } from "../../data/queries";
 import { useForms } from "../../lib/forms";
@@ -59,7 +60,15 @@ function Fund({ budget }: { budget: Budget }) {
         label="Set aside so far"
         amount={formatOpen(total)}
         caption={`Target ${formatOpen(budget.amount)} · ${status}`}
-      />
+      >
+        <div className="flex-1">
+          <ProgressBar
+            tone="hero"
+            label={`${budget.name} set aside`}
+            value={budget.amount > 0 ? total / budget.amount : 1}
+          />
+        </div>
+      </BalanceHero>
       <WalletAmounts
         {...field}
         freeAfter={(walletId) => {
@@ -69,13 +78,15 @@ function Fund({ budget }: { budget: Budget }) {
         }}
       />
       {budget.repeats && (
-        <Toggle
-          label="Repeat this split every month"
-          checked={repeat}
-          onCheckedChange={(details) => setRepeat(details.checked)}
-        />
+        <FieldCard className="py-0">
+          <Toggle
+            label="Repeat this split every month"
+            checked={repeat}
+            onCheckedChange={(details) => setRepeat(details.checked)}
+          />
+        </FieldCard>
       )}
-      <p className="text-caption text-muted">
+      <p className="text-center text-label font-normal text-muted">
         No money moves. It stays in each account, reserved for {budget.name}.
       </p>
     </Form>

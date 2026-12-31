@@ -1,9 +1,10 @@
 import { addToGoal } from "@kaget/core/goals";
 import { type Goal, goalStatus, sum, walletBalance } from "@kaget/core/ledger";
 import { BalanceHero } from "@kaget/ui/balance-hero";
+import { ProgressBar } from "@kaget/ui/progress-bar";
 import { Toggle } from "@kaget/ui/toggle";
 import { useState } from "react";
-import { Form } from "../../components/form";
+import { FieldCard, Form } from "../../components/form";
 import { useWalletAmounts, WalletAmounts } from "../../components/wallet-amounts";
 import { useChange, useLedger } from "../../data/queries";
 import { useForms } from "../../lib/forms";
@@ -49,25 +50,33 @@ function Add({ goal }: { goal: Goal }) {
             ? `${formatOpen(remaining)} left after this`
             : `Reaches your ${formatOpen(goal.target)} goal`
         }
-      />
+      >
+        <div className="flex-1">
+          <ProgressBar
+            tone="hero"
+            label={`${goal.name} after this`}
+            value={1 - remaining / goal.target}
+          />
+        </div>
+      </BalanceHero>
       <WalletAmounts
         {...field}
         freeAfter={(walletId) => free(walletId) - (amounts[walletId] ?? 0)}
       />
-      <div>
+      <FieldCard className="py-0">
         <Toggle
           label="Repeat every month"
           checked={repeat}
           onCheckedChange={(details) => setRepeat(details.checked)}
         />
         {monthly > 0 && (
-          <p className="text-caption text-muted">
+          <p className="pb-10 text-caption text-muted">
             Already adds {formatOpen(monthly)} each month. Turn this on to use the new amounts
             instead.
           </p>
         )}
-      </div>
-      <p className="text-caption text-muted">
+      </FieldCard>
+      <p className="text-center text-label font-normal text-muted">
         No money moves. It stays in each account, locked for this goal.
       </p>
     </Form>

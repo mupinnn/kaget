@@ -47,8 +47,8 @@ export function ChooseBudgets({
       pending={pending}
       error={error}
       onSubmit={() => onSave(picked)}
-      actions={
-        <Button variant="dark" onClick={onBack}>
+      after={
+        <Button variant="outline" onClick={onBack}>
           Change the expense
         </Button>
       }

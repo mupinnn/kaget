@@ -57,14 +57,18 @@ export function WalletAmounts({ wallets, limits, texts, onChange, freeAfter }: W
   return (
     <Section
       title="Take from"
-      action={<span className="text-caption text-muted">Steps of {formatOpen(step)}</span>}
+      action={
+        <span className="text-label font-normal text-muted">Steps of {formatOpen(step)}</span>
+      }
     >
-      <List className="md:px-0">
+      <List className="max-md:flex max-md:flex-col max-md:gap-12 max-md:divide-y-0 max-md:bg-transparent max-md:p-0 md:px-0">
         {wallets.map((wallet) => {
           const { min = 0, max } = limits(wallet.id);
           return (
             <AmountStepper
               key={wallet.id}
+              className="max-md:rounded-card max-md:bg-surface max-md:px-14 max-md:py-12"
+              placeholder={formatOpen(0)}
               label={wallet.name}
               hint={`${formatOpen(freeAfter(wallet.id))} free`}
               {...currencyFieldProps(currency)}

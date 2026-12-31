@@ -14,13 +14,14 @@ import { Button } from "@kaget/ui/button";
 import { ChoiceChips } from "@kaget/ui/choice-chips";
 import { Notice } from "@kaget/ui/notice";
 import { useMemo, useState } from "react";
-import { Form } from "../../components/form";
+import { FieldCard, Form } from "../../components/form";
 import { useChange, useLedger } from "../../data/queries";
 import { useForms } from "../../lib/forms";
+import { useIsMobile } from "../../lib/media";
 import { useMoney } from "../../lib/money";
 import { AskAboutExpense } from "./ask-about-expense";
 import type { RecordTypeFormProps } from "./income-form";
-import { AmountInput, FieldCard, NoteAndDate, useWalletOptions } from "./record-draft";
+import { AmountInput, NoteField, RecordDate, RecordKeypad, useWalletOptions } from "./record-draft";
 
 const NONE = "none";
 
@@ -46,6 +47,7 @@ export function ExpenseForm({ draft, record, onSaved }: RecordTypeFormProps<Expe
   const ledger = useLedger();
   const save = useChange();
   const { search, open } = useForms();
+  const mobile = useIsMobile();
   const { formatOpen } = useMoney();
   const wallets = useWalletOptions();
   const month = monthOf(draft.date, ledger.settings?.monthStarts ?? []);
@@ -94,24 +96,24 @@ export function ExpenseForm({ draft, record, onSaved }: RecordTypeFormProps<Expe
       onSuccess: () => onSaved(),
     });
 
-  if (asked && asked.status !== "ok") {
-    return (
-      <AskAboutExpense
-        asked={asked}
-        amount={draft.amount}
-        walletId={walletId}
-        why={
-          budget
-            ? `${formatOpen(draft.amount)} ${budget.name} expense. ${wallet} has ${left > 0 ? `${formatOpen(left)} left for ${budget.name} and ` : ""}${formatOpen(free)} free.`
-            : `${formatOpen(draft.amount)} expense with no budget. ${wallet} has ${formatOpen(free)} free.`
-        }
-        pending={save.isPending}
-        error={save.error}
-        onSave={submit}
-        onBack={() => setAsked(undefined)}
-      />
-    );
-  }
+  const question = asked && asked.status !== "ok" && (
+    <AskAboutExpense
+      asked={asked}
+      amount={draft.amount}
+      walletId={walletId}
+      why={
+        budget
+          ? `${formatOpen(draft.amount)} ${budget.name} expense. ${wallet} has ${left > 0 ? `${formatOpen(left)} left for ${budget.name} and ` : ""}${formatOpen(free)} free.`
+          : `${formatOpen(draft.amount)} expense with no budget. ${wallet} has ${formatOpen(free)} free.`
+      }
+      pending={save.isPending}
+      error={save.error}
+      onSave={submit}
+      onBack={() => setAsked(undefined)}
+    />
+  );
+  // On a phone the expense stays visible behind the sheet.
+  if (question && !(mobile && asked.status === "blocked")) return question;
 
   const elsewhere = budget && left === 0;
   const hint =
@@ -130,47 +132,63 @@ export function ExpenseForm({ draft, record, onSaved }: RecordTypeFormProps<Expe
               : `${formatOpen(left - draft.amount)} left there after this`;
 
   return (
-    <Form
-      submit={record ? "Save changes" : "Save expense"}
-      disabled={draft.amount <= 0 || !walletId}
-      pending={save.isPending}
-      error={save.error}
-      onSubmit={() => (check.status === "ok" ? submit() : setAsked(check))}
-    >
-      <AmountInput draft={draft} hint={hint} />
-      {elsewhere && (
-        <Notice>
-          {budget.name} has no money{share && share.setAside > 0 ? " left" : ""} in {wallet}. This
-          uses free money there and still counts against the budget.
-        </Notice>
-      )}
-      <FieldCard>
-        <ChoiceChips
-          label="From budget"
-          options={[
-            ...budgets.map(({ id, name }) => ({ value: id, label: name })),
-            // The budget of an old record may be gone.
-            ...(budget && !budgets.includes(budget)
-              ? [{ value: budget.id, label: budget.name }]
-              : []),
-            { value: NONE, label: "None" },
-          ]}
-          value={budgetId}
-          onValueChange={(details) => setBudget(details.value)}
-        />
-        <ChoiceChips
-          label="Paid with"
-          options={wallets}
-          value={walletId}
-          onValueChange={(details) => setWallet(details.value)}
-        />
-        {!record && (
-          <Button variant="add" onClick={() => open("split")}>
-            Split items
-          </Button>
+    <>
+      <Form
+        variant="dark"
+        keypad={<RecordKeypad draft={draft} />}
+        submit={record ? "Save changes" : "Save expense"}
+        disabled={draft.amount <= 0 || !walletId}
+        pending={save.isPending}
+        error={save.error}
+        onSubmit={() => (check.status === "ok" ? submit() : setAsked(check))}
+      >
+        <AmountInput draft={draft} hint={hint} />
+        <FieldCard>
+          <ChoiceChips
+            label="From budget"
+            options={[
+              ...budgets.map(({ id, name }) => ({ value: id, label: name })),
+              // The budget of an old record may be gone.
+              ...(budget && !budgets.includes(budget)
+                ? [{ value: budget.id, label: budget.name }]
+                : []),
+              { value: NONE, label: "None" },
+            ]}
+            value={budgetId}
+            onValueChange={(details) => setBudget(details.value)}
+          />
+        </FieldCard>
+        <FieldCard>
+          <ChoiceChips
+            label="Paid with"
+            options={wallets}
+            value={walletId}
+            onValueChange={(details) => setWallet(details.value)}
+          />
+        </FieldCard>
+        {elsewhere && (
+          <Notice>
+            {budget.name} has no money{share && share.setAside > 0 ? " left" : ""} in {wallet}. This
+            uses free money there and still counts against the budget.
+          </Notice>
         )}
-      </FieldCard>
-      <NoteAndDate draft={draft} noteHelp="Shown as the title in your records." />
-    </Form>
+        <NoteField
+          draft={draft}
+          action={
+            !record && (
+              <Button
+                variant="dark"
+                className="h-field w-auto rounded-field px-14 text-body font-bold"
+                onClick={() => open("split")}
+              >
+                Split items
+              </Button>
+            )
+          }
+        />
+        <RecordDate draft={draft} />
+      </Form>
+      {question}
+    </>
   );
 }

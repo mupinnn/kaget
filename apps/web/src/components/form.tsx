@@ -1,8 +1,9 @@
-import { Button } from "@kaget/ui/button";
+import { Button, type ButtonProps } from "@kaget/ui/button";
+import { Card } from "@kaget/ui/card";
 import { CurrencyField, type CurrencyFieldProps } from "@kaget/ui/currency-field";
 import { ErrorMessage } from "@kaget/ui/error-message";
 import { cn } from "@kaget/utils/cn";
-import type { ReactNode } from "react";
+import type { ComponentProps, ReactNode } from "react";
 import { currencyFieldProps, useMoney } from "../lib/money";
 import { useExplain } from "../lib/refusal";
 
@@ -14,13 +15,30 @@ export type FormProps = {
   pending?: boolean;
   /** Why saving failed. */
   error?: Error | null;
+  /** How the save button looks. */
+  variant?: ButtonProps["variant"];
+  /** More buttons, above the save button. */
+  before?: ReactNode;
   /** More buttons, under the save button. */
-  actions?: ReactNode;
+  after?: ReactNode;
+  /** The keypad on a phone. Stays in reach together with the save button. */
+  keypad?: ReactNode;
   children: ReactNode;
 };
 
 /** The inside of a form dialog. Enter saves. */
-export function Form({ onSubmit, submit, disabled, pending, error, actions, children }: FormProps) {
+export function Form({
+  onSubmit,
+  submit,
+  disabled,
+  pending,
+  error,
+  variant,
+  before,
+  after,
+  keypad,
+  children,
+}: FormProps) {
   const explain = useExplain();
   return (
     <form
@@ -29,25 +47,35 @@ export function Form({ onSubmit, submit, disabled, pending, error, actions, chil
         event.preventDefault();
         if (!disabled) onSubmit();
       }}
-      className="flex flex-1 flex-col gap-14 bg-inherit"
+      className={cn("flex flex-1 flex-col gap-12 bg-inherit md:gap-14", keypad && "max-md:gap-10")}
     >
       {children}
       <div
         className={cn(
           "mt-auto flex flex-col gap-10 pt-6",
           // Long forms scroll on a phone. A single button stays in reach.
-          !actions &&
-            "max-md:sticky max-md:-bottom-22 max-md:-mb-22 max-md:bg-inherit max-md:pb-22",
+          !before &&
+            !after &&
+            "max-md:sticky max-md:-bottom-[18px] max-md:-mb-[18px] max-md:bg-inherit max-md:pb-[18px]",
+          // With the keypad it would cover most of a low screen.
+          keypad && "[@media(max-height:560px)]:static",
         )}
       >
+        {keypad}
         {error && <ErrorMessage role="alert">{explain(error)}</ErrorMessage>}
-        <Button type="submit" disabled={disabled} loading={pending}>
+        {before}
+        <Button type="submit" variant={variant} disabled={disabled} loading={pending}>
           {submit}
         </Button>
-        {actions}
+        {after}
       </div>
     </form>
   );
+}
+
+/** Holds one field on a phone. In a dialog the fields need no card. */
+export function FieldCard({ className, ...props }: ComponentProps<"div">) {
+  return <Card className={cn("gap-6 px-14 py-10 md:p-0", className)} {...props} />;
 }
 
 export type MoneyFieldProps = Omit<

@@ -1,5 +1,6 @@
 import { cn } from "@kaget/utils/cn";
 import { Card } from "./card";
+import { LockIcon } from "./icons";
 import { cardOutline, OpenButton } from "./open-button";
 import { ProgressBar } from "./progress-bar";
 
@@ -43,7 +44,12 @@ export function GoalCard({
           )}
         </h3>
         {locked && (
-          <span className="rounded-input bg-ink px-10 py-4 text-caption font-semibold text-surface">
+          <span className="flex items-center gap-4 rounded-input bg-ink px-10 py-4 text-caption font-semibold text-surface">
+            <LockIcon
+              width="12"
+              height="12"
+              className="text-[light-dark(var(--color-lime),currentColor)]"
+            />
             Locked
           </span>
         )}
