@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { formatMoney, formatTyped, moneyToText, parseMoney } from "./money";
+import { formatCompact, formatMoney, formatTyped, moneyToText, parseMoney } from "./money";
 
 test("reads typed amounts", () => {
   expect(parseMoney("24.5", "USD")).toBe(2450);
@@ -21,6 +21,17 @@ test("formats amounts", () => {
   expect(formatMoney(-3200, "USD", { cents: "always" })).toBe("−$32.00");
   expect(formatMoney(320000, "USD", { cents: "always", sign: "always" })).toBe("+$3,200.00");
   expect(formatMoney(100_000_000, "IDR", { cents: "always" })).toBe("Rp 100,000,000");
+});
+
+test("shortens amounts from a million, rounding down", () => {
+  expect(formatCompact(999_999_99, "USD")).toBe("$999,999.99");
+  expect(formatCompact(1_000_000_00, "USD")).toBe("$1M");
+  expect(formatCompact(1_150_000, "IDR")).toBe("Rp 1.15M");
+  expect(formatCompact(12_349_999, "IDR")).toBe("Rp 12.34M");
+  expect(formatCompact(999_999_999, "IDR")).toBe("Rp 999.99M");
+  expect(formatCompact(2_500_000_000, "IDR")).toBe("Rp 2.5B");
+  expect(formatCompact(-1_239_999, "IDR")).toBe("−Rp 1.23M");
+  expect(formatCompact(1_234_000_000_000_000, "IDR")).toBe("Rp 1,234T");
 });
 
 test("formats an amount while it is typed", () => {
