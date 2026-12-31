@@ -15,6 +15,7 @@
   "dependencies": {
     "@kaget/core": "workspace:*",
     "@kaget/ui": "workspace:*",
+    "@kaget/utils": "workspace:*",
     "@tanstack/react-query": "^5.109.0",
     "@tanstack/react-router": "^1.172.1",
     "dexie": "^4.4.7",
