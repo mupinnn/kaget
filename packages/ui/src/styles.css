@@ -196,6 +196,10 @@
   --animate-drawer-in: drawer-in 250ms ease-out; /* From the right edge */
   --animate-drawer-out: drawer-out 200ms ease-in forwards;
   --animate-skeleton: skeleton 1.2s ease-in-out infinite;
+  /* `backwards` hides each part until its turn. */
+  --animate-splash-coin: splash-coin 400ms ease-out;
+  --animate-splash-gasp: splash-gasp 250ms ease-out 400ms backwards;
+  --animate-splash-name: splash-name 250ms ease-out 550ms backwards;
 
   @keyframes fade-in {
     from {
@@ -228,6 +232,30 @@
   @keyframes sheet-out {
     to {
       translate: 0 100%;
+    }
+  }
+  @keyframes splash-coin {
+    from {
+      opacity: 0;
+      scale: 0.6;
+    }
+    70% {
+      opacity: 1;
+      scale: 1.06;
+    }
+  }
+  @keyframes splash-gasp {
+    from {
+      scale: 1 0.15;
+    }
+    67% {
+      scale: 1 1.2;
+    }
+  }
+  @keyframes splash-name {
+    from {
+      opacity: 0;
+      translate: 0 10px;
     }
   }
   @keyframes skeleton {
