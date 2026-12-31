@@ -5,15 +5,15 @@ export type BalanceHeroProps = {
   label: string;
   /** Formatted amount: the one number that matters on this screen. */
   amount: string;
-  caption?: ReactNode;
+  caption?: string;
   /** Adds the shadow. Only for the hero on Home. */
   elevated?: boolean;
   /** Beside the amount: Si Kaget with "On budget". */
   badge?: ReactNode;
   /** BalanceHeroPill elements. */
   children?: ReactNode;
-  /** Goes to the row of pills. */
-  pillsClassName?: string;
+  /** On a lime tab that sticks out above the card, one item at each end. Only on Home. */
+  tab?: ReactNode;
   className?: string;
 };
 
@@ -25,13 +25,13 @@ export function BalanceHero({
   elevated,
   badge,
   children,
-  pillsClassName,
+  tab,
   className,
 }: BalanceHeroProps) {
-  return (
+  const card = (
     <div
       className={cn(
-        "flex flex-col gap-6 rounded-hero bg-panel p-20 text-on-panel [--color-focus:var(--color-lime)]",
+        "relative flex flex-col gap-6 rounded-hero bg-panel p-20 text-on-panel [--color-focus:var(--color-lime)]",
         elevated && "shadow-hero",
         className,
       )}
@@ -44,7 +44,17 @@ export function BalanceHero({
         </div>
         {badge}
       </div>
-      {children && <div className={cn("mt-8 flex gap-8", pillsClassName)}>{children}</div>}
+      {children && <div className="mt-8 flex gap-8">{children}</div>}
+    </div>
+  );
+  if (!tab) return card;
+
+  return (
+    <div>
+      <div className="mx-16 -mb-[18px] flex h-[52px] justify-between gap-12 rounded-t-tile bg-lime px-16 pt-12 text-label text-on-lime">
+        {tab}
+      </div>
+      {card}
     </div>
   );
 }

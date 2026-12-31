@@ -1,5 +1,6 @@
 import { cn } from "@kaget/utils/cn";
 import type { ComponentProps, ReactNode } from "react";
+import { Avatar } from "./avatar";
 import { AddIcon, SettingsIcon } from "./icons";
 import { LogoMark } from "./logo";
 
@@ -87,12 +88,7 @@ export function SideNavProfile({ name, className, ...props }: SideNavProfileProp
       )}
       {...props}
     >
-      <span
-        aria-hidden="true"
-        className="flex size-[40px] items-center justify-center rounded-full bg-lavender-soft font-bold max-xl:hidden"
-      >
-        {name.charAt(0).toUpperCase() || <LogoMark className="h-[40px]" />}
-      </span>
+      <Avatar name={name} className="max-xl:hidden" />
       <span aria-hidden={!name} className="min-w-0 flex-1 truncate font-bold max-xl:hidden">
         {name || "Settings"}
       </span>

@@ -16,6 +16,12 @@ type Story = StoryObj<typeof meta>;
 export const Home: Story = {
   args: {
     elevated: true,
+    tab: (
+      <>
+        <span>4 wallets</span>
+        <span>$4,325 total</span>
+      </>
+    ),
     children: (
       <>
         <BalanceHeroPill href="#budgets">
@@ -31,6 +37,7 @@ export const Home: Story = {
   },
   play: async ({ canvas }) => {
     await expect(canvas.getByRole("link", { name: "$723 budgeted" })).toBeVisible();
+    await expect(canvas.getByText("$4,325 total")).toBeVisible();
   },
 };
 
