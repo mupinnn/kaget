@@ -66,3 +66,13 @@ test("changes made at the same time both count", async () => {
   // Cash has $140 free, so only one of them fits.
   expect(results.map((result) => result.status).sort()).toEqual(["fulfilled", "rejected"]);
 });
+
+test("reads wallets, budgets and goals in the user's order, not by id", async () => {
+  const { wallets, budgets, goals } = await readLedger();
+  const names = [wallets, budgets, goals].map((rows) => rows.map((row) => row.id));
+  expect(names).toEqual([
+    ["main", "second", "cash", "ewallet"],
+    ["food", "bills", "transport", "fun"],
+    ["laptop", "emergency"],
+  ]);
+});

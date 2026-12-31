@@ -43,10 +43,11 @@ export function readLedger(): Promise<Ledger> {
     const [settings, wallets, budgets, fundings, goals, goalMoves, records, months] =
       await Promise.all([
         db.settings.get("settings"),
-        db.wallets.toArray(),
-        db.budgets.toArray(),
+        // Rows are stored by id, which is random. Every list shows these in the user's order.
+        db.wallets.toCollection().sortBy("order"),
+        db.budgets.toCollection().sortBy("order"),
         db.fundings.toArray(),
-        db.goals.toArray(),
+        db.goals.toCollection().sortBy("order"),
         db.goalMoves.toArray(),
         db.records.toArray(),
         db.months.toArray(),

@@ -296,8 +296,16 @@ export function walletBalance(ledger: Ledger, walletId: string): WalletBalance {
   );
 }
 
+/** Keyed by wallet id, in the order of the wallets. Rows come from storage in any order. */
+function inWalletOrder<T>(ledger: Ledger, byWallet?: Map<string, T>): Map<string, T> {
+  const order = new Map(ledger.wallets.map((wallet) => [wallet.id, wallet.order]));
+  return new Map(
+    [...(byWallet ?? [])].sort(([a], [b]) => (order.get(a) ?? 0) - (order.get(b) ?? 0)),
+  );
+}
+
 export function budgetStatus(ledger: Ledger, budgetId: string, month: MonthKey): BudgetStatus {
-  const wallets = balancesOf(ledger).budgets.get(budgetId)?.get(month) ?? new Map<string, Share>();
+  const wallets = inWalletOrder(ledger, balancesOf(ledger).budgets.get(budgetId)?.get(month));
   const setAside = sum([...wallets.values()].map((share) => share.setAside));
   const spent = sum([...wallets.values()].map((share) => share.spent));
   return { setAside, spent, left: setAside - spent, wallets };
@@ -342,7 +350,9 @@ export type GoalStatus = {
 
 export function goalStatus(ledger: Ledger, goal: Goal): GoalStatus {
   const wallets = new Map(
-    [...(balancesOf(ledger).goals.get(goal.id) ?? [])].filter(([, amount]) => amount !== 0),
+    [...inWalletOrder(ledger, balancesOf(ledger).goals.get(goal.id))].filter(
+      ([, amount]) => amount !== 0,
+    ),
   );
   const held = sum(wallets.values());
   return {
