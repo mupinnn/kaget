@@ -2,3 +2,52 @@
 
 /* Apps import this file, so point Tailwind at this package's own classes. */
 @source "./";
+
+/*
+ * KaGet design tokens. Each scale is cleared first, so only the design's own values exist.
+ * `static` emits every variable, even those no class uses yet.
+ */
+@theme static {
+  --color-*: initial;
+
+  --color-ground: #f2f3ec; /* Screen background; chips and inputs inside a card */
+  --color-surface: #ffffff; /* Cards, icon buttons, keypad keys */
+  --color-ink: #15191a; /* Text, icons, hero, nav, dark buttons */
+  --color-ink-raised: #2a3031; /* Tappable pills on ink */
+  --color-muted: #59605c; /* Secondary text on ground or surface */
+  --color-on-ink-muted: #b4bbb7; /* Secondary text on ink */
+  --color-outline-dashed: #6e7774; /* Dashed border of add-item buttons */
+  --color-control-off: #8a918c; /* Toggle track when off */
+  --color-divider: #eef0e8; /* Row dividers inside a card */
+  --color-track: #e8eae2; /* Empty part of a progress bar */
+
+  /* Lime acts: actions and selection. Always with ink text. */
+  --color-lime: #c8f169;
+  --color-lime-soft: #e3f6b4;
+  --color-lime-deep: #a9d63f;
+
+  /* Lavender holds: goals and locked money. */
+  --color-lavender: #8f78e8; /* 2.9:1 on track, so always write the amount beside it */
+  --color-lavender-mid: #b9a8f5;
+  --color-lavender-soft: #dcd4f7;
+  --color-lavender-wash: #ede9fb;
+
+  /* Allowed, but watch out. */
+  --color-warning-bg: #ffe7b8;
+  --color-warning-strong: #ffb84d;
+  --color-warning-mid: #ffc870;
+  --color-warning-text: #b45f06;
+
+  /* Delete and over budget. */
+  --color-danger: #a03a1e;
+  --color-danger-bar: #c2543a;
+  --color-danger-on-ink: #ff9c85;
+
+  --color-positive: #2f6b1f; /* Income amounts */
+}
+
+@layer base {
+  body {
+    @apply bg-ground text-ink;
+  }
+}
