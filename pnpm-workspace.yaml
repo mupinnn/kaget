@@ -19,3 +19,4 @@ catalog:
 
 allowBuilds:
   esbuild: true
+  lefthook: false # hooks are installed by the root `prepare` script

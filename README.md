@@ -11,14 +11,20 @@ pnpm install
 
 ## Commands
 
-| Command | What it does |
-| --- | --- |
-| `pnpm dev` | Run the web app |
-| `pnpm storybook` | Run Storybook on port 6006 |
-| `pnpm test` | Vitest in every package, including all stories in Chromium |
-| `pnpm test:e2e` | Playwright against the production build |
-| `pnpm typecheck` | Type-check every package |
-| `pnpm build` | Build the app and Storybook |
+| Command          | What it does                                               |
+| ---------------- | ---------------------------------------------------------- |
+| `pnpm dev`       | Run the web app                                            |
+| `pnpm storybook` | Run Storybook on port 6006                                 |
+| `pnpm test`      | Vitest in every package, including all stories in Chromium |
+| `pnpm test:e2e`  | Playwright against the production build                    |
+| `pnpm typecheck` | Type-check every package                                   |
+| `pnpm lint`      | Check linting and formatting with Biome                    |
+| `pnpm lint:fix`  | Same, and apply safe fixes                                 |
+| `pnpm build`     | Build the app and Storybook                                |
+
+Lefthook (installed by `pnpm install`) runs Biome on staged files before each commit, and commitlint
+checks that messages follow [Conventional Commits](https://www.conventionalcommits.org), such as
+`feat(web): add login page`.
 
 ## Layout
 

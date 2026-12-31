@@ -8,6 +8,15 @@
     "build": "pnpm -r build",
     "typecheck": "pnpm -r --parallel typecheck",
     "test": "pnpm -r --parallel test",
-    "test:e2e": "pnpm --filter @kaget/web test:e2e"
+    "test:e2e": "pnpm --filter @kaget/web test:e2e",
+    "lint": "biome check",
+    "lint:fix": "biome check --write",
+    "prepare": "lefthook install"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "^2.6.12",
+    "@commitlint/cli": "^21.3.0",
+    "@commitlint/config-conventional": "^21.3.0",
+    "lefthook": "^2.3.3"
   }
 }
