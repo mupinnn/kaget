@@ -1,3 +1,4 @@
+import { readFile } from "node:fs/promises";
 import { expect, test } from "@playwright/test";
 import { addBudget, addRecord, setDate, setUp } from "./app";
 
@@ -35,4 +36,18 @@ test("locks the currency after the first record", async ({ page }) => {
   await page.goto("/settings");
   await expect(page.getByText("Locked once you have records")).toBeVisible();
   await expect(page.getByText("IDR (Rp)")).toBeHidden();
+});
+
+test("exports the records as CSV", async ({ page }) => {
+  await setDate(page, "2027-01-12");
+  await setUp(page);
+  await addRecord(page, "income", "50.25");
+  await page.goto("/settings");
+  const saving = page.waitForEvent("download");
+  await page.getByRole("button", { name: "Export transactions" }).click();
+  const file = await saving;
+  expect(file.suggestedFilename()).toBe("kaget-records-2027-01-12.csv");
+  expect(await readFile(await file.path(), "utf8")).toContain(
+    "2027-01-12,income,50.25,USD,Main Bank",
+  );
 });

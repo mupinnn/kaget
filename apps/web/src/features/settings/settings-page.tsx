@@ -23,6 +23,7 @@ import { useExplain } from "../../lib/refusal";
 import { count } from "../../lib/text";
 import { useMonth } from "../../lib/today";
 import { leftoverOptions } from "../budgets/budget-form";
+import { DataSection } from "./data-section";
 
 const currencyOptions = Object.entries(currencies).map(([value, { label }]) => ({
   value: value as Currency,
@@ -151,6 +152,8 @@ export function SettingsPage() {
             />
           </List>
         </Section>
+
+        <DataSection />
       </div>
     </Page>
   );
