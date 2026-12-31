@@ -35,6 +35,16 @@ checks that messages follow [Conventional Commits](https://www.conventionalcommi
 Packages export TypeScript source directly, so there is no package build step.
 Versions shared between packages live in the `catalog` in `pnpm-workspace.yaml`.
 
+## Design system
+
+`packages/ui` implements the KaGet design system.
+Browse it with `pnpm storybook`.
+
+- Tokens live in `packages/ui/src/styles.css` and replace Tailwind's defaults, so `bg-red-500` or
+  `p-5` produce no CSS.
+- Spacing names are pixels: `p-20` is 20px.
+- When adding a text, radius, shadow or size token, also add its name to `packages/utils/src/cn.ts`.
+
 ## Updating Playwright
 
 Browsers come from nixpkgs, so the npm version has to match. After `nix flake update`, set both
