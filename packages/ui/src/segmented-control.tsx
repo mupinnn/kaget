@@ -1,3 +1,4 @@
+import { SegmentGroup } from "@ark-ui/react/segment-group";
 import { cn } from "@kaget/utils/cn";
 
 export type SegmentedControlProps<T extends string> = {
@@ -19,26 +20,31 @@ export function SegmentedControl<T extends string>({
   className,
 }: SegmentedControlProps<T>) {
   return (
-    // biome-ignore lint/a11y/useSemanticElements: a fieldset is for form fields, this switches views.
-    <div
-      role="group"
+    <SegmentGroup.Root
       aria-label={label}
+      orientation="horizontal"
+      value={value}
+      onValueChange={(details) => onChange(details.value as T)}
       className={cn(
         "grid auto-cols-fr grid-flow-col gap-4 rounded-button bg-surface p-4",
         className,
       )}
     >
       {options.map((option) => (
-        <button
+        <SegmentGroup.Item
           key={option.value}
-          type="button"
-          aria-pressed={option.value === value}
-          onClick={() => onChange(option.value)}
-          className="h-touch cursor-pointer rounded-pill font-bold aria-pressed:bg-ink aria-pressed:text-surface"
+          value={option.value}
+          className={cn(
+            "relative flex h-touch cursor-pointer items-center justify-center rounded-pill font-bold select-none",
+            "data-[state=checked]:bg-ink data-[state=checked]:text-surface",
+            // The radio that has focus is hidden, so show the browser's focus ring on the segment.
+            "data-focus-visible:[outline:auto]",
+          )}
         >
-          {option.label}
-        </button>
+          <SegmentGroup.ItemText>{option.label}</SegmentGroup.ItemText>
+          <SegmentGroup.ItemHiddenInput />
+        </SegmentGroup.Item>
       ))}
-    </div>
+    </SegmentGroup.Root>
   );
 }
