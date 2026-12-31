@@ -7,45 +7,60 @@
 
 /*
  * KaGet design tokens. Each scale is cleared first, so only the design's own values exist.
- * `static` emits every variable, even those no class uses yet.
+ * `static` emits every variable, even those no class uses yet. Colors that differ between the themes
+ * are written `light-dark(light, dark)`.
  */
 @theme static {
   --color-*: initial;
 
-  --color-ground: #f2f3ec; /* Screen background; chips and inputs inside a card */
-  --color-surface: #ffffff; /* Cards, icon buttons, keypad keys */
-  --color-ink: #15191a; /* Text, icons, hero, nav, dark buttons */
-  --color-ink-raised: #2a3031; /* Tappable pills on ink */
-  --color-muted: #59605c; /* Secondary text on ground or surface */
+  --color-ground: light-dark(
+    #f2f3ec,
+    #0f1213
+  ); /* Screen background; chips and inputs inside a card */
+  --color-surface: light-dark(#ffffff, #1a1f20); /* Cards, icon buttons, keypad keys */
+  --color-ink: light-dark(#15191a, #f2f3ec); /* Text, icons, dark buttons. Turns light in dark */
+  --color-ink-raised: light-dark(#2a3031, #3a4344); /* Tappable pills on ink */
+  --color-muted: light-dark(#59605c, #a7afaa); /* Secondary text on ground or surface */
   --color-on-ink-muted: #b4bbb7; /* Secondary text on ink */
-  --color-outline-dashed: #6e7774; /* Dashed border of add-item buttons */
-  --color-control-off: #8a918c; /* Toggle track when off */
-  --color-divider: #eef0e8; /* Row dividers inside a card */
-  --color-track: #e8eae2; /* Empty part of a progress bar */
+  --color-outline-dashed: light-dark(#6e7774, #8a918c); /* Dashed border of add-item buttons */
+  --color-control-off: light-dark(#8a918c, #6e7774); /* Toggle track when off */
+  --color-divider: light-dark(#eef0e8, #2a3031); /* Row dividers inside a card */
+  --color-track: light-dark(#e8eae2, #2f3637); /* Empty part of a progress bar */
 
-  /* Lime acts: actions and selection. Always with ink text. */
+  /* The hero and bottom nav, which stay dark in both themes. */
+  --color-panel: light-dark(#15191a, #262d2e);
+  --color-on-panel: light-dark(#ffffff, #f2f3ec);
+
+  --color-focus: light-dark(#15191a, #c8f169); /* Focus ring. Lime on a panel */
+  --color-scrim: #15191a; /* Behind overlays, with an opacity */
+
+  /* Lime acts: actions and selection. Always with on-lime text. */
+  --color-on-lime: #15191a;
   --color-lime: #c8f169;
-  --color-lime-soft: #e3f6b4;
+  --color-lime-soft: light-dark(#e3f6b4, #2f3a1c);
   --color-lime-deep: #a9d63f;
 
   /* Lavender holds: goals and locked money. */
-  --color-lavender: #8f78e8; /* 2.9:1 on track, so always write the amount beside it */
-  --color-lavender-mid: #b9a8f5;
-  --color-lavender-soft: #dcd4f7;
-  --color-lavender-wash: #ede9fb;
+  --color-lavender: light-dark(
+    #8f78e8,
+    #a48ff0
+  ); /* 2.9:1 on track, so always write the amount beside it */
+  --color-lavender-mid: light-dark(#b9a8f5, #7c68c9);
+  --color-lavender-soft: light-dark(#dcd4f7, #332b55);
+  --color-lavender-wash: light-dark(#ede9fb, #262140);
 
   /* Allowed, but watch out. */
-  --color-warning-bg: #ffe7b8;
+  --color-warning-bg: light-dark(#ffe7b8, #43351a);
   --color-warning-strong: #ffb84d;
-  --color-warning-mid: #ffc870;
-  --color-warning-text: #b45f06;
+  --color-warning-mid: light-dark(#ffc870, #b98a45);
+  --color-warning-text: light-dark(#b45f06, #ffc870);
 
   /* Delete and over budget. */
-  --color-danger: #a03a1e;
-  --color-danger-bar: #c2543a;
+  --color-danger: light-dark(#a03a1e, #ff9c85);
+  --color-danger-bar: light-dark(#c2543a, #e0745a);
   --color-danger-on-ink: #ff9c85;
 
-  --color-positive: #2f6b1f; /* Income amounts */
+  --color-positive: light-dark(#2f6b1f, #8fd46f); /* Income amounts */
 }
 
 /* Font sizes are in rem so text follows the browser's font size setting. */
@@ -227,6 +242,17 @@
 }
 
 @layer base {
+  /* Follows the device, unless the `html` element has `data-theme="light"` or `"dark"`. */
+  :root {
+    color-scheme: light dark;
+  }
+  [data-theme="light"] {
+    color-scheme: light;
+  }
+  [data-theme="dark"] {
+    color-scheme: dark;
+  }
+
   /* Nothing moves or scales with reduced motion on. It only fades. */
   @media (prefers-reduced-motion: reduce) {
     :root {

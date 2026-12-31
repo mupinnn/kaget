@@ -66,7 +66,7 @@ export function DetailPanel({
       onOpenChange={(details) => details.open !== open && onOpenChange?.(details)}
     >
       <Portal>
-        <Drawer.Backdrop className="fixed inset-0 bg-ink/40 data-[state=closed]:animate-fade-out data-[state=open]:animate-fade-in" />
+        <Drawer.Backdrop className="fixed inset-0 bg-scrim/40 data-[state=closed]:animate-fade-out data-[state=open]:animate-fade-in" />
         <Drawer.Positioner className="fixed inset-0 flex justify-end">
           <Drawer.Content
             className={cn(

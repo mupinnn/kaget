@@ -39,11 +39,11 @@ export function ConfirmSheet({
       {...props}
     >
       <Portal>
-        <Dialog.Backdrop className="fixed inset-0 bg-ink/55 data-[state=closed]:animate-fade-out data-[state=open]:animate-fade-in md:bg-ink/50" />
+        <Dialog.Backdrop className="fixed inset-0 bg-scrim/55 data-[state=closed]:animate-fade-out data-[state=open]:animate-fade-in md:bg-scrim/50" />
         <Dialog.Positioner className="fixed inset-0 flex">
           <Dialog.Content
             className={cn(
-              "mt-auto flex w-full flex-col gap-12 rounded-t-sheet bg-ground px-20 pt-[24px] pb-22",
+              "mt-auto flex w-full flex-col gap-12 rounded-t-sheet bg-[light-dark(var(--color-ground),var(--color-surface))] px-20 pt-[24px] pb-22",
               "md:m-auto md:w-[480px] md:rounded-[28px] md:bg-surface md:p-[24px]",
               "data-[state=closed]:animate-sheet-out data-[state=open]:animate-sheet-in",
               "md:data-[state=closed]:animate-pop-out md:data-[state=open]:animate-pop-in",

@@ -4,6 +4,18 @@ import { settled } from "./settled";
 
 const preview: Preview = {
   tags: ["autodocs"],
+  globalTypes: {
+    theme: {
+      description: "Theme",
+      toolbar: { icon: "contrast", items: ["system", "light", "dark"], dynamicTitle: true },
+    },
+  },
+  initialGlobals: { theme: "system" },
+  // On the root element, because overlays render outside the story.
+  beforeEach: ({ globals }) => {
+    if (globals.theme === "system") delete document.documentElement.dataset.theme;
+    else document.documentElement.dataset.theme = globals.theme;
+  },
   // Runs before the accessibility check, which would misread colors that are still fading.
   afterEach: settled,
   parameters: {

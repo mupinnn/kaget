@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
+import { expect } from "storybook/test";
 
 const groups = {
   Neutral: [
@@ -12,20 +13,28 @@ const groups = {
     "control-off",
     "divider",
     "track",
+    "focus",
+    "scrim",
   ],
-  "Lime acts": ["lime", "lime-soft", "lime-deep"],
+  Panel: ["panel", "on-panel"],
+  "Lime acts": ["lime", "lime-soft", "lime-deep", "on-lime"],
   "Lavender holds": ["lavender", "lavender-mid", "lavender-soft", "lavender-wash"],
   Warning: ["warning-bg", "warning-strong", "warning-mid", "warning-text"],
   Danger: ["danger", "danger-bar", "danger-on-ink"],
   Positive: ["positive"],
 };
 
-const meta = { title: "Foundations/Colors" } satisfies Meta;
+const meta = {
+  title: "Foundations/Colors",
+  render: () => <Palette />,
+  // The theme applies to a whole page, so each story gets its own frame in the docs.
+  parameters: { docs: { story: { inline: false, height: "900px" } } },
+} satisfies Meta;
 
 export default meta;
 
-export const Colors: StoryObj = {
-  render: () => (
+function Palette() {
+  return (
     <div className="grid gap-20">
       {Object.entries(groups).map(([group, names]) => (
         <section key={group}>
@@ -44,5 +53,14 @@ export const Colors: StoryObj = {
         </section>
       ))}
     </div>
-  ),
+  );
+}
+
+export const Light: StoryObj = { globals: { theme: "light" } };
+
+export const Dark: StoryObj = {
+  globals: { theme: "dark" },
+  play: async () => {
+    await expect(getComputedStyle(document.body).backgroundColor).toBe("rgb(15, 18, 19)");
+  },
 };

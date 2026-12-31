@@ -25,7 +25,7 @@ export function BalanceHero({
   return (
     <div
       className={cn(
-        "flex flex-col gap-6 rounded-hero bg-ink p-20 text-surface",
+        "flex flex-col gap-6 rounded-hero bg-panel p-20 text-on-panel",
         elevated && "shadow-hero",
         className,
       )}

@@ -13,7 +13,7 @@ function Svg({ className, ...props }: LogoProps) {
 
 function Mark(props: ComponentProps<"g">) {
   return (
-    <g className="fill-ink" {...props}>
+    <g className="fill-on-lime" {...props}>
       <circle cx="100" cy="100" r="98" className="fill-lime" />
       <circle cx="72" cy="84" r="16" />
       <circle cx="128" cy="84" r="16" />
@@ -60,7 +60,7 @@ export function LogoMarkCalm(props: LogoProps) {
       <path
         d="M56 88Q72 72 88 88M112 88Q128 72 144 88M68 126Q100 156 132 126"
         fill="none"
-        className="stroke-ink"
+        className="stroke-on-lime"
         strokeWidth="12"
         strokeLinecap="round"
       />
@@ -68,7 +68,7 @@ export function LogoMarkCalm(props: LogoProps) {
   );
 }
 
-/** The name alone. Takes the text color: ink, or `text-surface` on dark grounds. */
+/** The name alone. Takes the text color: ink, or `text-on-panel` on a panel. */
 export function LogoWordmark(props: LogoProps) {
   return (
     <Svg viewBox="0 0 543 138" height="138" fill="currentColor" {...props}>

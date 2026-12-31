@@ -42,6 +42,7 @@ Browse it with `pnpm storybook`.
 
 - Tokens live in `packages/ui/src/styles.css` and replace Tailwind's defaults, so `bg-red-500` or
   `p-5` produce no CSS.
+- The theme follows the device. To fix it, set `data-theme="light"` or `"dark"` on `<html>`.
 - Spacing names are pixels: `p-20` is 20px.
 - Interactive components are built on [Ark UI](https://ark-ui.com) and take its root props.
 - Overlays use the `animate-*` tokens. With reduced motion on, they only fade.

@@ -61,7 +61,7 @@ export function SideNavAdd({ className, ...props }: ComponentProps<"a">) {
   return (
     <a
       className={cn(
-        "my-14 flex size-[56px] shrink-0 items-center justify-center gap-8 rounded-full bg-lime font-bold",
+        "my-14 flex size-[56px] shrink-0 items-center justify-center gap-8 rounded-full bg-lime font-bold text-on-lime",
         "xl:mt-0 xl:h-[48px] xl:w-full",
         className,
       )}

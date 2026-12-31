@@ -11,7 +11,7 @@ export function BottomNav({ className, ...props }: ComponentProps<"nav">) {
     <nav
       aria-label="Main"
       className={cn(
-        "fixed inset-x-16 bottom-16 grid h-nav grid-cols-5 items-center rounded-nav bg-ink text-nav text-on-ink-muted",
+        "fixed inset-x-16 bottom-16 grid h-nav grid-cols-5 items-center rounded-nav bg-panel text-nav text-on-ink-muted",
         className,
       )}
       {...props}
@@ -26,7 +26,7 @@ export function BottomNavItem({ icon, className, children, ...props }: BottomNav
   return (
     <a
       className={cn(
-        "flex min-h-touch flex-col items-center justify-center gap-[3px] aria-[current=page]:text-surface",
+        "flex min-h-touch flex-col items-center justify-center gap-[3px] aria-[current=page]:text-on-panel",
         className,
       )}
       {...props}
@@ -42,7 +42,7 @@ export function BottomNavAdd({ className, ...props }: ComponentProps<"a">) {
   return (
     <a
       className={cn(
-        "-mt-[28px] flex size-fab items-center justify-center justify-self-center rounded-full bg-lime text-ink",
+        "-mt-[28px] flex size-fab items-center justify-center justify-self-center rounded-full bg-lime text-on-lime",
         className,
       )}
       {...props}

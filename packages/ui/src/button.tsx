@@ -8,7 +8,7 @@ const outlined =
 
 const variants = {
   /** The main step forward. One per screen. */
-  primary: cn(filled, "bg-lime text-ink hover:bg-lime-deep active:bg-lime-deep"),
+  primary: cn(filled, "bg-lime text-on-lime hover:bg-lime-deep active:bg-lime-deep"),
   /** Saving a record, and the safe choice in a confirm sheet. */
   dark: cn(
     filled,

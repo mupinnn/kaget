@@ -23,7 +23,7 @@ export function Dialog({ title, children, className, ...props }: DialogProps) {
   return (
     <ArkDialog.Root lazyMount unmountOnExit {...props}>
       <Portal>
-        <ArkDialog.Backdrop className="fixed inset-0 bg-ink/50 data-[state=closed]:animate-fade-out data-[state=open]:animate-fade-in" />
+        <ArkDialog.Backdrop className="fixed inset-0 bg-scrim/50 data-[state=closed]:animate-fade-out data-[state=open]:animate-fade-in" />
         <ArkDialog.Positioner className="fixed inset-0 flex">
           <ArkDialog.Content
             className={cn(

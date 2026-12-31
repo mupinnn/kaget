@@ -38,7 +38,7 @@ export const Wordmark: Story = { render: (args) => <LogoWordmark {...args} /> };
 
 export const WordmarkLight: Story = {
   render: (args) => (
-    <div className="bg-ink p-20 text-surface">
+    <div className="bg-panel p-20 text-on-panel">
       <LogoWordmark {...args} />
     </div>
   ),

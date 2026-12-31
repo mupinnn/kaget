@@ -3,7 +3,13 @@ import type { ComponentProps } from "react";
 
 export type IllustrationProps = ComponentProps<"svg">;
 
-/** Base for the doodle scenes: a wobbly 3.5px ink line, 3px for small details, and offset fills. */
+/**
+ * Base for the doodle scenes: a wobbly 3.5px ink line, 3px for small details, and offset fills. They
+ * keep their light colors in the dark theme, on a light card.
+ */
+const lightColors =
+  "[--color-ground:#f2f3ec] [--color-surface:#ffffff] [--color-ink:#15191a] [--color-lavender-soft:#dcd4f7]";
+
 function Illustration({ className, ...props }: IllustrationProps) {
   return (
     <svg
@@ -11,7 +17,7 @@ function Illustration({ className, ...props }: IllustrationProps) {
       viewBox="0 0 330 252"
       width="300"
       fill="none"
-      className={cn("max-w-full stroke-ink", className)}
+      className={cn("max-w-full rounded-hero bg-ground stroke-ink", lightColors, className)}
       strokeWidth="3.5"
       strokeLinecap="round"
       strokeLinejoin="round"

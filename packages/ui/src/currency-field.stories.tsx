@@ -1,8 +1,11 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useState } from "react";
-import { expect, fn, waitFor } from "storybook/test";
+import { userEvent as baseUserEvent, expect, fn, waitFor } from "storybook/test";
 import { Card } from "./card";
 import { CurrencyField } from "./currency-field";
+
+// Ark puts the cursor back a frame after each key, so keys with no time between them get mixed up.
+const userEvent = baseUserEvent.setup({ delay: 30 });
 
 const meta = {
   component: CurrencyField,
@@ -24,7 +27,7 @@ export const Default: Story = {
     help: "Use the balance your bank shows now.",
     onValueChange: fn(),
   },
-  play: async ({ args, canvas, userEvent }) => {
+  play: async ({ args, canvas }) => {
     const input = canvas.getByRole("spinbutton", { name: "Balance today" });
     await expect(input).toHaveAttribute("id", "balance");
     await expect(input).toHaveValue("$2,400.00");
@@ -68,7 +71,7 @@ export const OverLimit: Story = {
       />
     );
   },
-  play: async ({ canvas, userEvent }) => {
+  play: async ({ canvas }) => {
     const input = canvas.getByRole("spinbutton");
     const message = "That is $50 more than this goal holds.";
     await userEvent.type(input, "950");
@@ -99,7 +102,7 @@ export const Rupiah: Story = {
     formatOptions: { maximumFractionDigits: 0 },
     defaultValue: "1500000",
   },
-  play: async ({ canvas, userEvent }) => {
+  play: async ({ canvas }) => {
     const input = canvas.getByRole<HTMLInputElement>("spinbutton");
     // Intl puts a non-breaking space after the symbol.
     const text = () => input.value.replace(/\s/g, " ");
