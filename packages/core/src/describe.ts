@@ -1,4 +1,5 @@
-import { type Expense, expenseLines, type Ledger, type LedgerRecord } from "./ledger";
+import { type Expense, expenseLines, type Ledger, type LedgerRecord, sum } from "./ledger";
+import { type MonthKey, monthOf } from "./month";
 
 const nameOf = (rows: { id: string; name: string }[], id?: string) =>
   rows.find((row) => row.id === id)?.name;
@@ -41,6 +42,24 @@ export function effectOn(record: LedgerRecord, walletId: string): number {
 /** Newest first. */
 export function byNewest(a: LedgerRecord, b: LedgerRecord): number {
   return b.date.localeCompare(a.date) || b.createdAt - a.createdAt;
+}
+
+/** Expenses that count against a budget in one month, with the part that does. */
+export function spendingOf(
+  ledger: Ledger,
+  budgetId: string,
+  month: MonthKey,
+): { record: Expense; amount: number }[] {
+  const starts = ledger.settings?.monthStarts ?? [];
+  return ledger.records
+    .filter((record) => record.type === "expense")
+    .filter((record) => monthOf(record.date, starts) === month)
+    .map((record) => {
+      const lines = expenseLines(record).filter((line) => line.budgetId === budgetId);
+      return { record, amount: sum(lines.map((line) => line.amount)) };
+    })
+    .filter(({ amount }) => amount > 0)
+    .sort((a, b) => byNewest(a.record, b.record));
 }
 
 export function recordsOf(ledger: Ledger, walletId: string): LedgerRecord[] {

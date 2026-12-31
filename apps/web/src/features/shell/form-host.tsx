@@ -4,6 +4,8 @@ import type { ComponentType } from "react";
 import { useLedger } from "../../data/queries";
 import { type FormName, type FormSearch, useForms } from "../../lib/forms";
 import { useIsMobile } from "../../lib/media";
+import { BudgetForm } from "../budgets/budget-form";
+import { FundBudgetForm } from "../budgets/fund-budget-form";
 import { WalletForm } from "../wallets/wallet-form";
 
 type FormEntry = {
@@ -12,6 +14,12 @@ type FormEntry = {
 };
 
 const forms: Partial<Record<FormName, FormEntry>> = {
+  "fund-budget": {
+    title: ({ id }, ledger) =>
+      `Fund ${ledger.budgets.find((budget) => budget.id === id)?.name ?? "budget"}`,
+    Component: FundBudgetForm,
+  },
+  budget: { title: ({ id }) => (id ? "Edit budget" : "New budget"), Component: BudgetForm },
   wallet: { title: ({ id }) => (id ? "Edit wallet" : "New wallet"), Component: WalletForm },
 };
 
@@ -30,7 +38,10 @@ export function FormHost() {
       closeOnInteractOutside={false}
       // On a phone this would open the keyboard over the form.
       initialFocusEl={
-        mobile ? undefined : () => document.querySelector<HTMLElement>("form input[type=text]")
+        mobile
+          ? undefined
+          : () =>
+              document.querySelector<HTMLElement>("form input:not([type]), form input[type=text]")
       }
       title={entry?.title(search, ledger) ?? ""}
     >

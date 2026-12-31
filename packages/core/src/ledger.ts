@@ -250,7 +250,10 @@ export function balancesOf(ledger: Ledger): Balances {
   }
 
   const budgeted = new Map<string, number>();
-  for (const months of budgets.values()) {
+  const deleted = new Set(ledger.budgets.filter((row) => row.deletedAt).map((row) => row.id));
+  for (const [budgetId, months] of budgets) {
+    // Deleting a budget frees its money, and it stays free if one of its old expenses changes.
+    if (deleted.has(budgetId)) continue;
     for (const wallets of months.values()) {
       for (const [walletId, { setAside, spent }] of wallets) {
         add(budgeted, walletId, Math.max(0, setAside - spent));
@@ -318,6 +321,7 @@ export function reservedIn(
   budgetId: string,
   walletId: string,
 ): { month: MonthKey; amount: number }[] {
+  if (ledger.budgets.find((budget) => budget.id === budgetId)?.deletedAt) return [];
   return [...(balancesOf(ledger).budgets.get(budgetId) ?? [])]
     .map(([month, wallets]) => {
       const share = wallets.get(walletId);
