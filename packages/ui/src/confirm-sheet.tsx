@@ -1,7 +1,7 @@
+import { Dialog } from "@ark-ui/react/dialog";
+import { Portal } from "@ark-ui/react/portal";
 import { cn } from "@kaget/utils/cn";
-import { useId } from "react";
 import { Button } from "./button";
-import { Modal } from "./modal";
 
 export type ConfirmSheetProps = {
   open: boolean;
@@ -29,32 +29,36 @@ export function ConfirmSheet({
   cancelLabel = "Keep it",
   className,
 }: ConfirmSheetProps) {
-  const id = useId();
-
   return (
-    <Modal
+    <Dialog.Root
+      // Focuses the close trigger, which is the safe choice, and ignores clicks outside.
+      role="alertdialog"
       open={open}
-      onClose={onClose}
-      aria-labelledby={`${id}-title`}
-      aria-describedby={`${id}-description`}
-      className={cn(
-        "mt-auto w-full gap-12 rounded-t-sheet bg-ground px-20 pt-[24px] pb-22 backdrop:bg-ink/55",
-        "md:m-auto md:w-[480px] md:rounded-[28px] md:bg-surface md:p-[24px] md:backdrop:bg-ink/50",
-        className,
-      )}
+      onOpenChange={(details) => !details.open && onClose()}
+      lazyMount
+      unmountOnExit
     >
-      <h2 id={`${id}-title`} className="font-display text-sheet-title">
-        {title}
-      </h2>
-      <p id={`${id}-description`} className="text-muted">
-        {description}
-      </p>
-      <Button variant="dark" onClick={onClose}>
-        {cancelLabel}
-      </Button>
-      <Button variant="danger" onClick={onConfirm}>
-        {confirmLabel}
-      </Button>
-    </Modal>
+      <Portal>
+        <Dialog.Backdrop className="fixed inset-0 bg-ink/55 md:bg-ink/50" />
+        <Dialog.Positioner className="fixed inset-0 flex">
+          <Dialog.Content
+            className={cn(
+              "mt-auto flex w-full flex-col gap-12 rounded-t-sheet bg-ground px-20 pt-[24px] pb-22",
+              "md:m-auto md:w-[480px] md:rounded-[28px] md:bg-surface md:p-[24px]",
+              className,
+            )}
+          >
+            <Dialog.Title className="font-display text-sheet-title">{title}</Dialog.Title>
+            <Dialog.Description className="text-muted">{description}</Dialog.Description>
+            <Dialog.CloseTrigger asChild>
+              <Button variant="dark">{cancelLabel}</Button>
+            </Dialog.CloseTrigger>
+            <Button variant="danger" onClick={onConfirm}>
+              {confirmLabel}
+            </Button>
+          </Dialog.Content>
+        </Dialog.Positioner>
+      </Portal>
+    </Dialog.Root>
   );
 }

@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { expect, fn, screen } from "storybook/test";
+import { expect, fn, screen, waitFor } from "storybook/test";
 import { ConfirmSheet } from "./confirm-sheet";
 
 const meta = {
@@ -22,14 +22,18 @@ type Story = StoryObj<typeof meta>;
 export const Mobile: Story = {
   globals: { viewport: { value: "mobile" } },
   play: async ({ args, userEvent }) => {
-    const sheet = screen.getByRole("dialog", { name: "Delete this goal?" });
+    const sheet = screen.getByRole("alertdialog", { name: "Delete this goal?" });
     await expect(sheet.getBoundingClientRect().bottom).toBe(window.innerHeight);
     // The safe choice is the one Enter would press.
-    await expect(screen.getByRole("button", { name: "Keep it" })).toHaveFocus();
+    const cancel = screen.getByRole("button", { name: "Keep it" });
+    await waitFor(() => expect(cancel).toHaveFocus());
 
     await userEvent.click(screen.getByRole("button", { name: "Delete goal" }));
     await expect(args.onConfirm).toHaveBeenCalledOnce();
     await expect(args.onClose).not.toHaveBeenCalled();
+
+    await userEvent.click(cancel);
+    await expect(args.onClose).toHaveBeenCalledOnce();
   },
 };
 
