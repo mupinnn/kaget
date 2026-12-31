@@ -79,6 +79,11 @@ export const Invalid: Story = {
   },
 };
 
+export const Disabled: Story = {
+  args: { label: "Budget name", defaultValue: "Food", disabled: true },
+  decorators: inCard,
+};
+
 export const Standalone: Story = {
   args: { label: "Note", variant: "standalone", placeholder: "Add a note" },
   play: async ({ canvas }) => {

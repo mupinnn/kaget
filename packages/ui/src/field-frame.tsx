@@ -1,9 +1,12 @@
 import { Field } from "@ark-ui/react/field";
 import type { ReactNode } from "react";
-import { AlertIcon } from "./icons";
+import { ErrorMessage } from "./error-message";
 
-const input =
-  "w-full border-[1.5px] border-transparent placeholder:text-muted aria-invalid:border-danger";
+const input = [
+  "w-full border-[1.5px] border-transparent transition-colors duration-100 placeholder:text-muted",
+  "hover:border-control-off aria-invalid:border-danger",
+  "disabled:cursor-not-allowed disabled:border-transparent disabled:bg-track disabled:text-control-off",
+].join(" ");
 
 export const fieldVariants = {
   /** Sits inside a Card. */
@@ -45,10 +48,8 @@ export function FieldFrame({
       <Field.Label className={fieldVariants[variant].label}>{label}</Field.Label>
       {children}
       {invalid && error ? (
-        <Field.ErrorText className="flex items-start gap-4 text-caption font-semibold text-danger">
-          <AlertIcon width="14" height="14" className="mt-px shrink-0" />
-          {/* One flex item, so that text with markup in it still wraps as a sentence. */}
-          <span>{error}</span>
+        <Field.ErrorText asChild>
+          <ErrorMessage>{error}</ErrorMessage>
         </Field.ErrorText>
       ) : (
         help && <Field.HelperText className="text-caption text-muted">{help}</Field.HelperText>
