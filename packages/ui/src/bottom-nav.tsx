@@ -27,7 +27,7 @@ export function BottomNavItem({ icon, className, children, ...props }: BottomNav
   return (
     <a
       className={cn(
-        "flex min-h-touch flex-col items-center justify-center gap-[3px] rounded-chip transition-colors duration-100 hover:text-on-panel active:text-on-panel aria-[current=page]:text-on-panel",
+        "flex min-h-touch min-w-[56px] flex-col items-center justify-center justify-self-center gap-[3px] rounded-chip transition-colors duration-100 hover:text-on-panel active:text-on-panel aria-[current=page]:text-on-panel",
         className,
       )}
       {...props}

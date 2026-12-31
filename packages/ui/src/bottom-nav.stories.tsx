@@ -7,7 +7,7 @@ const meta = {
   component: BottomNav,
   subcomponents: { BottomNavItem, BottomNavAdd },
   parameters: { layout: "fullscreen", docs: { story: { inline: false, height: "140px" } } },
-  globals: { viewport: { value: "mobile" } },
+  globals: { viewport: { value: "mobile" }, theme: "light" },
 } satisfies Meta<typeof BottomNav>;
 
 export default meta;
