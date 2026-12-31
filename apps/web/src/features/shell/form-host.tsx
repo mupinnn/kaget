@@ -19,7 +19,11 @@ type FormEntry = {
 };
 
 const forms: Partial<Record<FormName, FormEntry>> = {
-  record: { title: () => "Record", className: "max-md:bg-ground", Component: RecordForm },
+  record: {
+    title: ({ id }) => (id ? "Edit record" : "Record"),
+    className: "max-md:bg-ground",
+    Component: RecordForm,
+  },
   withdraw: {
     title: ({ id }, ledger) =>
       `Withdraw from ${ledger.goals.find((goal) => goal.id === id)?.name ?? "goal"}?`,

@@ -20,6 +20,7 @@ import { type FormRecordType, useForms } from "../../lib/forms";
 import { useIsMobile } from "../../lib/media";
 import { useMoney } from "../../lib/money";
 import { useMonth } from "../../lib/today";
+import { RecordActions } from "./record-actions";
 import { RecordDetail, recordKinds } from "./record-detail";
 import { useRecordText } from "./record-text";
 
@@ -140,7 +141,12 @@ export function RecordsPage({ recordId, query = "" }: RecordsPageProps) {
         </Page>
       }
     >
-      {selected && <RecordDetail record={selected} />}
+      {selected && (
+        <>
+          <RecordDetail record={selected} />
+          <RecordActions key={selected.id} record={selected} />
+        </>
+      )}
     </ListDetail>
   );
 }

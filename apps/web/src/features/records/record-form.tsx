@@ -1,5 +1,7 @@
+import type { LedgerRecord } from "@kaget/core/ledger";
 import { SegmentedControl } from "@kaget/ui/segmented-control";
 import { useState } from "react";
+import { useLedger } from "../../data/queries";
 import { type FormRecordType, useForms } from "../../lib/forms";
 import { ExpenseForm } from "./expense-form";
 import { IncomeForm } from "./income-form";
@@ -14,9 +16,24 @@ const types: { value: FormRecordType; label: string }[] = [
 
 export function RecordForm() {
   const { search, close } = useForms();
+  const ledger = useLedger();
+  // The form starts from the record as it was when it opened.
+  const [record] = useState(() => ledger.records.find(({ id }) => id === search.id));
+
+  if (search.id && !record) return <p>This record no longer exists.</p>;
+  return (
+    <>
+      {record ? <EditRecord record={record} onSaved={close} /> : <NewRecord onSaved={close} />}
+      <p className="text-center text-caption text-muted max-md:hidden">Enter saves · Esc closes</p>
+    </>
+  );
+}
+
+function NewRecord({ onSaved }: { onSaved: () => void }) {
+  const { search } = useForms();
   const draft = useRecordDraft();
   const [type, setType] = useState<FormRecordType>(search.type ?? "expense");
-  const props = { draft, onSaved: close };
+  const props = { draft, onSaved };
 
   return (
     <>
@@ -30,7 +47,20 @@ export function RecordForm() {
       {type === "expense" && <ExpenseForm {...props} />}
       {type === "income" && <IncomeForm {...props} />}
       {type === "transfer" && <TransferForm {...props} />}
-      <p className="text-center text-caption text-muted max-md:hidden">Enter saves · Esc closes</p>
     </>
   );
+}
+
+function EditRecord({ record, onSaved }: { record: LedgerRecord; onSaved: () => void }) {
+  const props = { draft: useRecordDraft(record), onSaved };
+  switch (record.type) {
+    case "expense":
+      return <ExpenseForm {...props} record={record} />;
+    case "income":
+      return <IncomeForm {...props} record={record} />;
+    case "transfer":
+      return <TransferForm {...props} record={record} />;
+    case "adjustment":
+      return <p>To change this, correct the wallet’s balance again.</p>;
+  }
 }

@@ -123,3 +123,43 @@ test("searches and filters records", async ({ page }) => {
   await page.getByLabel("Search records").fill("nothing");
   await expect(page.getByText("No records match.")).toBeVisible();
 });
+
+test("edits and deletes records, unless the money is needed", async ({ page }) => {
+  await setUp(page, { wallets: [["Cash", "0"]] });
+  await page.goto("/records?form=record&type=income");
+  await record(page).getByLabel("Amount").fill("100");
+  await record(page).getByLabel("Amount").press("Enter");
+  await expect(record(page)).toBeHidden();
+  await addBudget(page, "Food", "80", "Cash");
+
+  await page.goto("/records");
+  await page.getByRole("button", { name: "Salary" }).click();
+  await page.getByRole("button", { name: "Edit record" }).click();
+  const edit = page.getByRole("dialog", { name: "Edit record" });
+  await edit.getByLabel("Amount").fill("50");
+  await edit.getByRole("button", { name: "Save changes" }).click();
+  await expect(edit.getByRole("alert")).toContainText("need $30 of this money in Cash");
+  await edit.getByLabel("Amount").fill("90");
+  await edit.getByRole("button", { name: "Save changes" }).click();
+  await expect(edit).toBeHidden();
+
+  const panel = page.getByRole("complementary", { name: "Income" });
+  await expect(panel).toContainText("+$90.00");
+  await panel.getByRole("button", { name: "Delete" }).click();
+  await expect(page.getByText("$90 is taken out of free money in Cash.")).toBeVisible();
+  await page.getByRole("button", { name: "Delete record" }).click();
+  await expect(panel.getByRole("alert")).toContainText("need $80 of this money in Cash");
+
+  // Without the budget nothing holds it back.
+  await page.goto("/budgets");
+  await page.getByRole("button", { name: "Food" }).click();
+  await page.getByRole("button", { name: "Edit budget" }).click();
+  await page.getByRole("button", { name: "Delete budget" }).click();
+  await page.getByRole("alertdialog").getByRole("button", { name: "Delete budget" }).click();
+  await expect(page.getByRole("heading", { name: "No budgets yet" })).toBeVisible();
+  await page.goto("/records");
+  await page.getByRole("button", { name: "Salary" }).click();
+  await page.getByRole("button", { name: "Delete" }).click();
+  await page.getByRole("button", { name: "Delete record" }).click();
+  await expect(page.getByRole("heading", { name: "Nothing recorded yet" })).toBeVisible();
+});
