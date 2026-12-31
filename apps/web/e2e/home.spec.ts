@@ -15,6 +15,7 @@ test("puts budgets beside the wallets on desktop and below them on a phone", asy
   expect(await top("My wallets")).toBeLessThan(await top("Recent records"));
 
   await page.setViewportSize({ width: 390, height: 844 });
+  await expect(page.getByText("$980 total")).toBeVisible();
   await expect(page.getByRole("link", { name: "$80 budgeted" })).toBeVisible();
   expect(await top("My wallets")).toBeLessThan(await top("Budgets"));
   expect(await top("Budgets")).toBeLessThan(await top("Recent records"));
@@ -22,4 +23,25 @@ test("puts budgets beside the wallets on desktop and below them on a phone", asy
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.getByRole("button", { name: "Food" }).first().click();
   await expect(page).toHaveURL(/\/budgets\//);
+});
+
+test("shortens large balances so they fit on a small phone", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 640 });
+  await setUp(page, {
+    currency: "IDR (Rp)",
+    wallets: [
+      ["Main Bank", "987654321000"],
+      ["Cash", "750000"],
+    ],
+  });
+  const main = page.getByRole("main");
+  await expect(main.getByText("Rp 987.65B", { exact: true })).toHaveCount(2);
+  await expect(main.getByText("Rp 750,000", { exact: true })).toBeVisible();
+  const overflow = await page.evaluate(
+    () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+  );
+  expect(overflow).toBe(0);
+
+  await page.goto("/wallets");
+  await expect(main.getByText("Rp 987,655,071,000").first()).toBeVisible();
 });

@@ -21,10 +21,15 @@ import { MonthBanner } from "../month-start/month-banner";
 import { BudgetDetail } from "./budget-detail";
 
 /** Si Kaget is calm while no budget is over. */
-export function OnBudget() {
+export function OnBudget({ small = false }: { small?: boolean }) {
   return (
-    <div className="flex shrink-0 flex-col items-center gap-4 text-caption font-bold text-lime">
-      <LogoMarkCalm aria-hidden="true" className="size-[62px]" />
+    <div
+      className={cn(
+        "flex shrink-0 flex-col items-center gap-4 font-bold text-lime",
+        small ? "text-nav" : "text-caption",
+      )}
+    >
+      <LogoMarkCalm aria-hidden="true" className={small ? "size-[48px]" : "size-[62px]"} />
       On budget
     </div>
   );

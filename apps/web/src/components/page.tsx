@@ -8,6 +8,8 @@ export type PageProps = {
   title: ReactNode;
   /** Small line above the title on a phone, at the end of the header from 768px. */
   subtitle?: ReactNode;
+  /** Before the title on a phone, where the title gets smaller: the avatar on Home. */
+  leading?: ReactNode;
   /** Shows a back button. For screens below a tab. */
   onBack?: () => void;
   /** Main action, at the end of the header from 768px. Under that, put it in the page. */
@@ -22,6 +24,7 @@ export type PageProps = {
 export function Page({
   title,
   subtitle,
+  leading,
   onBack,
   action,
   settings = true,
@@ -41,18 +44,17 @@ export function Page({
             <BackIcon />
           </IconButton>
         )}
+        {leading && <div className="shrink-0 md:hidden">{leading}</div>}
         <div className="flex min-w-0 flex-1 flex-col md:flex-row-reverse md:items-center md:justify-between md:gap-12">
-          {subtitle && (
-            <p className="shrink-0 text-caption text-muted md:text-label md:font-normal">
-              {subtitle}
-            </p>
-          )}
+          {subtitle && <p className="shrink-0 text-label font-normal text-muted">{subtitle}</p>}
           <h1
             className={cn(
               "truncate font-display",
               onBack
                 ? "text-header-title max-md:text-center md:text-screen-title"
-                : "text-screen-title",
+                : leading
+                  ? "text-greeting md:text-screen-title"
+                  : "text-screen-title",
             )}
           >
             {title}

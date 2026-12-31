@@ -15,7 +15,7 @@ export type ProgressRowProps = {
   onClick: () => void;
 };
 
-/** A budget or goal as one of several lines in a card. On its own it is a BudgetCard or GoalCard. */
+/** A budget or goal as one of several lines in a card. Their own pages use full cards. */
 export function ProgressRow({
   name,
   progressLabel,
@@ -43,7 +43,7 @@ export function ProgressRow({
           {detail}
         </span>
       </div>
-      <ProgressBar label={progressLabel} value={progress} tone={tone} className="*:h-8" />
+      <ProgressBar label={progressLabel} value={progress} tone={tone} className="*:h-6 xl:*:h-8" />
     </div>
   );
 }
