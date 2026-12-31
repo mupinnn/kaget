@@ -15,13 +15,12 @@ const meta = {
       { value: "e-wallet", label: "E-wallet" },
     ],
     value: "main",
-    onChange: () => {},
   },
   render: (args) => {
     const [value, setValue] = useState(args.value);
     return (
       <Card className="w-[350px]">
-        <ChoiceChips {...args} value={value} onChange={setValue} />
+        <ChoiceChips {...args} value={value} onValueChange={(details) => setValue(details.value)} />
       </Card>
     );
   },
