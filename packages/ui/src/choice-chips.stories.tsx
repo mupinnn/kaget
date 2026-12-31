@@ -31,7 +31,12 @@ export default meta;
 
 export const Default: StoryObj<typeof meta> = {
   play: async ({ canvas, userEvent }) => {
-    await userEvent.click(canvas.getByRole("button", { name: "Cash" }));
-    await expect(canvas.getByRole("button", { pressed: true })).toHaveTextContent("Cash");
+    await userEvent.click(canvas.getByText("Cash"));
+    await expect(canvas.getByRole("radio", { name: "Cash" })).toBeChecked();
+
+    // Arrow keys move the selection, and only one stays selected.
+    await userEvent.keyboard("{ArrowRight}");
+    await expect(canvas.getByRole("radio", { name: "E-wallet" })).toBeChecked();
+    await expect(canvas.getAllByRole("radio", { checked: true })).toHaveLength(1);
   },
 };

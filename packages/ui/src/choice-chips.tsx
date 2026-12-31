@@ -1,5 +1,5 @@
+import { RadioGroup } from "@ark-ui/react/radio-group";
 import { cn } from "@kaget/utils/cn";
-import { useId } from "react";
 
 export type ChoiceChipsProps<T extends string> = {
   label: string;
@@ -17,27 +17,30 @@ export function ChoiceChips<T extends string>({
   onChange,
   className,
 }: ChoiceChipsProps<T>) {
-  const labelId = useId();
-
   return (
-    // biome-ignore lint/a11y/useSemanticElements: a fieldset's legend cannot take part in the flex layout.
-    <div role="group" aria-labelledby={labelId} className={cn("flex flex-col gap-8", className)}>
-      <span id={labelId} className="text-caption text-muted">
-        {label}
-      </span>
+    <RadioGroup.Root
+      value={value}
+      onValueChange={(details) => onChange(details.value as T)}
+      className={cn("flex flex-col gap-8", className)}
+    >
+      <RadioGroup.Label className="text-caption text-muted">{label}</RadioGroup.Label>
       <div className="flex flex-wrap gap-6">
         {options.map((option) => (
-          <button
+          <RadioGroup.Item
             key={option.value}
-            type="button"
-            aria-pressed={option.value === value}
-            onClick={() => onChange(option.value)}
-            className="min-h-touch cursor-pointer rounded-control bg-ground px-12 text-label aria-pressed:bg-lime"
+            value={option.value}
+            className={cn(
+              "relative flex min-h-touch cursor-pointer items-center rounded-control bg-ground px-12 text-label select-none",
+              "data-[state=checked]:bg-lime",
+              // The radio that has focus is hidden, so show the browser's focus ring on the chip.
+              "data-focus-visible:[outline:auto]",
+            )}
           >
-            {option.label}
-          </button>
+            <RadioGroup.ItemText>{option.label}</RadioGroup.ItemText>
+            <RadioGroup.ItemHiddenInput />
+          </RadioGroup.Item>
         ))}
       </div>
-    </div>
+    </RadioGroup.Root>
   );
 }
