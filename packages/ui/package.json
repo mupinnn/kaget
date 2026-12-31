@@ -15,6 +15,7 @@
     "test:watch": "vitest"
   },
   "dependencies": {
+    "@ark-ui/react": "^5.40.3",
     "@fontsource-variable/bricolage-grotesque": "^5.3.2",
     "@fontsource-variable/hanken-grotesk": "^5.3.1",
     "@kaget/utils": "workspace:*",
