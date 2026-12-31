@@ -1,6 +1,7 @@
 import tailwindcss from "@tailwindcss/vite";
 import { tanstackRouter } from "@tanstack/router-plugin/vite";
 import react from "@vitejs/plugin-react";
+import { VitePWA } from "vite-plugin-pwa";
 import { defineConfig } from "vitest/config";
 
 export default defineConfig({
@@ -9,6 +10,45 @@ export default defineConfig({
     tanstackRouter({ target: "react", autoCodeSplitting: true }),
     react(),
     tailwindcss(),
+    VitePWA({
+      strategies: "injectManifest",
+      srcDir: "src",
+      filename: "sw.ts",
+      // main.tsx registers it, and only in production.
+      injectRegister: false,
+      injectManifest: { globPatterns: ["**/*.{js,css,html,woff2,png}"] },
+      manifest: {
+        id: "/",
+        name: "KaGet",
+        short_name: "KaGet",
+        description: "Budget the money in your wallets. Works offline, on your device.",
+        lang: "en",
+        start_url: "/",
+        display: "standalone",
+        background_color: "#f2f3ec",
+        theme_color: "#f2f3ec",
+        icons: [
+          { src: "/icons/icon-192.png", sizes: "192x192", type: "image/png" },
+          { src: "/icons/icon-512.png", sizes: "512x512", type: "image/png" },
+          {
+            src: "/icons/icon-maskable-192.png",
+            sizes: "192x192",
+            type: "image/png",
+            purpose: "maskable",
+          },
+          {
+            src: "/icons/icon-maskable-512.png",
+            sizes: "512x512",
+            type: "image/png",
+            purpose: "maskable",
+          },
+        ],
+        shortcuts: [
+          { name: "Record an expense", url: "/?form=record&type=expense" },
+          { name: "Budgets", url: "/budgets" },
+        ],
+      },
+    }),
   ],
   test: {
     name: "web",

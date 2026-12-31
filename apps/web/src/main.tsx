@@ -14,3 +14,8 @@ createRoot(root).render(
     <App router={router} />
   </StrictMode>,
 );
+
+if (import.meta.env.PROD && "serviceWorker" in navigator) {
+  // Without it the app still works, only not offline.
+  navigator.serviceWorker.register("/sw.js").catch(() => {});
+}
