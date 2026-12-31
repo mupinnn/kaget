@@ -6,6 +6,8 @@ import { IconLink } from "./icon-link";
 
 export type PageProps = {
   title: ReactNode;
+  /** Small line above the title on a phone, below it from 768px. */
+  subtitle?: string;
   /** Shows a back button. For screens below a tab. */
   onBack?: () => void;
   /** Main action, at the end of the header from 768px. Under that, put it in the page. */
@@ -17,7 +19,15 @@ export type PageProps = {
 };
 
 /** The scrolling part of a screen, with its heading. */
-export function Page({ title, onBack, action, settings = true, className, children }: PageProps) {
+export function Page({
+  title,
+  subtitle,
+  onBack,
+  action,
+  settings = true,
+  className,
+  children,
+}: PageProps) {
   return (
     <main
       className={cn(
@@ -31,16 +41,19 @@ export function Page({ title, onBack, action, settings = true, className, childr
             <BackIcon />
           </IconButton>
         )}
-        <h1
-          className={cn(
-            "min-w-0 flex-1 truncate font-display",
-            onBack
-              ? "text-header-title max-md:text-center md:text-screen-title"
-              : "text-screen-title",
-          )}
-        >
-          {title}
-        </h1>
+        <div className="flex min-w-0 flex-1 flex-col md:flex-col-reverse">
+          {subtitle && <p className="text-caption text-muted">{subtitle}</p>}
+          <h1
+            className={cn(
+              "truncate font-display",
+              onBack
+                ? "text-header-title max-md:text-center md:text-screen-title"
+                : "text-screen-title",
+            )}
+          >
+            {title}
+          </h1>
+        </div>
         {action && <div className="shrink-0 max-md:hidden">{action}</div>}
         {settings ? (
           <IconLink to="/settings" label="Settings" className="md:hidden">

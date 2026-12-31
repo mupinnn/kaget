@@ -32,6 +32,8 @@ test("greets the user once set up", async () => {
   const history = await open("/setup", sampleLedger());
   expect(await screen.findByRole("heading", { name: "Hello, Alex" })).toBeTruthy();
   expect(history.location.pathname).toBe("/");
+  expect(screen.getByText("$2,102")).toBeTruthy();
+  expect(screen.getByText("On budget")).toBeTruthy();
 });
 
 test("says so when a page doesn't exist", async () => {
