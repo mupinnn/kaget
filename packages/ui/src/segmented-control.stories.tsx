@@ -40,3 +40,15 @@ export const Default: StoryObj<typeof meta> = {
     await expect(canvas.getAllByRole("radio", { checked: true })).toHaveLength(1);
   },
 };
+
+export const DisabledOption: StoryObj<typeof meta> = {
+  args: {
+    options: [
+      { value: "expense", label: "Expense" },
+      { value: "transfer", label: "Transfer", disabled: true },
+    ],
+  },
+  play: async ({ canvas }) => {
+    await expect(canvas.getByRole("radio", { name: "Transfer" })).toBeDisabled();
+  },
+};
