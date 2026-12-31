@@ -39,3 +39,24 @@ export const Default: StoryObj<typeof meta> = {
     await expect(canvas.getAllByRole("radio", { checked: true })).toHaveLength(1);
   },
 };
+
+export const Invalid: StoryObj<typeof meta> = {
+  args: { value: null, error: "Choose a wallet to pay from." },
+  play: async ({ canvas }) => {
+    await expect(canvas.getByRole("radiogroup")).toHaveAccessibleDescription(
+      "Choose a wallet to pay from.",
+    );
+  },
+};
+
+export const DisabledOption: StoryObj<typeof meta> = {
+  args: {
+    options: [
+      { value: "main", label: "Main Bank" },
+      { value: "cash", label: "Cash", disabled: true },
+    ],
+  },
+  play: async ({ canvas }) => {
+    await expect(canvas.getByRole("radio", { name: "Cash" })).toBeDisabled();
+  },
+};
