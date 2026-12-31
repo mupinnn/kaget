@@ -87,6 +87,11 @@ export function GoalDetail({ goal }: { goal: Goal }) {
       )}
       <div className="flex flex-col gap-10 md:mt-auto md:pt-14">
         <Button onClick={() => forms.open("add-to-goal", { id: goal.id })}>Add to goal</Button>
+        {held > 0 && (
+          <Button variant="dark" onClick={() => forms.open("withdraw", { id: goal.id })}>
+            Withdraw
+          </Button>
+        )}
       </div>
     </>
   );

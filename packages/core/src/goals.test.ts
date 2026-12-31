@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { addGoal, addToGoal, archiveGoal, editGoal } from "./goals";
+import { addGoal, addToGoal, archiveGoal, editGoal, withdraw } from "./goals";
 import { activeGoals, type Goal, goalStatus, type Ledger, walletBalance } from "./ledger";
 import { assertSound, Refusal } from "./rules";
 import { sampleLedger } from "./sample";
@@ -33,4 +33,26 @@ test("ending a goal frees its money where it is", () => {
   expect(activeGoals(ledger).map(({ id }) => id)).toEqual(["emergency"]);
   expect(walletBalance(ledger, "main").free).toBe(2020_00);
   expect(walletBalance(ledger, "second").free).toBe(802_00);
+});
+
+test("withdraws from the receiving wallet first and transfers the rest", () => {
+  const ledger = withdraw(sampleLedger(), "laptop", { amount: 450_00, to: "main", date });
+  assertSound(ledger);
+  expect(goalStatus(ledger, goalOf(ledger, "laptop")).held).toBe(450_00);
+  expect(walletBalance(ledger, "main")).toMatchObject({ balance: 2450_00, free: 2070_00 });
+  expect(walletBalance(ledger, "second")).toMatchObject({ balance: 1600_00, free: 302_00 });
+  expect(ledger.records.at(-1)).toMatchObject({
+    type: "transfer",
+    walletId: "second",
+    toWalletId: "main",
+    amount: 50_00,
+    goalId: "laptop",
+  });
+});
+
+test("withdraws into a wallet without goal money", () => {
+  const ledger = withdraw(sampleLedger(), "laptop", { amount: 900_00, to: "cash", date });
+  assertSound(ledger);
+  expect(walletBalance(ledger, "cash").free).toBe(1040_00);
+  expect(() => withdraw(ledger, "laptop", { amount: 1, to: "cash", date })).toThrow(Refusal);
 });

@@ -1,5 +1,14 @@
-import type { Goal, GoalMove, Ledger, Split } from "./ledger";
+import {
+  activeWallets,
+  type Goal,
+  type GoalMove,
+  goalStatus,
+  type Ledger,
+  type Split,
+  type Transfer,
+} from "./ledger";
 import type { DateKey } from "./month";
+import { Refusal } from "./rules";
 import { newId, nextOrder } from "./setup";
 
 export type GoalInput = { name: string; target: number; targetDate?: DateKey };
@@ -55,4 +64,64 @@ export function addToGoal(
   return repeat
     ? updateGoal(next, id, (goal) => ({ ...goal, monthly: Object.fromEntries(used) }))
     : next;
+}
+
+export type Take = { walletId: string; amount: number };
+
+/**
+ * Which wallets a withdrawal comes from. Money already in the receiving wallet goes first, so the
+ * user has less to move in real life.
+ */
+export function withdrawPlan(ledger: Ledger, goal: Goal, amount: number, to: string): Take[] {
+  const held = goalStatus(ledger, goal).wallets;
+  const others = activeWallets(ledger).filter((wallet) => wallet.id !== to);
+  let rest = amount;
+  return [to, ...others.map((wallet) => wallet.id)]
+    .map((walletId) => {
+      const take = Math.min(rest, held.get(walletId) ?? 0);
+      rest -= take;
+      return { walletId, amount: take };
+    })
+    .filter((take) => take.amount > 0);
+}
+
+/**
+ * Unlocks goal money into one wallet. What other wallets held is recorded as a transfer: the one
+ * case where a transfer moves money that wasn't free.
+ */
+export function withdraw(
+  ledger: Ledger,
+  id: string,
+  { amount, to, date }: { amount: number; to: string; date: DateKey },
+): Ledger {
+  const goal = ledger.goals.find((row) => row.id === id);
+  if (!goal || amount <= 0 || amount > goalStatus(ledger, goal).held) {
+    throw new Refusal({ code: "invalid", message: "This goal doesn’t hold that much." });
+  }
+
+  const transfers: Transfer[] = [];
+  const moves = withdrawPlan(ledger, goal, amount, to).map((take): GoalMove => {
+    const move = { id: newId(), goalId: id, walletId: take.walletId, amount: -take.amount, date };
+    if (take.walletId === to) return move;
+    const transfer: Transfer = {
+      id: newId(),
+      type: "transfer",
+      date,
+      createdAt: Date.now(),
+      walletId: take.walletId,
+      toWalletId: to,
+      amount: take.amount,
+      fee: 0,
+      note: "",
+      goalId: id,
+    };
+    transfers.push(transfer);
+    return { ...move, recordId: transfer.id };
+  });
+
+  return {
+    ...ledger,
+    records: [...ledger.records, ...transfers],
+    goalMoves: [...ledger.goalMoves, ...moves],
+  };
 }

@@ -8,6 +8,7 @@ import { BudgetForm } from "../budgets/budget-form";
 import { FundBudgetForm } from "../budgets/fund-budget-form";
 import { AddToGoalForm } from "../goals/add-to-goal-form";
 import { GoalForm } from "../goals/goal-form";
+import { WithdrawForm } from "../goals/withdraw-form";
 import { WalletForm } from "../wallets/wallet-form";
 
 type FormEntry = {
@@ -16,6 +17,11 @@ type FormEntry = {
 };
 
 const forms: Partial<Record<FormName, FormEntry>> = {
+  withdraw: {
+    title: ({ id }, ledger) =>
+      `Withdraw from ${ledger.goals.find((goal) => goal.id === id)?.name ?? "goal"}?`,
+    Component: WithdrawForm,
+  },
   "add-to-goal": {
     title: ({ id }, ledger) =>
       `Add to ${ledger.goals.find((goal) => goal.id === id)?.name ?? "goal"}`,
