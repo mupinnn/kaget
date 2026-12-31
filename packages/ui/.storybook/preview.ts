@@ -7,6 +7,14 @@ const preview: Preview = {
     layout: "centered",
     // Accessibility violations fail the story's test.
     a11y: { test: "error" },
+    // The design's frame sizes. Stories pick one with `globals.viewport`, also when run as tests.
+    viewport: {
+      options: {
+        mobile: { name: "Mobile", styles: { width: "390px", height: "844px" } },
+        tablet: { name: "Tablet", styles: { width: "1024px", height: "768px" } },
+        desktop: { name: "Desktop", styles: { width: "1440px", height: "900px" } },
+      },
+    },
   },
 };
 

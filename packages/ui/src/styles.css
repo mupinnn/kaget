@@ -163,6 +163,13 @@
   --spacing-nav: 66px; /* Bottom nav height */
 }
 
+/* Under md: BottomNav, full-screen forms. md: slim SideNav. xl: full SideNav, DetailPanel inline. */
+@theme static {
+  --breakpoint-*: initial;
+  --breakpoint-md: 48rem; /* 768px */
+  --breakpoint-xl: 75rem; /* 1200px */
+}
+
 @layer base {
   body {
     @apply bg-ground text-body text-ink;
