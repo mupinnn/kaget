@@ -6,6 +6,8 @@ import { Spinner } from "./spinner";
 
 export type ToggleProps = Omit<Switch.RootProps, "children"> & {
   label: string;
+  /** Small text under the label, such as why it is disabled. */
+  help?: ReactNode;
   /** While it saves by itself. Shows a spinner and ignores clicks. */
   loading?: boolean;
   /** When saving fails, flip it back and say so: "Not saved. Try again." */
@@ -18,6 +20,7 @@ export type ToggleProps = Omit<Switch.RootProps, "children"> & {
  */
 export function Toggle({
   label,
+  help,
   loading = false,
   error,
   readOnly,
@@ -25,6 +28,7 @@ export function Toggle({
   ...props
 }: ToggleProps) {
   const errorId = useId();
+  const helpId = useId();
 
   return (
     <div>
@@ -38,7 +42,14 @@ export function Toggle({
           className,
         )}
       >
-        <Switch.Label className="flex-1">{label}</Switch.Label>
+        <span className="flex min-w-0 flex-1 flex-col gap-2">
+          <Switch.Label>{label}</Switch.Label>
+          {help && (
+            <span id={helpId} className="text-caption text-muted">
+              {help}
+            </span>
+          )}
+        </span>
         <Switch.Control
           className={cn(
             "flex h-[26px] w-[44px] shrink-0 items-center rounded-full bg-control-off px-[3px]",
@@ -55,7 +66,7 @@ export function Toggle({
         <Switch.HiddenInput
           role="switch"
           aria-busy={loading || undefined}
-          aria-describedby={error ? errorId : undefined}
+          aria-describedby={cn(help && helpId, error && errorId) || undefined}
         />
       </Switch.Root>
       {error && (
