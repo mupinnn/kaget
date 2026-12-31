@@ -1,0 +1,4 @@
+@import "tailwindcss";
+
+/* Apps import this file, so point Tailwind at this package's own classes. */
+@source "./";
