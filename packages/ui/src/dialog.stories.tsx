@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useState } from "react";
 import { expect, fn, screen, waitFor } from "storybook/test";
+import { settled } from "../.storybook/settled";
 import { Button } from "./button";
 import { Dialog } from "./dialog";
 import { TextField } from "./text-field";
@@ -9,7 +10,7 @@ const onSave = fn();
 
 const meta = {
   component: Dialog,
-  args: { open: true, onClose: () => {}, title: "Record", children: null },
+  args: { open: true, title: "Record", children: null },
   // An open modal covers the docs page, so each story gets its own frame there.
   parameters: { docs: { story: { inline: false, height: "480px" } } },
   render: (args) => {
@@ -17,7 +18,7 @@ const meta = {
     return (
       <>
         <Button onClick={() => setOpen(true)}>Record</Button>
-        <Dialog {...args} open={open} onClose={() => setOpen(false)}>
+        <Dialog {...args} open={open} onOpenChange={(details) => setOpen(details.open)}>
           <form
             className="flex flex-col gap-14"
             onSubmit={(event) => {
@@ -45,6 +46,7 @@ export const Desktop: Story = {
   globals: { viewport: { value: "desktop" } },
   play: async ({ userEvent }) => {
     const dialog = screen.getByRole("dialog", { name: "Record" });
+    await settled();
     await expect(dialog.getBoundingClientRect().width).toBe(480);
 
     onSave.mockClear();
@@ -57,6 +59,7 @@ export const Desktop: Story = {
 export const Mobile: Story = {
   globals: { viewport: { value: "mobile" } },
   play: async () => {
+    await settled();
     const { width, height } = screen.getByRole("dialog").getBoundingClientRect();
     await expect([width, height]).toEqual([window.innerWidth, window.innerHeight]);
   },
@@ -85,11 +88,20 @@ export const Closing: Story = {
     await userEvent.click(screen.getByRole("button", { name: "Close" }));
     await expectClosed();
 
-    // Clicking beside it keeps it open, so typed values are safe.
-    const dialog = await open();
+    await open();
+    await userEvent.click(document.documentElement);
+    await expectClosed();
+  },
+};
+
+export const IgnoresClicksOutside: Story = {
+  args: { closeOnInteractOutside: false },
+  play: async ({ userEvent }) => {
+    const dialog = screen.getByRole("dialog", { name: "Record" });
+    await waitFor(() => expect(dialog).toContainElement(document.activeElement as HTMLElement));
     await userEvent.click(document.documentElement);
     // Closing is not immediate, so give it the chance to go wrong.
     await new Promise((resolve) => setTimeout(resolve, 100));
-    await expect(dialog).toBeInTheDocument();
+    await expect(dialog).toHaveAttribute("data-state", "open");
   },
 };
