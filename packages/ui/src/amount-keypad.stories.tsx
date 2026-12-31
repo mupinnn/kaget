@@ -44,8 +44,16 @@ export const Typing: Story = {
 export const WithoutDecimals: Story = {
   args: { value: "", decimals: 0 },
   play: async ({ canvas, userEvent }) => {
-    await userEvent.click(canvas.getByRole("button", { name: "Decimal point" }));
+    await expect(canvas.getByRole("button", { name: "Decimal point" })).toBeDisabled();
     await userEvent.click(canvas.getByRole("button", { name: "5" }));
     await expect(canvas.getByRole("status")).toHaveTextContent(/^\$5$/);
+  },
+};
+
+export const Invalid: Story = {
+  args: { value: "950", error: "That is $50 more than this goal holds." },
+  play: async ({ canvas }) => {
+    await expect(canvas.getByRole("alert")).toHaveTextContent("$50 more");
+    await expect(canvas.queryByText(/left there/)).toBeNull();
   },
 };
