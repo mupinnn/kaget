@@ -8,3 +8,7 @@ test("drops falsy values", () => {
 test("lets later Tailwind classes override earlier ones", () => {
   expect(cn("px-2 py-1", "px-4")).toBe("py-1 px-4");
 });
+
+test("tells text styles apart from text colors", () => {
+  expect(cn("text-body text-ink", "text-caption")).toBe("text-ink text-caption");
+});

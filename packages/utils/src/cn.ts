@@ -1,5 +1,35 @@
 import { type ClassValue, clsx } from "clsx";
-import { twMerge } from "tailwind-merge";
+import { extendTailwindMerge } from "tailwind-merge";
+
+/*
+ * Token names from @kaget/ui/styles.css. Without them tailwind-merge reads `text-body` as a color
+ * and drops it next to `text-ink`.
+ */
+const twMerge = extendTailwindMerge({
+  extend: {
+    theme: {
+      text: [
+        "display-xl",
+        "display-md",
+        "figure-lg",
+        "figure-md",
+        "screen-title",
+        "sheet-title",
+        "key",
+        "greeting",
+        "header-title",
+        "section",
+        "tile-amount",
+        "input",
+        "body-strong",
+        "body",
+        "label",
+        "caption",
+        "nav",
+      ],
+    },
+  },
+});
 
 /** Joins class names; later Tailwind classes win over conflicting earlier ones. */
 export function cn(...inputs: ClassValue[]) {

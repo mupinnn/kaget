@@ -11,7 +11,7 @@ function HomePage() {
 
   return (
     <main className="flex min-h-dvh flex-col items-center justify-center gap-6">
-      <h1 className="text-4xl font-semibold tracking-tight">KaGet</h1>
+      <h1 className="font-display text-screen-title">KaGet</h1>
       <Button onClick={() => setCount((c) => c + 1)}>Clicked {count} times</Button>
     </main>
   );
