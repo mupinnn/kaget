@@ -8,7 +8,9 @@ import { HeaderLogo, LogoLockupStacked } from "@kaget/ui/logo";
 import { TextField } from "@kaget/ui/text-field";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
+import { TextButton } from "../components/text-button";
 import { useChange } from "../data/queries";
+import { RestoreBackup } from "../features/settings/restore-backup";
 import { currencyFieldProps } from "../lib/money";
 import { useToday } from "../lib/today";
 
@@ -119,6 +121,13 @@ function SetupPage() {
           <Button type="submit" loading={save.isPending} className="max-md:mt-auto">
             Start budgeting
           </Button>
+          <RestoreBackup>
+            {(pick) => (
+              <TextButton className="self-center" onClick={pick}>
+                Restore a backup
+              </TextButton>
+            )}
+          </RestoreBackup>
         </form>
       </main>
     </div>

@@ -24,7 +24,7 @@ test("changes settings, which all save by themselves", async ({ page }) => {
   await page.goBack();
   await page.getByText("Hide amounts").click();
   await expect(page.getByRole("switch", { name: "Hide amounts" })).toBeChecked();
-  await page.getByRole("button", { name: "Back" }).click();
+  await page.getByRole("button", { name: "Back", exact: true }).click();
   await expect(page.getByRole("heading", { name: "Hello, Kim" })).toBeVisible();
   await expect(page.getByRole("main").getByText("2,400")).toHaveCount(0);
 });
@@ -50,4 +50,34 @@ test("exports the records as CSV", async ({ page }) => {
   expect(await readFile(await file.path(), "utf8")).toContain(
     "2027-01-12,income,50.25,USD,Main Bank",
   );
+});
+
+test("backs up and restores everything, also on a new device", async ({ page, browser }) => {
+  await setDate(page, "2027-01-12");
+  await setUp(page);
+  await addRecord(page, "income", "50");
+  await page.goto("/settings");
+  const saving = page.waitForEvent("download");
+  await page.getByRole("button", { name: "Back up everything" }).click();
+  const backup = await (await saving).path();
+
+  // Something after the backup, which restoring undoes.
+  await addRecord(page, "income", "25");
+  await page.goto("/settings");
+  const input = page.getByLabel("Backup file");
+  await input.setInputFiles({ name: "photo.json", mimeType: "", buffer: Buffer.from("{}") });
+  await expect(page.getByRole("alert")).toHaveText("This is not a KaGet backup.");
+  await input.setInputFiles(backup);
+  const sheet = page.getByRole("alertdialog", { name: "Replace everything?" });
+  await expect(sheet.getByText("1 wallet, 0 budgets, 0 goals")).toBeVisible();
+  await sheet.getByRole("button", { name: "Replace with this backup" }).click();
+  await expect(page.getByRole("main").getByText("$1,050").first()).toBeVisible();
+
+  const other = await browser.newPage();
+  await other.goto("/");
+  await other.getByLabel("Backup file").setInputFiles(backup);
+  await other.getByRole("button", { name: "Restore this backup" }).click();
+  await expect(other.getByRole("heading", { name: "Hello, Alex" })).toBeVisible();
+  await expect(other.getByRole("main").getByText("$1,050").first()).toBeVisible();
+  await other.close();
 });
