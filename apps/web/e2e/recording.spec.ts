@@ -73,3 +73,24 @@ test("an expense goes over budget, borrows from a budget, then needs a goal", as
   await expect(record(page)).toBeHidden();
   await expect(page.getByRole("main").getByText("$250 over")).toBeVisible();
 });
+
+test("records a transfer of free money on a phone", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await setUp(page, {
+    wallets: [
+      ["Main Bank", "100"],
+      ["Cash", "0"],
+    ],
+  });
+  await page.goto("/wallets?form=record&type=transfer");
+  for (const key of ["1", "0", "0"]) {
+    await page.getByRole("button", { name: key, exact: true }).click();
+  }
+  await page.getByLabel("Transfer fee, optional").fill("1");
+  await expect(page.getByText("Only $100 is free. The rest is reserved or locked")).toBeVisible();
+  await page.getByRole("button", { name: "Delete" }).click();
+  await expect(page.getByText("$11 leaves Main Bank · $10 arrives")).toBeVisible();
+  await page.getByRole("button", { name: "Save transfer" }).click();
+  await expect(page.getByText("Total in 2 wallets")).toBeVisible();
+  await expect(page.getByText("$99", { exact: true })).toBeVisible();
+});
