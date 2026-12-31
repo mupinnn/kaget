@@ -1,5 +1,6 @@
 import { cn } from "@kaget/utils/cn";
 import { Card } from "./card";
+import { cardOutline, OpenButton } from "./open-button";
 import { ProgressBar } from "./progress-bar";
 
 export type GoalCardProps = {
@@ -14,6 +15,8 @@ export type GoalCardProps = {
   remaining: string;
   /** True until the target is reached. */
   locked?: boolean;
+  /** Makes the whole card open the goal. */
+  onClick?: () => void;
   className?: string;
 };
 
@@ -24,12 +27,21 @@ export function GoalCard({
   target,
   remaining,
   locked = false,
+  onClick,
   className,
 }: GoalCardProps) {
   return (
-    <Card className={cn("gap-10 rounded-pill p-16", className)}>
+    <Card className={cn("relative gap-10 rounded-pill p-16", className)}>
       <div className="flex items-baseline justify-between gap-8">
-        <h3 className="text-[1rem] font-bold">{name}</h3>
+        <h3 className="text-[1rem] font-bold">
+          {onClick ? (
+            <OpenButton onClick={onClick} className={cn(cardOutline, "after:rounded-pill")}>
+              {name}
+            </OpenButton>
+          ) : (
+            name
+          )}
+        </h3>
         {locked && (
           <span className="rounded-input bg-ink px-10 py-4 text-caption font-semibold text-surface">
             Locked

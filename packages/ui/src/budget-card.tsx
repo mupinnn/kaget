@@ -1,4 +1,6 @@
+import { cn } from "@kaget/utils/cn";
 import { Card } from "./card";
+import { cardOutline, OpenButton } from "./open-button";
 import { ProgressBar } from "./progress-bar";
 
 export type BudgetCardProps = {
@@ -13,6 +15,8 @@ export type BudgetCardProps = {
   over?: string;
   /** Names of the wallets funding it. */
   wallets?: string[];
+  /** Makes the whole card open the budget. */
+  onClick?: () => void;
   className?: string;
 };
 
@@ -23,12 +27,21 @@ export function BudgetCard({
   limit,
   over,
   wallets = [],
+  onClick,
   className,
 }: BudgetCardProps) {
   return (
-    <Card className={className}>
+    <Card className={cn("relative", className)}>
       <div className="flex items-baseline justify-between gap-8">
-        <h3 className="text-body-strong">{name}</h3>
+        <h3 className="text-body-strong">
+          {onClick ? (
+            <OpenButton onClick={onClick} className={cn(cardOutline, "after:rounded-card")}>
+              {name}
+            </OpenButton>
+          ) : (
+            name
+          )}
+        </h3>
         {over ? (
           <span className="font-bold text-danger">{over} over</span>
         ) : (
