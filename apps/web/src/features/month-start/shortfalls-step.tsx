@@ -14,10 +14,9 @@ import { useState } from "react";
 import { Facts } from "../../components/facts";
 import { useChange, useLedger } from "../../data/queries";
 import { useMoney } from "../../lib/money";
+import { count } from "../../lib/text";
 import { useMonth } from "../../lib/today";
 import { ChoicesLayout } from "./choices-layout";
-
-const count = (amount: number, word: string) => `${amount} ${word}${amount === 1 ? "" : "s"}`;
 
 export type ShortfallsStepProps = {
   gaps: Shortfall[];
