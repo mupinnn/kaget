@@ -1,7 +1,7 @@
 import { cn } from "@kaget/utils/cn";
 import type { ComponentProps, ReactNode } from "react";
 import { AddIcon, SettingsIcon } from "./icons";
-import { Logo } from "./logo";
+import { LogoMark } from "./logo";
 
 export type SideNavProps = ComponentProps<"nav"> & {
   /** SideNavAdd element. */
@@ -26,7 +26,7 @@ export function SideNav({ action, footer, className, children, ...props }: SideN
       {...props}
     >
       <div className="flex items-center gap-10 xl:px-8 xl:pb-[18px]">
-        <Logo alt="" className="h-[36px] xl:h-[34px]" />
+        <LogoMark aria-hidden="true" className="h-[36px] xl:h-[34px]" />
         <span className="font-display text-sheet-title max-xl:sr-only">KaGet</span>
       </div>
       {action}
