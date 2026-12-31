@@ -44,7 +44,10 @@ export function ChoicesLayout({
       <Page title={title} onBack={onBack} className="max-w-[760px]">
         <p className="text-muted">{intro}</p>
         {children}
-        <div className="flex flex-col gap-14 xl:hidden">{confirm}</div>
+        {/* Facts has no padding from 768px, for panels that are white already. */}
+        <div className="flex flex-col gap-14 md:[&_dl]:px-16 md:[&_dl]:py-4 xl:hidden">
+          {confirm}
+        </div>
       </Page>
       <aside
         aria-label="Your choices"
