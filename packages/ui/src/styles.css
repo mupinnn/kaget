@@ -153,6 +153,16 @@
   --shadow-hero: 0 12px 24px rgb(21 25 26 / 0.18); /* Home hero card only */
 }
 
+/* Control sizes, used as `h-button`, `min-h-row` or `size-touch`. */
+@theme static {
+  --spacing-touch: 44px; /* Minimum touch target: icon buttons, chips, tabs, keys */
+  --spacing-field: 46px; /* Search and note fields */
+  --spacing-button: 52px; /* Full-width buttons */
+  --spacing-row: 54px; /* Minimum list row height */
+  --spacing-fab: 58px; /* Add button in the nav */
+  --spacing-nav: 66px; /* Bottom nav height */
+}
+
 @layer base {
   body {
     @apply bg-ground text-body text-ink;

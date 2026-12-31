@@ -8,6 +8,7 @@ import { extendTailwindMerge } from "tailwind-merge";
 const twMerge = extendTailwindMerge({
   extend: {
     theme: {
+      spacing: ["touch", "field", "button", "row", "fab", "nav"],
       shadow: ["hero"],
       radius: [
         "bar",

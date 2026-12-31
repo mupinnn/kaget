@@ -12,3 +12,9 @@ test("lets later Tailwind classes override earlier ones", () => {
 test("tells text styles apart from text colors", () => {
   expect(cn("text-body text-ink", "text-caption")).toBe("text-ink text-caption");
 });
+
+test("knows the design system's radius, shadow and size names", () => {
+  expect(cn("rounded-card shadow-hero h-touch", "rounded-pill h-button")).toBe(
+    "shadow-hero rounded-pill h-button",
+  );
+});
