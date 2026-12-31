@@ -1,17 +1,7 @@
 import { expect, type Page, test } from "@playwright/test";
-import { setUp } from "./app";
+import { addBudget, setUp } from "./app";
 
 const record = (page: Page) => page.getByRole("dialog", { name: "Record" });
-
-async function addBudget(page: Page, name: string, amount: string, wallet: string) {
-  await page.goto("/budgets?form=budget");
-  await page.getByLabel("Budget name").fill(name);
-  await page.getByLabel("Amount each month").fill(amount);
-  await page.getByRole("button", { name: "Choose wallets" }).click();
-  await page.getByRole("spinbutton", { name: wallet }).fill(amount);
-  await page.getByRole("button", { name: `Set aside $${amount}` }).click();
-  await expect(page.getByRole("dialog")).toBeHidden();
-}
 
 test("records income with a new source", async ({ page }) => {
   await setUp(page);

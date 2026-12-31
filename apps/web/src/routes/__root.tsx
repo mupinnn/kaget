@@ -12,6 +12,7 @@ import { TanStackRouterDevtools } from "@tanstack/react-router-devtools";
 import { useEffect } from "react";
 import { Page } from "../components/page";
 import { ledgerQuery, useLedger } from "../data/queries";
+import { MonthStarter } from "../features/month-start/month-starter";
 import { FormHost } from "../features/shell/form-host";
 import { DesktopNav, MobileNav } from "../features/shell/nav";
 import { validateFormSearch } from "../lib/forms";
@@ -50,6 +51,7 @@ function RootLayout() {
           <Outlet />
           <MobileNav />
           <FormHost />
+          <MonthStarter />
         </div>
       ) : (
         <Outlet />

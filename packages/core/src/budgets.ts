@@ -1,4 +1,11 @@
-import { type Budget, budgetStatus, type Ledger, type LeftoverChoice, type Split } from "./ledger";
+import {
+  type Budget,
+  budgetStatus,
+  type Ledger,
+  type LeftoverChoice,
+  type MonthState,
+  type Split,
+} from "./ledger";
 import type { DateKey, MonthKey } from "./month";
 import { newId, nextOrder } from "./setup";
 
@@ -56,8 +63,18 @@ export function editBudget(
         month: budget.repeats && !input.repeats ? month : budget.month,
       };
     }),
+    // The new amount doesn't make this month short.
+    months: decide(ledger.months, id, month),
   };
 }
+
+/** The user decided this month's amounts of a budget, so don't call it short. */
+const decide = (months: MonthState[], id: string, month: MonthKey): MonthState[] =>
+  months.map((state) =>
+    state.month === month && !state.skipped.includes(id)
+      ? { ...state, skipped: [...state.skipped, id] }
+      : state,
+  );
 
 /** Frees its unspent money in every month. Past records keep its name. */
 export function deleteBudget(ledger: Ledger, id: string, today: DateKey): Ledger {
@@ -110,11 +127,6 @@ export function fundBudget(
             : budget,
         )
       : ledger.budgets,
-    // The user just decided this month's amounts, so don't call them short.
-    months: ledger.months.map((state) =>
-      state.month === month && !state.skipped.includes(id)
-        ? { ...state, skipped: [...state.skipped, id] }
-        : state,
-    ),
+    months: decide(ledger.months, id, month),
   };
 }
