@@ -1,0 +1,48 @@
+import { emptyLedger, type Ledger } from "./ledger";
+import type { Currency } from "./money";
+import { type DateKey, monthOf } from "./month";
+
+export const defaultIncomeSources = ["Salary", "Freelance", "Gift", "Other"];
+
+export const MAX_NAME_LENGTH = 30;
+
+/** Ids are random so that restored backups and other tabs can't clash. */
+export const newId = (): string => crypto.randomUUID();
+
+/** The next free place at the end of a list. */
+export const nextOrder = (rows: { order: number }[]): number =>
+  Math.max(-1, ...rows.map((row) => row.order)) + 1;
+
+export type SetupInput = {
+  name: string;
+  currency: Currency;
+  wallets: { name: string; opening: number }[];
+};
+
+/** The first ledger, from what the user entered on the setup screen. */
+export function startLedger({ name, currency, wallets }: SetupInput, today: DateKey): Ledger {
+  const month = monthOf(today, []);
+  return {
+    ...emptyLedger,
+    settings: {
+      id: "settings",
+      name: name.trim(),
+      currency,
+      monthStarts: [{ month, day: 1 }],
+      incomeSources: defaultIncomeSources,
+      leftover: "return",
+      theme: "system",
+      hideAmounts: false,
+      remindMonthStart: false,
+      remindDaily: false,
+    },
+    wallets: wallets.map((wallet, order) => ({
+      id: newId(),
+      name: wallet.name.trim(),
+      type: "bank",
+      opening: wallet.opening,
+      order,
+    })),
+    months: [{ month, skipped: [] }],
+  };
+}

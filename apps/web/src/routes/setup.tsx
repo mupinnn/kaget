@@ -1,11 +1,126 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { type Currency, currencies, formatMoney, parseMoney } from "@kaget/core/money";
+import { MAX_NAME_LENGTH, newId, startLedger } from "@kaget/core/setup";
+import { Button } from "@kaget/ui/button";
+import { ChoiceChips } from "@kaget/ui/choice-chips";
+import { CurrencyField } from "@kaget/ui/currency-field";
+import { ErrorMessage } from "@kaget/ui/error-message";
+import { HeaderLogo, LogoLockupStacked } from "@kaget/ui/logo";
+import { TextField } from "@kaget/ui/text-field";
+import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { useState } from "react";
+import { useChange } from "../data/queries";
+import { currencyFieldProps } from "../lib/money";
+import { useToday } from "../lib/today";
 
 export const Route = createFileRoute("/setup")({ component: SetupPage });
 
+const newRow = () => ({ id: newId(), name: "", amount: "" });
+
 function SetupPage() {
+  const today = useToday();
+  const navigate = useNavigate();
+  const save = useChange();
+  const [name, setName] = useState("");
+  const [currency, setCurrency] = useState<Currency>("USD");
+  const [rows, setRows] = useState(() => [newRow()]);
+  const [checked, setChecked] = useState(false);
+
+  const editRow = (id: string, edit: Partial<ReturnType<typeof newRow>>) =>
+    setRows(rows.map((row) => (row.id === id ? { ...row, ...edit } : row)));
+
+  // A row left empty is skipped, but money needs a wallet to be in.
+  const nameless = (row: (typeof rows)[number]) =>
+    parseMoney(row.amount, currency) > 0 && !row.name.trim();
+  const total = rows.reduce((sum, row) => sum + parseMoney(row.amount, currency), 0);
+
+  const submit = () => {
+    setChecked(true);
+    if (rows.some(nameless)) return;
+    const wallets = rows
+      .filter((row) => row.name.trim())
+      .map((row) => ({ name: row.name, opening: parseMoney(row.amount, currency) }));
+    save.mutate(() => startLedger({ name, currency, wallets }, today), {
+      onSuccess: () => {
+        // Asks the browser not to clear the data when space runs low. It may say no.
+        navigator.storage?.persist?.();
+        navigate({ to: "/", replace: true });
+      },
+    });
+  };
+
   return (
-    <main className="px-20 py-22">
-      <h1 className="font-display text-screen-title">Where is your money right now?</h1>
-    </main>
+    <div className="flex min-h-dvh">
+      <div className="flex w-[560px] shrink-0 items-center justify-center max-xl:hidden">
+        <LogoLockupStacked className="w-[260px]" />
+      </div>
+      <main className="flex flex-1 md:bg-surface">
+        <form
+          onSubmit={(event) => {
+            event.preventDefault();
+            submit();
+          }}
+          className="m-auto flex w-full max-w-[560px] flex-col gap-14 px-20 py-22 max-md:min-h-dvh"
+        >
+          <HeaderLogo className="self-start xl:hidden" />
+          <h1 className="font-display text-screen-title">Where is your money right now?</h1>
+          <p className="text-muted">
+            Add each account with today’s balance. You can change these later.
+          </p>
+          <div className="flex flex-col gap-14 max-md:rounded-card max-md:bg-surface max-md:p-16">
+            <TextField
+              label="Your name"
+              placeholder="What should we call you?"
+              autoComplete="given-name"
+              maxLength={MAX_NAME_LENGTH}
+              value={name}
+              onChange={(event) => setName(event.target.value)}
+            />
+            <ChoiceChips
+              label="Currency, one for all wallets"
+              options={Object.entries(currencies).map(([value, { label }]) => ({
+                value: value as Currency,
+                label,
+              }))}
+              value={currency}
+              onValueChange={(details) => setCurrency(details.value)}
+            />
+            {rows.map((row) => (
+              <div key={row.id} className="flex items-start gap-10">
+                <TextField
+                  label="Wallet name"
+                  maxLength={MAX_NAME_LENGTH}
+                  value={row.name}
+                  error={checked && nameless(row) && "Name this wallet"}
+                  onChange={(event) => editRow(row.id, { name: event.target.value })}
+                />
+                <div className="w-[160px] shrink-0 max-md:w-[130px]">
+                  <CurrencyField
+                    key={currency}
+                    label="Balance today"
+                    placeholder="0"
+                    {...currencyFieldProps(currency)}
+                    value={row.amount}
+                    onValueChange={(details) => editRow(row.id, { amount: details.value })}
+                  />
+                </div>
+              </div>
+            ))}
+            <Button variant="add" onClick={() => setRows([...rows, newRow()])}>
+              + Add another wallet
+            </Button>
+            <div className="flex justify-between border-t border-divider pt-14">
+              <span className="text-muted">Total</span>
+              <output className="font-bold">{formatMoney(total, currency)}</output>
+            </div>
+          </div>
+          {save.error && (
+            <ErrorMessage role="alert">That could not be saved. Try again.</ErrorMessage>
+          )}
+          <Button type="submit" loading={save.isPending} className="max-md:mt-auto">
+            Start budgeting
+          </Button>
+        </form>
+      </main>
+    </div>
   );
 }

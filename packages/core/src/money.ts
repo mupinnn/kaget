@@ -19,9 +19,10 @@ export const currencies: Record<Currency, CurrencyInfo> = {
   IDR: { label: "IDR (Rp)", symbol: "Rp ", decimals: 0, step: 50_000 },
 };
 
-/** "24.5" becomes 2450 for USD. Empty or invalid text is 0. */
+/** "24.5" or "$24.50" becomes 2450 for USD. Empty or invalid text is 0. */
 export function parseMoney(text: string | number, currency: Currency): number {
-  const value = typeof text === "number" ? text : Number.parseFloat(text.replaceAll(",", ""));
+  const value =
+    typeof text === "number" ? text : Number.parseFloat(text.replaceAll(/[^\d.-]/g, ""));
   return Number.isFinite(value) ? Math.round(value * 10 ** currencies[currency].decimals) : 0;
 }
 

@@ -5,6 +5,7 @@ test("reads typed amounts", () => {
   expect(parseMoney("24.5", "USD")).toBe(2450);
   expect(parseMoney("1,234.56", "EUR")).toBe(123456);
   expect(parseMoney("50000", "IDR")).toBe(50000);
+  expect(parseMoney("Rp 2,500,000", "IDR")).toBe(2_500_000);
   expect(parseMoney("", "USD")).toBe(0);
   expect(parseMoney(0.29, "USD")).toBe(29);
 });
