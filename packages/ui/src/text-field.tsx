@@ -15,16 +15,23 @@ const variants = {
   },
 };
 
-export type TextFieldProps = ComponentProps<"input"> & {
-  label: string;
-  variant?: keyof typeof variants;
-};
+export type TextFieldProps = ComponentProps<"input"> &
+  Omit<Field.RootBaseProps, "asChild"> & {
+    label: string;
+    variant?: keyof typeof variants;
+  };
 
-/** Text input. For money, pass `inputMode="decimal"`. `className` goes to the input. */
+/**
+ * Text input. For money, pass `inputMode="decimal"`. Takes Ark UI's `Field.Root` options, such as
+ * `invalid`, and everything an input takes. `className` goes to the input.
+ */
 export function TextField({
   label,
   variant = "form",
   id,
+  ids,
+  target,
+  invalid,
   disabled,
   readOnly,
   required,
@@ -35,6 +42,9 @@ export function TextField({
     // These go on the root so that Ark links the label and shares the state between the parts.
     <Field.Root
       id={id}
+      ids={ids}
+      target={target}
+      invalid={invalid}
       disabled={disabled}
       readOnly={readOnly}
       required={required}

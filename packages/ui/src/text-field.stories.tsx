@@ -43,6 +43,14 @@ export const Money: Story = {
   },
 };
 
+export const Invalid: Story = {
+  args: { label: "Budget name", invalid: true },
+  decorators: inCard,
+  play: async ({ canvas }) => {
+    await expect(canvas.getByRole("textbox", { name: "Budget name" })).toBeInvalid();
+  },
+};
+
 export const Standalone: Story = {
   args: { label: "Note", variant: "standalone", placeholder: "Add a note" },
   play: async ({ canvas }) => {
