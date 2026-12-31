@@ -9,14 +9,17 @@ import { FundBudgetForm } from "../budgets/fund-budget-form";
 import { AddToGoalForm } from "../goals/add-to-goal-form";
 import { GoalForm } from "../goals/goal-form";
 import { WithdrawForm } from "../goals/withdraw-form";
+import { RecordForm } from "../records/record-form";
 import { WalletForm } from "../wallets/wallet-form";
 
 type FormEntry = {
   title: (search: FormSearch, ledger: Ledger) => string;
   Component: ComponentType;
+  className?: string;
 };
 
 const forms: Partial<Record<FormName, FormEntry>> = {
+  record: { title: () => "Record", className: "max-md:bg-ground", Component: RecordForm },
   withdraw: {
     title: ({ id }, ledger) =>
       `Withdraw from ${ledger.goals.find((goal) => goal.id === id)?.name ?? "goal"}?`,
@@ -57,6 +60,7 @@ export function FormHost() {
           : () =>
               document.querySelector<HTMLElement>("form input:not([type]), form input[type=text]")
       }
+      className={entry?.className}
       title={entry?.title(search, ledger) ?? ""}
     >
       {entry && <entry.Component key={`${search.form}-${search.id}`} />}

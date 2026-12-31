@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { formatMoney, moneyToText, parseMoney } from "./money";
+import { formatMoney, formatTyped, moneyToText, parseMoney } from "./money";
 
 test("reads typed amounts", () => {
   expect(parseMoney("24.5", "USD")).toBe(2450);
@@ -21,4 +21,11 @@ test("formats amounts", () => {
   expect(formatMoney(-3200, "USD", { cents: "always" })).toBe("−$32.00");
   expect(formatMoney(320000, "USD", { cents: "always", sign: "always" })).toBe("+$3,200.00");
   expect(formatMoney(100_000_000, "IDR", { cents: "always" })).toBe("Rp 100,000,000");
+});
+
+test("formats an amount while it is typed", () => {
+  expect(formatTyped("", "USD")).toBe("$0");
+  expect(formatTyped("1234.", "USD")).toBe("$1,234.");
+  expect(formatTyped("0.50", "EUR")).toBe("€0.50");
+  expect(formatTyped("100000000", "IDR")).toBe("Rp 100,000,000");
 });

@@ -31,6 +31,13 @@ export function moneyToText(amount: number, currency: Currency): string {
   return String(amount / 10 ** currencies[currency].decimals);
 }
 
+/** What is typed so far, as an amount: "1234." becomes "$1,234." and nothing becomes "$0". */
+export function formatTyped(text: string, currency: Currency): string {
+  const [whole = "", fraction] = text.split(".");
+  const number = Number(whole || 0).toLocaleString("en-US");
+  return `${currencies[currency].symbol}${number}${fraction === undefined ? "" : `.${fraction}`}`;
+}
+
 export type FormatOptions = {
   /** "auto" leaves out ".00". Lists of records use "always" so the amounts line up. */
   cents?: "auto" | "always";
