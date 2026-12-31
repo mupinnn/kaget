@@ -80,7 +80,7 @@ export function SideNavProfile({ name, className, ...props }: SideNavProfileProp
   return (
     <a
       className={cn(
-        "flex min-h-touch min-w-touch items-center justify-center gap-10 xl:p-8",
+        "flex min-h-touch min-w-touch items-center justify-center gap-10 rounded-control xl:p-8",
         className,
       )}
       {...props}

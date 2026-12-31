@@ -241,6 +241,12 @@
   }
 }
 
+/* For when the element that has focus is not the one to draw the ring on. */
+@utility focus-ring {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
 @layer base {
   /* Follows the device, unless the `html` element has `data-theme="light"` or `"dark"`. */
   :root {
@@ -263,6 +269,10 @@
       --animate-drawer-in: var(--animate-fade-in);
       --animate-drawer-out: var(--animate-fade-out);
     }
+  }
+
+  :focus-visible {
+    @apply focus-ring;
   }
 
   body {

@@ -11,7 +11,7 @@ export function BottomNav({ className, ...props }: ComponentProps<"nav">) {
     <nav
       aria-label="Main"
       className={cn(
-        "fixed inset-x-16 bottom-16 grid h-nav grid-cols-5 items-center rounded-nav bg-panel text-nav text-on-ink-muted",
+        "fixed inset-x-16 bottom-16 grid h-nav grid-cols-5 items-center rounded-nav bg-panel text-nav text-on-ink-muted [--color-focus:var(--color-lime)]",
         className,
       )}
       {...props}
@@ -26,7 +26,7 @@ export function BottomNavItem({ icon, className, children, ...props }: BottomNav
   return (
     <a
       className={cn(
-        "flex min-h-touch flex-col items-center justify-center gap-[3px] aria-[current=page]:text-on-panel",
+        "flex min-h-touch flex-col items-center justify-center gap-[3px] rounded-chip aria-[current=page]:text-on-panel",
         className,
       )}
       {...props}

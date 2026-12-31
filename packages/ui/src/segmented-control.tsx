@@ -50,8 +50,8 @@ export function SegmentedControl<T extends string>({
           className={cn(
             "relative flex h-touch cursor-pointer items-center justify-center rounded-pill font-bold transition-colors select-none",
             "data-[state=checked]:text-surface",
-            // The radio that has focus is hidden, so show the browser's focus ring on the segment.
-            "data-focus-visible:[outline:auto]",
+            // The radio that has focus is hidden.
+            "data-focus-visible:focus-ring",
           )}
         >
           <SegmentGroup.ItemText>{option.label}</SegmentGroup.ItemText>

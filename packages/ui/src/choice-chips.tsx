@@ -38,8 +38,8 @@ export function ChoiceChips<T extends string>({
             className={cn(
               "relative flex min-h-touch cursor-pointer items-center rounded-control bg-ground px-12 text-label transition-colors select-none",
               "data-[state=checked]:bg-lime data-[state=checked]:text-on-lime",
-              // The radio that has focus is hidden, so show the browser's focus ring on the chip.
-              "data-focus-visible:[outline:auto]",
+              // The radio that has focus is hidden.
+              "data-focus-visible:focus-ring",
             )}
           >
             <RadioGroup.ItemText>{option.label}</RadioGroup.ItemText>
