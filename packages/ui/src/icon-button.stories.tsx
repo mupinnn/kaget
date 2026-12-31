@@ -28,3 +28,23 @@ export const Close: Story = {
 export const Settings: Story = {
   args: { label: "Settings", children: <SettingsIcon /> },
 };
+
+export const Disabled: Story = {
+  args: { label: "Back", disabled: true, children: <BackIcon /> },
+  play: async ({ canvas }) => {
+    await expect(canvas.getByRole("button", { name: "Back" })).toBeDisabled();
+  },
+};
+
+export const Loading: Story = {
+  args: { label: "Close", loading: true, children: <CloseIcon /> },
+  play: async ({ args, canvas, userEvent }) => {
+    const button = canvas.getByRole("button", { name: "Close" });
+    await expect(button).toHaveAttribute("aria-busy", "true");
+    await expect(button.querySelector("svg")).toBeNull();
+
+    button.focus();
+    await userEvent.keyboard("{Enter}");
+    await expect(args.onClick).not.toHaveBeenCalled();
+  },
+};
