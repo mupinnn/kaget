@@ -8,6 +8,8 @@ export type BalanceHeroProps = {
   caption?: string;
   /** Adds the shadow. Only for the hero on Home. */
   elevated?: boolean;
+  /** Beside the amount: Si Kaget with "On budget". */
+  badge?: ReactNode;
   /** BalanceHeroPill elements. */
   children?: ReactNode;
   className?: string;
@@ -19,6 +21,7 @@ export function BalanceHero({
   amount,
   caption,
   elevated,
+  badge,
   children,
   className,
 }: BalanceHeroProps) {
@@ -30,9 +33,14 @@ export function BalanceHero({
         className,
       )}
     >
-      <span className="text-on-ink-muted">{label}</span>
-      <span className="font-display text-display-md">{amount}</span>
-      {caption && <span className="text-label font-normal text-on-ink-muted">{caption}</span>}
+      <div className="flex items-center justify-between gap-16">
+        <div className="flex min-w-0 flex-col gap-6">
+          <span className="text-on-ink-muted">{label}</span>
+          <span className="font-display text-display-md wrap-anywhere">{amount}</span>
+          {caption && <span className="text-label font-normal text-on-ink-muted">{caption}</span>}
+        </div>
+        {badge}
+      </div>
       {children && <div className="mt-8 flex gap-8">{children}</div>}
     </div>
   );

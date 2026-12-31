@@ -15,6 +15,8 @@ export type BudgetCardProps = {
   over?: string;
   /** Names of the wallets funding it. */
   wallets?: string[];
+  /** What still needs doing: "$50 to go". */
+  note?: string;
   /** Makes the whole card open the budget. */
   onClick?: () => void;
   className?: string;
@@ -27,6 +29,7 @@ export function BudgetCard({
   limit,
   over,
   wallets = [],
+  note,
   onClick,
   className,
 }: BudgetCardProps) {
@@ -61,6 +64,7 @@ export function BudgetCard({
           ))}
         </ul>
       )}
+      {note && <p className="text-caption text-muted">{note}</p>}
     </Card>
   );
 }
