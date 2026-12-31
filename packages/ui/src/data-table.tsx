@@ -1,4 +1,5 @@
 import { cn } from "@kaget/utils/cn";
+import { OpenButton } from "./open-button";
 
 export type DataTableRow = {
   id: string;
@@ -46,20 +47,18 @@ export function DataTable({ label, rows, selectedId, onSelect, className }: Data
               aria-current={row.id === selectedId || undefined}
               className={cn(
                 "relative *:h-[56px] *:border-t *:border-divider *:px-6 *:first:pl-16 *:last:pr-16",
-                row.id === selectedId &&
-                  "*:bg-lime-soft *:first:rounded-l-input *:last:rounded-r-input",
+                "*:transition-colors *:duration-100 *:first:rounded-l-input *:last:rounded-r-input",
+                row.id === selectedId ? "*:bg-lime-soft" : "hover:*:bg-ground active:*:bg-ground",
               )}
             >
               <td>{row.date}</td>
               <td>
-                {/* The button's ::after covers the row, so a click anywhere selects it. */}
-                <button
-                  type="button"
+                <OpenButton
                   onClick={() => onSelect(row.id)}
-                  className="max-w-full cursor-pointer truncate text-left font-bold after:absolute after:inset-0"
+                  className="max-w-full truncate font-bold after:rounded-input"
                 >
                   {row.name}
-                </button>
+                </OpenButton>
               </td>
               <td className="truncate">{row.category}</td>
               <td className={cn("text-right font-bold", row.income && "text-positive")}>
