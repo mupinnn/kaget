@@ -1,40 +1,39 @@
 {
-  description = "Development environment";
-  inputs = { nixpkgs.url = "github:NixOs/nixpkgs/release-25.11"; };
-  outputs = { nixpkgs, ... }:
-    let
-      systems = [ "x86_64-linux" "aarch64-darwin" ];
-      forAllSystems = f: nixpkgs.lib.genAttrs systems (system: f system);
-    in {
-      devShells = forAllSystems (system:
-        let
-          pkgs = import nixpkgs { inherit system; };
-          playwright-driver = pkgs.playwright-driver;
-          playwright-driver-browsers = pkgs.playwright-driver.browsers;
-          playwright-browsers-json = builtins.fromJSON
-            (builtins.readFile "${playwright-driver}/browsers.json");
-          playwright-chromium = builtins.elemAt
-            (builtins.filter (browser: browser.name == "chromium")
-              playwright-browsers-json.browsers) 0;
-          playwright-firefox = builtins.elemAt
-            (builtins.filter (browser: browser.name == "firefox")
-              playwright-browsers-json.browsers) 0;
-          playwright-webkit = builtins.elemAt
-            (builtins.filter (browser: browser.name == "webkit")
-              playwright-browsers-json.browsers) 0;
-        in {
-          default = pkgs.mkShell {
-            PLAYWRIGHT_BROWSERS_PATH = "${playwright-driver-browsers}";
-            PLAYWRIGHT_SKIP_VALIDATE_HOST_REQUIREMENTS = true;
-            PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH =
-              "${playwright-driver-browsers}/chromium-${playwright-chromium.revision}/chrome-linux/chrome";
-            PLAYWRIGHT_FIREFOX_EXECUTABLE_PATH =
-              "${playwright-driver-browsers}/firefox-${playwright-firefox.revision}/firefox/firefox";
-            PLAYWRIGHT_WEBKIT_EXECUTABLE_PATH =
-              "${playwright-driver-browsers}/webkit-${playwright-webkit.revision}/pw_run.sh";
+  description = "KaGet development environment";
 
-            packages = [ pkgs.bun pkgs.nodejs_24 playwright-driver ];
+  inputs.nixpkgs.url = "github:NixOS/nixpkgs/nixpkgs-unstable";
+
+  outputs =
+    { nixpkgs, ... }:
+    let
+      systems = [
+        "x86_64-linux"
+        "aarch64-linux"
+        "aarch64-darwin"
+      ];
+      forEachSystem =
+        f: nixpkgs.lib.genAttrs systems (system: f nixpkgs.legacyPackages.${system});
+    in
+    {
+      devShells = forEachSystem (pkgs: {
+        default = pkgs.mkShellNoCC {
+          packages = [
+            pkgs.nodejs_24
+            pkgs.pnpm
+          ];
+
+          # Browsers come from nixpkgs, so the `playwright` version in
+          # pnpm-workspace.yaml must equal pkgs.playwright-driver.version.
+          PLAYWRIGHT_BROWSERS_PATH = pkgs.playwright-driver.selectBrowsers {
+            withFirefox = false;
+            withWebkit = false;
           };
-        });
+          PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD = "1";
+          PLAYWRIGHT_SKIP_VALIDATE_HOST_REQUIREMENTS = "true";
+          PLAYWRIGHT_NIX_VERSION = pkgs.playwright-driver.version;
+        };
+      });
+
+      formatter = forEachSystem (pkgs: pkgs.nixfmt);
     };
 }

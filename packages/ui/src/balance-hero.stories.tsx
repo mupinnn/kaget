@@ -1,0 +1,38 @@
+import type { Meta, StoryObj } from "@storybook/react-vite";
+import { expect } from "storybook/test";
+import { BalanceHero, BalanceHeroPill } from "./balance-hero";
+import { LockIcon } from "./icons";
+
+const meta = {
+  component: BalanceHero,
+  subcomponents: { BalanceHeroPill },
+  args: { label: "Free to spend", amount: "$2,102", className: "w-[350px]" },
+} satisfies Meta<typeof BalanceHero>;
+
+export default meta;
+type Story = StoryObj<typeof meta>;
+
+export const Home: Story = {
+  args: {
+    elevated: true,
+    children: (
+      <>
+        <BalanceHeroPill href="#budgets">
+          <span className="size-8 rounded-full bg-lavender-mid" />
+          $723 budgeted
+        </BalanceHeroPill>
+        <BalanceHeroPill href="#goals">
+          <LockIcon width={14} height={14} className="text-lime" />
+          $1,500 locked
+        </BalanceHeroPill>
+      </>
+    ),
+  },
+  play: async ({ canvas }) => {
+    await expect(canvas.getByRole("link", { name: "$723 budgeted" })).toBeVisible();
+  },
+};
+
+export const RecordDetail: Story = {
+  args: { label: "Fresh Basket", amount: "−$48.20", caption: "Jan 8 · 3 items" },
+};

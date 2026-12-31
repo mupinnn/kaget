@@ -1,0 +1,22 @@
+packages:
+  - apps/*
+  - packages/*
+
+catalog:
+  "@playwright/test": 1.65.2 # must match playwright-driver in nixpkgs, see flake.nix
+  "@tailwindcss/vite": ^4.3.5
+  "@types/node": ^24.0.0
+  "@types/react": ^19.3.4
+  "@types/react-dom": ^19.3.0
+  "@vitejs/plugin-react": ^6.4.0
+  playwright: 1.65.2 # must match playwright-driver in nixpkgs, see flake.nix
+  react: ^19.3.1
+  react-dom: ^19.3.1
+  tailwindcss: ^4.3.5
+  typescript: ^7.1.2
+  vite: ^8.4.6
+  vitest: ^5.1.2
+
+allowBuilds:
+  esbuild: true
+  lefthook: false # hooks are installed by the root `prepare` script
