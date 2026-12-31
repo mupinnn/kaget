@@ -49,7 +49,8 @@ export function DetailPanel({ open, onClose, title, children, className }: Detai
   return (
     <Drawer.Root
       open={open}
-      onOpenChange={(details) => !details.open && onClose()}
+      // Ark's drawer reports a close twice: when asked for, and again once it has closed.
+      onOpenChange={(details) => open && !details.open && onClose()}
       swipeDirection="end"
       lazyMount
       unmountOnExit

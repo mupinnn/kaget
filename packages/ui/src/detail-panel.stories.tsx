@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { expect, fn, screen } from "storybook/test";
+import { useState } from "react";
+import { expect, fn, screen, waitFor } from "storybook/test";
 import { BalanceHero } from "./balance-hero";
 import { Button } from "./button";
 import { DetailPanel } from "./detail-panel";
@@ -41,6 +42,14 @@ const meta = {
       <Story />
     </div>
   ),
+  render: (args) => {
+    const [open, setOpen] = useState(args.open);
+    const close = () => {
+      args.onClose();
+      setOpen(false);
+    };
+    return <DetailPanel {...args} open={open} onClose={close} />;
+  },
 } satisfies Meta<typeof DetailPanel>;
 
 export default meta;
@@ -68,10 +77,17 @@ export const DesktopNothingSelected: Story = {
 
 export const Tablet: Story = {
   globals: { viewport: { value: "tablet" } },
-  play: async ({ args, userEvent }) => {
+  play: async () => {
     const panel = screen.getByRole("dialog", { name: "Expense" });
     await expect(panel.getBoundingClientRect().right).toBe(window.innerWidth);
+  },
+};
+
+export const TabletClosing: Story = {
+  globals: { viewport: { value: "tablet" } },
+  play: async ({ args, userEvent }) => {
     await userEvent.click(screen.getByRole("button", { name: "Close" }));
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
     await expect(args.onClose).toHaveBeenCalledOnce();
   },
 };
