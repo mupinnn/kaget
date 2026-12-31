@@ -1,0 +1,37 @@
+import type { Meta, StoryObj } from "@storybook/react-vite";
+import { useState } from "react";
+import { expect } from "storybook/test";
+import { Card } from "./card";
+import { ChoiceChips } from "./choice-chips";
+
+const meta = {
+  component: ChoiceChips,
+  args: {
+    label: "Paid with",
+    options: [
+      { value: "main", label: "Main Bank" },
+      { value: "second", label: "Second Bank" },
+      { value: "cash", label: "Cash" },
+      { value: "e-wallet", label: "E-wallet" },
+    ],
+    value: "main",
+    onChange: () => {},
+  },
+  render: (args) => {
+    const [value, setValue] = useState(args.value);
+    return (
+      <Card className="w-[350px]">
+        <ChoiceChips {...args} value={value} onChange={setValue} />
+      </Card>
+    );
+  },
+} satisfies Meta<typeof ChoiceChips>;
+
+export default meta;
+
+export const Default: StoryObj<typeof meta> = {
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole("button", { name: "Cash" }));
+    await expect(canvas.getByRole("button", { pressed: true })).toHaveTextContent("Cash");
+  },
+};
