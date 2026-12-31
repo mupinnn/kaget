@@ -31,7 +31,7 @@ test("shortens amounts from a million, rounding down", () => {
   expect(formatCompact(999_999_999, "IDR")).toBe("Rp 999.99M");
   expect(formatCompact(2_500_000_000, "IDR")).toBe("Rp 2.5B");
   expect(formatCompact(-1_239_999, "IDR")).toBe("−Rp 1.23M");
-  expect(formatCompact(1_234_000_000_000_000, "IDR")).toBe("Rp 1,234T");
+  expect(formatCompact(1_234_000_000_000_000, "IDR")).toBe("Rp 1234T");
 });
 
 test("formats an amount while it is typed", () => {

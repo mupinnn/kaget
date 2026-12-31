@@ -45,24 +45,19 @@ export type FormatOptions = {
   sign?: "auto" | "always";
 };
 
-const units = [
-  { size: 1e12, suffix: "T" },
-  { size: 1e9, suffix: "B" },
-  { size: 1e6, suffix: "M" },
-];
+const compact = new Intl.NumberFormat("en-US", {
+  notation: "compact",
+  maximumFractionDigits: 2,
+  // Rounding up would show money that isn't there.
+  roundingMode: "trunc",
+});
 
-/**
- * Short from a million up, for places with little room: 12345678 rupiah becomes "Rp 12.34M". Always
- * rounds down, so it never shows money that isn't there.
- */
+/** Short from a million up, for places with little room: 12345678 rupiah becomes "Rp 12.34M". */
 export function formatCompact(amount: number, currency: Currency): string {
   const { symbol, decimals } = currencies[currency];
-  const minor = 10 ** decimals;
-  const unit = units.find(({ size }) => Math.abs(amount) >= size * minor);
-  if (!unit) return formatMoney(amount, currency);
-  const hundredths = Math.floor(Math.abs(amount) / ((unit.size * minor) / 100));
-  const number = (hundredths / 100).toLocaleString("en-US", { maximumFractionDigits: 2 });
-  return `${amount < 0 ? "−" : ""}${symbol}${number}${unit.suffix}`;
+  const value = Math.abs(amount) / 10 ** decimals;
+  if (value < 1_000_000) return formatMoney(amount, currency);
+  return `${amount < 0 ? "−" : ""}${symbol}${compact.format(value)}`;
 }
 
 export function formatMoney(
