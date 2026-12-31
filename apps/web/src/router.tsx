@@ -1,9 +1,10 @@
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { QueryClientProvider } from "@tanstack/react-query";
 import { createRouter, type RouterHistory } from "@tanstack/react-router";
+import { createQueryClient } from "./data/queries";
 import { routeTree } from "./routeTree.gen";
 
 export function createAppRouter(options: { history?: RouterHistory } = {}) {
-  const queryClient = new QueryClient();
+  const queryClient = createQueryClient();
 
   return createRouter({
     ...options,
