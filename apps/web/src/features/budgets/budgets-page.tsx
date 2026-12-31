@@ -15,6 +15,7 @@ import { useLedger } from "../../data/queries";
 import { useForms } from "../../lib/forms";
 import { useMoney } from "../../lib/money";
 import { useMonth } from "../../lib/today";
+import { MonthBanner } from "../month-start/month-banner";
 import { BudgetDetail } from "./budget-detail";
 
 /** Si Kaget is calm while no budget is over. */
@@ -87,6 +88,7 @@ export function BudgetsPage({ budgetId }: { budgetId?: string }) {
             </Button>
           }
         >
+          <MonthBanner />
           <BalanceHero
             label="Left to spend"
             // One budget going over doesn't use up what the others have left.

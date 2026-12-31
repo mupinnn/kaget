@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as BudgetsRouteImport } from './routes/budgets'
 import { Route as GoalsRouteImport } from './routes/goals'
+import { Route as MonthStartRouteImport } from './routes/month-start'
 import { Route as RecordsRouteImport } from './routes/records'
 import { Route as SettingsRouteImport } from './routes/settings'
 import { Route as SetupRouteImport } from './routes/setup'
@@ -34,6 +35,11 @@ const BudgetsRoute = BudgetsRouteImport.update({
 const GoalsRoute = GoalsRouteImport.update({
   id: '/goals',
   path: '/goals',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MonthStartRoute = MonthStartRouteImport.update({
+  id: '/month-start',
+  path: '/month-start',
   getParentRoute: () => rootRouteImport,
 } as any)
 const RecordsRoute = RecordsRouteImport.update({
@@ -81,6 +87,7 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/budgets': typeof BudgetsRouteWithChildren
   '/goals': typeof GoalsRouteWithChildren
+  '/month-start': typeof MonthStartRoute
   '/records': typeof RecordsRouteWithChildren
   '/settings': typeof SettingsRoute
   '/setup': typeof SetupRoute
@@ -94,6 +101,7 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/budgets': typeof BudgetsRouteWithChildren
   '/goals': typeof GoalsRouteWithChildren
+  '/month-start': typeof MonthStartRoute
   '/records': typeof RecordsRouteWithChildren
   '/settings': typeof SettingsRoute
   '/setup': typeof SetupRoute
@@ -108,6 +116,7 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/budgets': typeof BudgetsRouteWithChildren
   '/goals': typeof GoalsRouteWithChildren
+  '/month-start': typeof MonthStartRoute
   '/records': typeof RecordsRouteWithChildren
   '/settings': typeof SettingsRoute
   '/setup': typeof SetupRoute
@@ -123,6 +132,7 @@ export interface FileRouteTypes {
     | '/'
     | '/budgets'
     | '/goals'
+    | '/month-start'
     | '/records'
     | '/settings'
     | '/setup'
@@ -136,6 +146,7 @@ export interface FileRouteTypes {
     | '/'
     | '/budgets'
     | '/goals'
+    | '/month-start'
     | '/records'
     | '/settings'
     | '/setup'
@@ -149,6 +160,7 @@ export interface FileRouteTypes {
     | '/'
     | '/budgets'
     | '/goals'
+    | '/month-start'
     | '/records'
     | '/settings'
     | '/setup'
@@ -163,6 +175,7 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   BudgetsRoute: typeof BudgetsRouteWithChildren
   GoalsRoute: typeof GoalsRouteWithChildren
+  MonthStartRoute: typeof MonthStartRoute
   RecordsRoute: typeof RecordsRouteWithChildren
   SettingsRoute: typeof SettingsRoute
   SetupRoute: typeof SetupRoute
@@ -190,6 +203,13 @@ declare module '@tanstack/react-router' {
       path: '/goals'
       fullPath: '/goals'
       preLoaderRoute: typeof GoalsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/month-start': {
+      id: '/month-start'
+      path: '/month-start'
+      fullPath: '/month-start'
+      preLoaderRoute: typeof MonthStartRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/records': {
@@ -298,6 +318,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   BudgetsRoute: BudgetsRouteWithChildren,
   GoalsRoute: GoalsRouteWithChildren,
+  MonthStartRoute: MonthStartRoute,
   RecordsRoute: RecordsRouteWithChildren,
   SettingsRoute: SettingsRoute,
   SetupRoute: SetupRoute,
