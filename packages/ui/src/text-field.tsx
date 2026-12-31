@@ -1,38 +1,50 @@
+import { Field } from "@ark-ui/react/field";
 import { cn } from "@kaget/utils/cn";
 import type { ComponentProps } from "react";
 
+const variants = {
+  /** Sits inside a Card. */
+  form: {
+    label: "text-caption text-muted",
+    input: "h-touch rounded-input bg-ground px-12 text-body-strong",
+  },
+  /** A note or search field on the screen itself. Only screen readers get the label. */
+  standalone: {
+    label: "sr-only",
+    input: "h-field rounded-field bg-surface px-14 text-body",
+  },
+};
+
 export type TextFieldProps = ComponentProps<"input"> & {
-  /** Shown above a `form` field. A `standalone` field only gives it to screen readers. */
   label: string;
-  /** `form` sits inside a Card. `standalone` is a note or search field on the screen itself. */
-  variant?: "form" | "standalone";
+  variant?: keyof typeof variants;
 };
 
 /** Text input. For money, pass `inputMode="decimal"`. `className` goes to the input. */
-export function TextField({ label, variant = "form", className, ...props }: TextFieldProps) {
-  if (variant === "standalone") {
-    return (
-      <input
-        aria-label={label}
-        className={cn(
-          "h-field w-full rounded-field bg-surface px-14 text-body placeholder:text-muted",
-          className,
-        )}
-        {...props}
-      />
-    );
-  }
-
+export function TextField({
+  label,
+  variant = "form",
+  id,
+  disabled,
+  readOnly,
+  required,
+  className,
+  ...props
+}: TextFieldProps) {
   return (
-    <label className="flex flex-col gap-4">
-      <span className="text-caption text-muted">{label}</span>
-      <input
-        className={cn(
-          "h-touch w-full rounded-input bg-ground px-12 text-body-strong placeholder:text-muted",
-          className,
-        )}
+    // These go on the root so that Ark links the label and shares the state between the parts.
+    <Field.Root
+      id={id}
+      disabled={disabled}
+      readOnly={readOnly}
+      required={required}
+      className="relative flex w-full flex-col gap-4"
+    >
+      <Field.Label className={variants[variant].label}>{label}</Field.Label>
+      <Field.Input
+        className={cn("w-full placeholder:text-muted", variants[variant].input, className)}
         {...props}
       />
-    </label>
+    </Field.Root>
   );
 }

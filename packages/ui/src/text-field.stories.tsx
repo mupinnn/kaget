@@ -32,8 +32,15 @@ export const Form: Story = {
 };
 
 export const Money: Story = {
-  args: { label: "Monthly limit", defaultValue: "600", inputMode: "decimal" },
+  args: { id: "limit", label: "Monthly limit", defaultValue: "600", inputMode: "decimal" },
   decorators: inCard,
+  play: async ({ canvas }) => {
+    // A custom id must not break the link to the label.
+    await expect(canvas.getByRole("textbox", { name: "Monthly limit" })).toHaveAttribute(
+      "id",
+      "limit",
+    );
+  },
 };
 
 export const Standalone: Story = {
