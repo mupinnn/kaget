@@ -73,6 +73,7 @@ export type Goal = {
   /** The user chose to keep the money set aside after reaching the target. */
   keep?: boolean;
   order: number;
+  /** Deleted, released or bought. Whatever it still held is free money again. */
   archivedAt?: DateKey;
 };
 
@@ -243,10 +244,11 @@ export function balancesOf(ledger: Ledger): Balances {
   }
 
   const locked = new Map<string, number>();
+  const archived = new Set(ledger.goals.filter((row) => row.archivedAt).map((row) => row.id));
   for (const move of ledger.goalMoves) {
     const held = getOrCreate(goals, move.goalId, () => new Map());
     add(held, move.walletId, move.amount);
-    add(locked, move.walletId, move.amount);
+    if (!archived.has(move.goalId)) add(locked, move.walletId, move.amount);
   }
 
   const budgeted = new Map<string, number>();

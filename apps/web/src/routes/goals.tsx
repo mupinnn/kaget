@@ -1,23 +1,6 @@
-import { Button } from "@kaget/ui/button";
-import { EmptyState } from "@kaget/ui/empty-state";
-import { NoGoalsIllustration } from "@kaget/ui/illustrations";
-import { createFileRoute } from "@tanstack/react-router";
-import { Page } from "../components/page";
-import { useForms } from "../lib/forms";
+import { createFileRoute, useParams } from "@tanstack/react-router";
+import { GoalsPage } from "../features/goals/goals-page";
 
-export const Route = createFileRoute("/goals")({ component: GoalsPage });
-
-function GoalsPage() {
-  const forms = useForms();
-
-  return (
-    <Page title="Goals">
-      <EmptyState
-        illustration={<NoGoalsIllustration className="w-[300px]" />}
-        title="No goals yet"
-        description="Lock money away until you reach a target. You can withdraw any time."
-        action={<Button onClick={() => forms.open("goal")}>New goal</Button>}
-      />
-    </Page>
-  );
-}
+export const Route = createFileRoute("/goals")({
+  component: () => <GoalsPage goalId={useParams({ strict: false }).goalId} />,
+});
