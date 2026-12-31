@@ -80,6 +80,15 @@ export function LockIcon(props: IconProps) {
   );
 }
 
+export function AlertIcon(props: IconProps) {
+  return (
+    <Icon strokeWidth="2.4" {...props}>
+      <circle cx="12" cy="12" r="9" />
+      <path d="M12 7v6M12 17h.01" />
+    </Icon>
+  );
+}
+
 export function BackIcon(props: IconProps) {
   return (
     <Icon {...props}>

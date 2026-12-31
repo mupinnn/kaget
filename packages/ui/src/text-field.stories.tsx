@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { expect } from "storybook/test";
+import { useState } from "react";
+import { expect, waitFor } from "storybook/test";
 import { Card } from "./card";
 import { TextField } from "./text-field";
 
@@ -43,11 +44,48 @@ export const Money: Story = {
   },
 };
 
-export const Invalid: Story = {
-  args: { label: "Budget name", invalid: true },
+export const Help: Story = {
+  args: { label: "Budget name", help: "Pick something you will recognise in records." },
   decorators: inCard,
   play: async ({ canvas }) => {
-    await expect(canvas.getByRole("textbox", { name: "Budget name" })).toBeInvalid();
+    await expect(canvas.getByRole("textbox")).toHaveAccessibleDescription(
+      "Pick something you will recognise in records.",
+    );
+  },
+};
+
+/** Checks when the user leaves the field, and clears the error as soon as the value is valid. */
+export const Invalid: Story = {
+  args: { label: "Budget name", placeholder: "Food", help: "You can rename it later." },
+  decorators: inCard,
+  render: (args) => {
+    const [error, setError] = useState("");
+    return (
+      <TextField
+        {...args}
+        error={error}
+        onBlur={(event) => setError(event.target.value ? "" : "Enter a name for this budget.")}
+        onChange={(event) => event.target.value && setError("")}
+      />
+    );
+  },
+  play: async ({ canvas, userEvent }) => {
+    const input = canvas.getByRole("textbox", { name: "Budget name" });
+    await expect(input).toBeValid();
+    await userEvent.click(input);
+    await userEvent.tab();
+    await expect(input).toBeInvalid();
+    // The error replaces the help text.
+    await waitFor(() => expect(input).toHaveAccessibleDescription("Enter a name for this budget."));
+
+    await userEvent.type(input, "F");
+    await expect(input).toBeValid();
+    await waitFor(() => expect(input).toHaveAccessibleDescription("You can rename it later."));
+
+    // Leave the story showing the error.
+    await userEvent.clear(input);
+    await userEvent.tab();
+    await expect(input).toBeInvalid();
   },
 };
 
@@ -55,5 +93,17 @@ export const Standalone: Story = {
   args: { label: "Note", variant: "standalone", placeholder: "Add a note" },
   play: async ({ canvas }) => {
     await expect(canvas.getByRole("textbox", { name: "Note" })).toBeVisible();
+  },
+};
+
+export const StandaloneInvalid: Story = {
+  args: {
+    label: "Note",
+    variant: "standalone",
+    defaultValue: "Weekly shop",
+    error: "Your note was not saved. Try again.",
+  },
+  play: async ({ canvas }) => {
+    await expect(canvas.getByRole("textbox", { name: "Note" })).toBeInvalid();
   },
 };
