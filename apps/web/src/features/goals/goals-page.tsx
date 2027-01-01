@@ -4,6 +4,8 @@ import { BalanceHero } from "@kaget/ui/balance-hero";
 import { Button } from "@kaget/ui/button";
 import { EmptyState } from "@kaget/ui/empty-state";
 import { GoalCard } from "@kaget/ui/goal-card";
+import { IconButton } from "@kaget/ui/icon-button";
+import { EditIcon } from "@kaget/ui/icons";
 import { NoGoalsIllustration } from "@kaget/ui/illustrations";
 import { cn } from "@kaget/utils/cn";
 import { useNavigate } from "@tanstack/react-router";
@@ -41,8 +43,20 @@ export function GoalsPage({ goalId }: { goalId?: string }) {
 
   return (
     <ListDetail
+      wide
       title={selected?.goal.name}
-      page={{ settings: !reached, bottomBar: false }}
+      page={{
+        settings: !reached,
+        bottomBar: false,
+        extra: reached && (
+          <IconButton
+            label="Edit goal"
+            onClick={() => forms.open("goal", { id: selected.goal.id })}
+          >
+            <EditIcon />
+          </IconButton>
+        ),
+      }}
       onClose={() => navigate({ to: "/goals" })}
       idleTitle="Goals"
       idle={

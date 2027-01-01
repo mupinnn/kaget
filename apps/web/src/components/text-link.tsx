@@ -5,7 +5,7 @@ import { textLink } from "./text-button";
 
 function Anchor({ className, children, ...props }: ComponentProps<"a">) {
   return (
-    <a className={cn(textLink, className)} {...props}>
+    <a className={cn(textLink, "md:no-underline md:hover:underline", className)} {...props}>
       {children}
     </a>
   );

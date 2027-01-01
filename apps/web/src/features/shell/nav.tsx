@@ -1,8 +1,10 @@
+import { budgetStatus } from "@kaget/core/ledger";
 import { BottomNav, BottomNavAdd, BottomNavItem } from "@kaget/ui/bottom-nav";
 import { BudgetsIcon, GoalsIcon, HomeIcon, RecordsIcon, WalletsIcon } from "@kaget/ui/icons";
 import { SideNav, SideNavAdd, SideNavItem, SideNavProfile } from "@kaget/ui/side-nav";
 import { createLink, useLocation, useParams } from "@tanstack/react-router";
 import { useLedger } from "../../data/queries";
+import { useMonth } from "../../lib/today";
 import { useChoices } from "../month-start/use-choices";
 
 const BottomLink = createLink(BottomNavItem);
@@ -13,6 +15,8 @@ const Profile = createLink(SideNavProfile);
 
 const record = { to: ".", search: { form: "record" }, state: { formOpened: true } } as const;
 
+const withoutBar = ["/settings", "/month-start", "/budgets/history"];
+
 /** Dot on Budgets while the new month needs a decision. */
 function useBudgetsMarker() {
   const { rows, gaps } = useChoices();
@@ -22,10 +26,14 @@ function useBudgetsMarker() {
 export function MobileNav() {
   const marker = useBudgetsMarker();
   // Wallets have no tab. They open from Home.
-  const onWallets = useLocation({ select: ({ pathname }) => pathname.startsWith("/wallets") });
-  const { goalId, recordId } = useParams({ strict: false });
+  const pathname = useLocation({ select: (location) => location.pathname });
+  const onWallets = pathname.startsWith("/wallets");
+  const { goalId, recordId, budgetId } = useParams({ strict: false });
+  const ledger = useLedger();
+  const { month } = useMonth();
   // These screens have a back button and end with their own actions.
-  if (goalId || recordId) return null;
+  const overBudget = budgetId && budgetStatus(ledger, budgetId, month).left < 0;
+  if (goalId || recordId || overBudget || withoutBar.includes(pathname)) return null;
   return (
     <BottomNav className="md:hidden">
       <BottomLink to="/" icon={<HomeIcon />} {...(onWallets && { "aria-current": "page" })}>

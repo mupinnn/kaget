@@ -12,6 +12,8 @@ export type PageProps = {
   leading?: ReactNode;
   /** Shows a back button. For screens below a tab. */
   onBack?: () => void;
+  /** The side menu leads here, so from 768px it needs no back button. */
+  inSideNav?: boolean;
   /** Main action, at the end of the header from 768px. Under that, put it in the page. */
   action?: ReactNode;
   /** Before the main action, and beside Settings on a phone. */
@@ -30,6 +32,7 @@ export function Page({
   subtitle,
   leading,
   onBack,
+  inSideNav = false,
   action,
   extra,
   settings = true,
@@ -47,7 +50,7 @@ export function Page({
     >
       <header className="flex min-h-touch shrink-0 items-center justify-between gap-12">
         {onBack && (
-          <IconButton label="Back" onClick={onBack}>
+          <IconButton label="Back" onClick={onBack} className={cn(inSideNav && "md:hidden")}>
             <BackIcon />
           </IconButton>
         )}
@@ -76,12 +79,10 @@ export function Page({
             <SettingsIcon />
           </IconLink>
         ) : (
-          onBack && <span className="w-touch md:hidden" />
+          onBack && !extra && <span className="w-touch md:hidden" />
         )}
       </header>
-      <div className={cn("flex flex-col gap-14 max-md:flex-1 md:gap-16", className)}>
-        {children}
-      </div>
+      <div className={cn("flex flex-1 flex-col gap-14 md:gap-16", className)}>{children}</div>
     </main>
   );
 }

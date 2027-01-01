@@ -5,6 +5,8 @@ import { BalanceHero } from "@kaget/ui/balance-hero";
 import { BudgetCard } from "@kaget/ui/budget-card";
 import { Button } from "@kaget/ui/button";
 import { EmptyState } from "@kaget/ui/empty-state";
+import { IconButton } from "@kaget/ui/icon-button";
+import { EditIcon } from "@kaget/ui/icons";
 import { NoBudgetsIllustration } from "@kaget/ui/illustrations";
 import { LogoMarkCalm } from "@kaget/ui/logo";
 import { cn } from "@kaget/utils/cn";
@@ -13,9 +15,12 @@ import { ListDetail, NothingSelected } from "../../components/list-detail";
 import { Page } from "../../components/page";
 import { useLedger } from "../../data/queries";
 import { useForms } from "../../lib/forms";
+import { useIsMobile } from "../../lib/media";
 import { useMoney } from "../../lib/money";
 import { useMonth } from "../../lib/today";
 import { MonthBanner } from "../month-start/month-banner";
+import { NewMonth } from "../month-start/new-month";
+import { useChoices } from "../month-start/use-choices";
 import { BudgetDetail } from "./budget-detail";
 import { PastMonthsLink } from "./past-months-link";
 
@@ -40,11 +45,14 @@ export function BudgetsPage({ budgetId }: { budgetId?: string }) {
   const { month } = useMonth();
   const forms = useForms();
   const navigate = useNavigate();
+  const mobile = useIsMobile();
+  const { rows: leftovers } = useChoices();
   const rows = budgetsIn(ledger, month).map((budget) => ({
     budget,
     status: budgetStatus(ledger, budget.id, month),
   }));
-  const selected = rows.find(({ budget }) => budget.id === budgetId)?.budget;
+  const shown = rows.find(({ budget }) => budget.id === budgetId);
+  const selected = shown?.budget;
 
   if (rows.length === 0) {
     return (
@@ -63,9 +71,34 @@ export function BudgetsPage({ budgetId }: { budgetId?: string }) {
     sum(rows.map(({ status }) => pick(status)));
   const over = rows.filter(({ status }) => status.left < 0);
 
+  if (mobile && !selected && leftovers.length > 0) {
+    return (
+      <Page title="Budgets" extra={<PastMonthsLink />}>
+        <NewMonth budgets={rows.map(({ budget }) => budget)} rows={leftovers} />
+      </Page>
+    );
+  }
+
   return (
     <ListDetail
+      wide
       title={selected?.name}
+      page={
+        shown && shown.status.left < 0
+          ? {
+              settings: false,
+              bottomBar: false,
+              extra: (
+                <IconButton
+                  label="Edit budget"
+                  onClick={() => forms.open("budget", { id: shown.budget.id })}
+                >
+                  <EditIcon />
+                </IconButton>
+              ),
+            }
+          : undefined
+      }
       onClose={() => navigate({ to: "/budgets" })}
       idleTitle="Budgets"
       idle={
@@ -128,7 +161,7 @@ export function BudgetsPage({ budgetId }: { budgetId?: string }) {
               );
             })}
           </div>
-          <Button variant="add" className="md:hidden" onClick={() => forms.open("budget")}>
+          <Button className="md:hidden" onClick={() => forms.open("budget")}>
             New budget
           </Button>
         </Page>

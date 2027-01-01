@@ -1,9 +1,15 @@
 import { sum } from "@kaget/core/ledger";
 import { monthName } from "@kaget/core/month";
+import type { Leftover } from "@kaget/core/month-start";
 import { Link } from "@tanstack/react-router";
 import { useMoney } from "../../lib/money";
 import { useMonth } from "../../lib/today";
 import { useChoices } from "./use-choices";
+
+export const waitingText = (rows: Leftover[]) =>
+  rows.length === 1
+    ? `${rows[0]?.budget.name} is waiting for your choice.`
+    : `${rows.length} budgets are waiting for your choice.`;
 
 /** Says that the new month needs a decision. Shows nothing otherwise. */
 export function MonthBanner() {
@@ -16,9 +22,7 @@ export function MonthBanner() {
     rows.length > 0
       ? [
           `${format(sum(rows.map((row) => row.total)))} left over`,
-          rows.length === 1
-            ? `${rows[0]?.budget.name} is waiting for your choice.`
-            : `${rows.length} budgets are waiting for your choice.`,
+          waitingText(rows),
           "Review leftovers",
         ]
       : [

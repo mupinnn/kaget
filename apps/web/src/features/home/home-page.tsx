@@ -101,7 +101,6 @@ export function HomePage() {
           <MonthBanner />
           {isDesktop ? (
             <BalanceHero
-              className="px-[28px] py-[24px]"
               label="Free to spend"
               amount={formatShort(total.free)}
               caption={`${formatShort(total.balance)} total in ${count(wallets.length, "wallet")} · ${formatShort(total.budgeted)} budgeted · ${formatShort(total.locked)} locked`}

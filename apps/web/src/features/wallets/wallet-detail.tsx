@@ -25,9 +25,7 @@ import { SplitBar } from "./split-bar";
 const LATEST = 5;
 
 function Dot({ className }: { className: string }) {
-  return (
-    <span aria-hidden="true" className={cn("mr-8 inline-block size-12 rounded-full", className)} />
-  );
+  return <span aria-hidden="true" className={cn("size-12 shrink-0 rounded-full", className)} />;
 }
 
 export function WalletDetail({ wallet, action }: { wallet: Wallet; action: ReactNode }) {
@@ -72,24 +70,16 @@ export function WalletDetail({ wallet, action }: { wallet: Wallet; action: React
       <Section title="Where this money belongs" action={action}>
         <List className="md:p-0">
           <ListRow
-            title={
-              <>
-                <Dot className="bg-lime-deep" />
-                Free to spend
-              </>
-            }
+            leading={<Dot className="bg-lime-deep" />}
+            title="Free to spend"
             subtitle="Not promised to anything"
             amount={format(balance.free)}
           />
           {budgets.map(({ budget, amount, others }) => (
             <ListRow
               key={budget.id}
-              title={
-                <>
-                  <Dot className="bg-lavender" />
-                  {budget.name}
-                </>
-              }
+              leading={<Dot className="bg-lavender" />}
+              title={budget.name}
               subtitle={
                 others.length > 0
                   ? `Budget · also in ${others.map((id) => walletName(ledger, id)).join(", ")}`
@@ -101,12 +91,8 @@ export function WalletDetail({ wallet, action }: { wallet: Wallet; action: React
           {goals.map(({ goal, amount }) => (
             <ListRow
               key={goal.id}
-              title={
-                <>
-                  <Dot className="bg-muted" />
-                  {goal.name}
-                </>
-              }
+              leading={<Dot className="bg-muted" />}
+              title={goal.name}
               subtitle="Locked · withdraw any time"
               amount={format(amount)}
             />

@@ -10,7 +10,7 @@ const parts = [
 /** How a wallet divides into free, budgeted and locked money. Always write the amounts nearby. */
 export function SplitBar({ balance, onPanel }: { balance: WalletBalance; onPanel?: boolean }) {
   return (
-    <div aria-hidden="true" className="flex h-8 gap-[3px]">
+    <div aria-hidden="true" className={cn("flex gap-[3px]", onPanel ? "h-10" : "h-8")}>
       {balance.balance <= 0 && <span className="flex-1 rounded-bar bg-track" />}
       {parts
         .filter(({ key }) => balance[key] > 0)

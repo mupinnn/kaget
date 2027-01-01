@@ -7,6 +7,7 @@ import { GoalRing } from "@kaget/ui/goal-ring";
 import { List, ListRow } from "@kaget/ui/list-row";
 import { ProgressBar } from "@kaget/ui/progress-bar";
 import { cn } from "@kaget/utils/cn";
+import { Facts } from "../../components/facts";
 import { Section } from "../../components/section";
 import { TextButton } from "../../components/text-button";
 import { useLedger } from "../../data/queries";
@@ -84,27 +85,36 @@ export function GoalDetail({ goal }: { goal: Goal }) {
           </p>
         </>
       )}
-      <Section
-        title="Held in"
-        action={
-          <TextButton onClick={() => forms.open("goal", { id: goal.id })}>Edit goal</TextButton>
-        }
-      >
-        {wallets.size === 0 ? (
-          <p className="text-muted">No money added yet.</p>
-        ) : (
-          <List className="md:p-0">
-            {[...wallets].map(([walletId, amount]) => (
-              <ListRow
-                key={walletId}
-                title={walletName(ledger, walletId)}
-                subtitle={mobile && !reached && "Locked"}
-                amount={format(amount)}
-              />
-            ))}
-          </List>
-        )}
-      </Section>
+      {mobile && reached ? (
+        <Facts
+          rows={[...wallets].map(([id, amount]) => [
+            `In ${walletName(ledger, id)}`,
+            format(amount),
+          ])}
+        />
+      ) : (
+        <Section
+          title="Held in"
+          action={
+            <TextButton onClick={() => forms.open("goal", { id: goal.id })}>Edit goal</TextButton>
+          }
+        >
+          {wallets.size === 0 ? (
+            <p className="text-muted">No money added yet.</p>
+          ) : (
+            <List className="md:p-0">
+              {[...wallets].map(([walletId, amount]) => (
+                <ListRow
+                  key={walletId}
+                  title={walletName(ledger, walletId)}
+                  subtitle={mobile && "Locked"}
+                  amount={format(amount)}
+                />
+              ))}
+            </List>
+          )}
+        </Section>
+      )}
       {/* A reached goal on a phone is about what to do next. */}
       {moves.length > 0 && !(mobile && reached) && (
         <Section title="Contributions">

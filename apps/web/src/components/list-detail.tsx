@@ -15,7 +15,9 @@ export type ListDetailProps = {
   /** Link beside the title, such as "Edit wallet". */
   action?: ReactNode;
   /** Passed to the `Page` of the selected item on a phone. */
-  page?: Pick<PageProps, "settings" | "bottomBar">;
+  page?: Pick<PageProps, "settings" | "bottomBar" | "extra">;
+  /** More room for the panel from 1200px. */
+  wide?: boolean;
   /** The selected item. */
   children?: ReactNode;
 };
@@ -42,6 +44,7 @@ export function ListDetail({
   onClose,
   action,
   page,
+  wide,
   children,
 }: ListDetailProps) {
   const mobile = useIsMobile();
@@ -62,6 +65,7 @@ export function ListDetail({
       {list}
       <DetailPanel
         className="h-dvh"
+        wide={wide}
         open={selected}
         onOpenChange={(details) => !details.open && onClose()}
         title={title ?? idleTitle}

@@ -26,9 +26,11 @@ export function WalletsPage({ walletId }: { walletId?: string }) {
   const { total } = balancesOf(ledger);
   const count = `${wallets.length} ${wallets.length === 1 ? "wallet" : "wallets"}`;
 
+  const home = () => navigate({ to: "/" });
+
   if (wallets.length === 0) {
     return (
-      <Page title="Wallets">
+      <Page title="Wallets" onBack={home} inSideNav>
         <EmptyState
           illustration={<FirstWalletIllustration className="w-[300px]" />}
           title="Add your first wallet"
@@ -45,6 +47,7 @@ export function WalletsPage({ walletId }: { walletId?: string }) {
 
   return (
     <ListDetail
+      wide
       title={selected?.name}
       onClose={() => navigate({ to: "/wallets" })}
       idleTitle="Wallets"
@@ -60,6 +63,8 @@ export function WalletsPage({ walletId }: { walletId?: string }) {
       list={
         <Page
           title="Wallets"
+          onBack={home}
+          inSideNav
           action={
             <Button className="h-touch" onClick={() => forms.open("wallet")}>
               Add wallet
@@ -101,7 +106,7 @@ export function WalletsPage({ walletId }: { walletId?: string }) {
               );
             })}
           </div>
-          <Button variant="add" className="md:hidden" onClick={() => forms.open("wallet")}>
+          <Button className="md:hidden" onClick={() => forms.open("wallet")}>
             Add wallet
           </Button>
         </Page>
