@@ -31,17 +31,17 @@ test("shortens large balances so they fit on a small phone", async ({ page }) =>
     currency: "IDR (Rp)",
     wallets: [
       ["Main Bank", "987654321000"],
-      ["Cash", "750000"],
+      ["Cash", "90000"],
     ],
   });
   const main = page.getByRole("main");
   await expect(main.getByText("Rp 987.65B", { exact: true })).toHaveCount(2);
-  await expect(main.getByText("Rp 750,000", { exact: true })).toBeVisible();
+  await expect(main.getByText("Rp 90,000", { exact: true })).toBeVisible();
   const overflow = await page.evaluate(
     () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
   );
   expect(overflow).toBe(0);
 
   await page.goto("/wallets");
-  await expect(main.getByText("Rp 987,655,071,000").first()).toBeVisible();
+  await expect(main.getByText("Rp 987,654,411,000").first()).toBeVisible();
 });
