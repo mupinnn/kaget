@@ -23,12 +23,13 @@ function Add({ goal }: { goal: Goal }) {
   const { formatOpen } = useMoney();
   const { close } = useForms();
   const save = useChange();
-  const [repeat, setRepeat] = useState(false);
+  const monthly = sum(Object.values(goal.monthly ?? {}));
+  // Once it repeats, an extra top-up shouldn't change the monthly amount by itself.
+  const [repeat, setRepeat] = useState(monthly === 0);
 
   const free = (walletId: string) => walletBalance(ledger, walletId).free;
   const { amounts, total, field } = useWalletAmounts({}, (walletId) => ({ max: free(walletId) }));
   const remaining = goalStatus(ledger, goal).remaining - total;
-  const monthly = sum(Object.values(goal.monthly ?? {}));
 
   return (
     <Form
