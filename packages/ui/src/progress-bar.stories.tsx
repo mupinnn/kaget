@@ -14,6 +14,10 @@ export const Budget: Story = { args: { label: "Food spent", value: 0.37 } };
 
 export const Goal: Story = { args: { label: "New laptop saved", value: 0.6, tone: "goal" } };
 
+export const Share: Story = {
+  args: { label: "Main Bank spent", value: 0.42, tone: "share" },
+};
+
 export const Over: Story = {
   args: { label: "Fun spent", value: 1.2, tone: "over" },
   play: async ({ canvas }) => {

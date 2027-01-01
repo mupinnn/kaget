@@ -50,15 +50,18 @@ export function BudgetCard({
         ) : (
           <span>
             <span className="font-bold">{left}</span>{" "}
-            <span className="text-caption text-muted">left of {limit}</span>
+            <span className="text-muted">left of {limit}</span>
           </span>
         )}
       </div>
       <ProgressBar label={`${name} spent`} value={spent} tone={over ? "over" : "budget"} />
       {wallets.length > 0 && (
-        <ul className="flex flex-wrap gap-6">
+        <ul className="flex flex-wrap gap-6 md:gap-0 md:text-label md:font-normal md:text-muted">
           {wallets.map((wallet) => (
-            <li key={wallet} className="rounded-chip bg-ground px-[9px] py-[3px] text-caption">
+            <li
+              key={wallet}
+              className="rounded-chip bg-ground px-[9px] py-[3px] text-caption md:bg-transparent md:p-0 md:[font:inherit] md:not-last:after:whitespace-pre md:not-last:after:content-['_·_']"
+            >
               {wallet}
             </li>
           ))}

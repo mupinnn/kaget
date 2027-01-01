@@ -16,6 +16,10 @@ export type ChoiceChipsProps<T extends string> = Omit<
   error?: ReactNode;
   /** Straight on the screen of a phone instead of in a Card: white, and filling the row. */
   raised?: boolean;
+  /** Equal columns that fill the row, for two or three short choices. */
+  even?: boolean;
+  /** Only for screen readers, where the place already says what it is. */
+  hideLabel?: boolean;
 };
 
 /**
@@ -28,6 +32,8 @@ export function ChoiceChips<T extends string>({
   onValueChange,
   error,
   raised = false,
+  even = false,
+  hideLabel = false,
   className,
   ...props
 }: ChoiceChipsProps<T>) {
@@ -41,8 +47,20 @@ export function ChoiceChips<T extends string>({
       onValueChange={(details) => onValueChange?.({ value: details.value as T })}
       className={cn("flex flex-col gap-8", className)}
     >
-      <RadioGroup.Label className="text-caption text-muted">{label}</RadioGroup.Label>
-      <div className="flex flex-wrap gap-6">
+      <RadioGroup.Label className={hideLabel ? "sr-only" : "text-caption text-muted"}>
+        {label}
+      </RadioGroup.Label>
+      <div
+        className={cn(
+          "gap-6",
+          even
+            ? cn(
+                "grid",
+                options.length === 2 || options.length === 4 ? "grid-cols-2" : "grid-cols-3",
+              )
+            : "flex flex-wrap",
+        )}
+      >
         {options.map((option) => (
           <RadioGroup.Item
             key={option.value}
@@ -50,6 +68,7 @@ export function ChoiceChips<T extends string>({
             disabled={option.disabled}
             className={cn(
               "relative flex min-h-touch cursor-pointer items-center rounded-control bg-ground px-10 text-label select-none md:px-12",
+              even && "justify-center px-6 text-center font-bold md:px-6",
               raised && "max-md:flex-auto max-md:justify-center max-md:bg-surface",
               "[transition:background-color_150ms,color_150ms,box-shadow_100ms]",
               "data-[state=checked]:bg-lime data-[state=checked]:text-on-lime",

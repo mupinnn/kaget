@@ -13,6 +13,8 @@ export function List({ className, ...props }: ComponentProps<"div">) {
 }
 
 export type ListRowProps = Omit<ComponentProps<"button">, "title" | "children" | "type"> & {
+  /** Before the text, such as a dot in the colour of a legend. */
+  leading?: ReactNode;
   title: ReactNode;
   subtitle?: ReactNode;
   /** Formatted, with its sign: "−$32.00" for spending, "+$3,200" for income. */
@@ -29,6 +31,7 @@ export type ListRowProps = Omit<ComponentProps<"button">, "title" | "children" |
 };
 
 export function ListRow({
+  leading,
   title,
   subtitle,
   amount,
@@ -48,6 +51,7 @@ export function ListRow({
   );
   const content = (
     <>
+      {leading}
       <span className="flex min-w-0 flex-1 flex-col gap-2">
         <span className="font-bold">{title}</span>
         {subtitle && <span className="text-caption text-muted">{subtitle}</span>}

@@ -6,6 +6,8 @@ export type BalanceHeroProps = {
   /** Formatted amount: the one number that matters on this screen. */
   amount: string;
   caption?: string;
+  /** More is spent than there was. Say so in `label` too. */
+  over?: boolean;
   /** Adds the shadow. Only for the hero on Home. */
   elevated?: boolean;
   /** Beside the amount: Si Kaget with "On budget". */
@@ -22,6 +24,7 @@ export function BalanceHero({
   label,
   amount,
   caption,
+  over,
   elevated,
   badge,
   children,
@@ -31,7 +34,7 @@ export function BalanceHero({
   const card = (
     <div
       className={cn(
-        "relative flex flex-col gap-6 rounded-hero bg-panel p-20 text-on-panel [--color-focus:var(--color-lime)]",
+        "relative flex flex-col gap-6 rounded-hero bg-panel p-20 text-on-panel md:px-[28px] md:py-[24px] [--color-focus:var(--color-lime)]",
         elevated && "shadow-hero",
         className,
       )}
@@ -39,7 +42,14 @@ export function BalanceHero({
       <div className="flex items-center justify-between gap-16">
         <div className="flex min-w-0 flex-col gap-6">
           <span className="text-on-ink-muted">{label}</span>
-          <span className="font-display text-display-md wrap-anywhere">{amount}</span>
+          <span
+            className={cn(
+              "font-display text-display-md wrap-anywhere",
+              over && "text-danger-on-ink",
+            )}
+          >
+            {amount}
+          </span>
           {caption && <span className="text-label font-normal text-on-ink-muted">{caption}</span>}
         </div>
         {badge}

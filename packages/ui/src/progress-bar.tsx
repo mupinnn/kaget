@@ -6,6 +6,8 @@ const tones = {
   budget: { track: "h-8", fill: "bg-ink" },
   /** Share of a goal saved. */
   goal: { track: "h-10", fill: "bg-lavender" },
+  /** Share spent of what one wallet gave to a budget. */
+  share: { track: "h-8", fill: "bg-lavender" },
   /** On the dark BalanceHero. */
   hero: { track: "h-8 bg-ink-raised", fill: "bg-lime" },
   /** Over budget. Say how much over in text too. */

@@ -40,6 +40,25 @@ export const Default: StoryObj<typeof meta> = {
   },
 };
 
+export const Even: StoryObj<typeof meta> = {
+  args: {
+    even: true,
+    hideLabel: true,
+    label: "What to do with Food",
+    options: [
+      { value: "return", label: "Return to free" },
+      { value: "roll", label: "Roll over" },
+    ],
+    value: "roll",
+  },
+  play: async ({ canvas }) => {
+    await expect(canvas.getByRole("radiogroup", { name: "What to do with Food" })).toBeVisible();
+    const width = (name: string) =>
+      canvas.getByRole("radio", { name }).closest("label")?.getBoundingClientRect().width;
+    await expect(width("Roll over")).toBe(width("Return to free"));
+  },
+};
+
 export const Invalid: StoryObj<typeof meta> = {
   args: { value: null, error: "Choose a wallet to pay from." },
   play: async ({ canvas }) => {

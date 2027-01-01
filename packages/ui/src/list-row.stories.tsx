@@ -27,6 +27,15 @@ export const Clickable: Story = {
   },
 };
 
+export const Leading: Story = {
+  args: {
+    leading: <span className="size-12 rounded-full bg-lavender" />,
+    title: "Food",
+    subtitle: "Budget",
+    amount: "$168",
+  },
+};
+
 export const Selected: Story = { args: { onClick: fn(), selected: true } };
 
 export const Expandable: Story = {

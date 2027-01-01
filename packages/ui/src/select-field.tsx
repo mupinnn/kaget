@@ -13,6 +13,8 @@ export type SelectFieldProps<T extends string> = Omit<
   onValueChange: (details: { value: T }) => void;
   /** Small and lavender, without a visible label. For the budget of an item. */
   compact?: boolean;
+  /** A row of a List, with the value at its end. For settings. */
+  row?: boolean;
 };
 
 /**
@@ -25,6 +27,7 @@ export function SelectField<T extends string>({
   value,
   onValueChange,
   compact = false,
+  row = false,
   className,
   ...props
 }: SelectFieldProps<T>) {
@@ -32,7 +35,7 @@ export function SelectField<T extends string>({
 
   return (
     <Select.Root
-      positioning={{ sameWidth: !compact }}
+      positioning={row ? { placement: "bottom-end" } : { sameWidth: !compact }}
       {...props}
       collection={collection}
       value={[value]}
@@ -40,18 +43,30 @@ export function SelectField<T extends string>({
         const next = details.items[0];
         if (next) onValueChange({ value: next.value });
       }}
-      className={cn("flex flex-col gap-4", !compact && "w-full", className)}
+      className={cn(
+        "flex",
+        row
+          ? "relative min-h-row items-center justify-between gap-12 has-focus-visible:rounded-input has-focus-visible:focus-ring"
+          : "flex-col gap-4",
+        !compact && "w-full",
+        className,
+      )}
     >
-      <Select.Label className={compact ? "sr-only" : fieldVariants.form.label}>
+      <Select.Label className={row ? "font-bold" : compact ? "sr-only" : fieldVariants.form.label}>
         {label}
       </Select.Label>
       <Select.Control>
         <Select.Trigger
-          className={cn(
-            fieldVariants.form.input,
-            "flex cursor-pointer items-center justify-between gap-8 text-left",
-            compact && "w-auto max-w-[200px] bg-lavender-wash text-label",
-          )}
+          className={
+            row
+              ? // The whole row opens the list.
+                "flex cursor-pointer items-center gap-6 text-muted outline-none after:absolute after:inset-0"
+              : cn(
+                  fieldVariants.form.input,
+                  "flex cursor-pointer items-center justify-between gap-8 text-left",
+                  compact && "w-auto max-w-[200px] bg-lavender-wash text-label",
+                )
+          }
         >
           <Select.ValueText className="truncate" />
           <Select.Indicator aria-hidden="true" className="text-muted">

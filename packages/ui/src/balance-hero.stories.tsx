@@ -50,6 +50,10 @@ export const WithBadge: Story = {
   },
 };
 
+export const Over: Story = {
+  args: { label: "Over in January", amount: "$12", caption: "Spent $612 of $600", over: true },
+};
+
 export const RecordDetail: Story = {
   args: { label: "Fresh Basket", amount: "−$48.20", caption: "Jan 8 · 3 items" },
 };

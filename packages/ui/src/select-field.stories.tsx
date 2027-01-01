@@ -31,6 +31,16 @@ const meta = {
 
 export default meta;
 
+export const Row: StoryObj<typeof meta> = {
+  args: { row: true },
+  play: async ({ canvas, userEvent }) => {
+    const trigger = canvas.getByRole("combobox", { name: "Budget" });
+    await userEvent.click(trigger);
+    await userEvent.click(await canvas.findByRole("option", { name: "No budget" }));
+    await waitFor(() => expect(trigger).toHaveTextContent("No budget"));
+  },
+};
+
 export const Default: StoryObj<typeof meta> = {
   play: async ({ canvas, userEvent }) => {
     const trigger = canvas.getByRole("combobox", { name: "Budget" });
