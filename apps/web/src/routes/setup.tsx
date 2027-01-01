@@ -11,15 +11,20 @@ import { useState } from "react";
 import { TextButton } from "../components/text-button";
 import { useChange } from "../data/queries";
 import { RestoreBackup } from "../features/settings/restore-backup";
+import { useIsMobile } from "../lib/media";
 import { currencyFieldProps } from "../lib/money";
 import { useToday } from "../lib/today";
 
 export const Route = createFileRoute("/setup")({ component: SetupPage });
 
+/** Without a card, fields on a phone need the white. */
+const onGround = "max-md:h-[48px] max-md:rounded-control max-md:bg-surface";
+
 const newRow = () => ({ id: newId(), name: "", amount: "" });
 
 function SetupPage() {
   const today = useToday();
+  const mobile = useIsMobile();
   const navigate = useNavigate();
   const save = useChange();
   const [name, setName] = useState("");
@@ -61,14 +66,17 @@ function SetupPage() {
             event.preventDefault();
             submit();
           }}
-          className="m-auto flex w-full max-w-[560px] flex-col gap-14 px-20 py-22 max-md:min-h-dvh"
+          className="m-auto flex w-full max-w-[560px] flex-col gap-14 px-20 py-22 max-md:min-h-dvh max-md:gap-12"
         >
-          <HeaderLogo className="self-start xl:hidden" />
-          <h1 className="font-display text-screen-title">Where is your money right now?</h1>
+          <div className="flex items-center justify-between xl:hidden">
+            <HeaderLogo />
+            <span className="text-label font-normal text-muted md:hidden">Step 1 of 1</span>
+          </div>
+          <h1 className="font-display text-figure-md">Where is your money right now?</h1>
           <p className="text-muted">
             Add each account with today’s balance. You can change these later.
           </p>
-          <div className="flex flex-col gap-14 max-md:rounded-card max-md:bg-surface max-md:p-16">
+          <div className="flex flex-col gap-12 max-md:flex-1 md:gap-14">
             <TextField
               label="Your name"
               placeholder="What should we call you?"
@@ -76,8 +84,11 @@ function SetupPage() {
               maxLength={MAX_NAME_LENGTH}
               value={name}
               onChange={(event) => setName(event.target.value)}
+              className={onGround}
             />
             <ChoiceChips
+              raised
+              even={mobile}
               label="Currency, one for all wallets"
               options={Object.entries(currencies).map(([value, { label }]) => ({
                 value: value as Currency,
@@ -87,18 +98,24 @@ function SetupPage() {
               onValueChange={(details) => setCurrency(details.value)}
             />
             {rows.map((row) => (
-              <div key={row.id} className="flex items-start gap-10">
+              <div
+                key={row.id}
+                className="flex items-start gap-10 max-md:gap-8 max-md:rounded-card max-md:bg-surface max-md:p-10"
+              >
                 <TextField
                   label="Wallet name"
+                  placeholder={mobile ? "Wallet name" : undefined}
+                  hideLabel={mobile}
                   maxLength={MAX_NAME_LENGTH}
                   value={row.name}
                   error={checked && nameless(row) && "Name this wallet"}
                   onChange={(event) => editRow(row.id, { name: event.target.value })}
                 />
-                <div className="w-[160px] shrink-0 max-md:w-[130px]">
+                <div className="w-[160px] shrink-0 max-md:w-[120px]">
                   <CurrencyField
                     key={currency}
                     label="Balance today"
+                    hideLabel={mobile}
                     placeholder="0"
                     {...currencyFieldProps(currency)}
                     value={row.amount}
@@ -110,7 +127,7 @@ function SetupPage() {
             <Button variant="add" onClick={() => setRows([...rows, newRow()])}>
               + Add another wallet
             </Button>
-            <div className="flex justify-between border-t border-divider pt-14">
+            <div className="flex items-center justify-between max-md:mt-auto max-md:min-h-[52px] max-md:rounded-card max-md:bg-surface max-md:px-16 md:border-t md:border-divider md:pt-14">
               <span className="text-muted">Total</span>
               <output className="font-bold">{formatMoney(total, currency)}</output>
             </div>
@@ -118,7 +135,7 @@ function SetupPage() {
           {save.error && (
             <ErrorMessage role="alert">That could not be saved. Try again.</ErrorMessage>
           )}
-          <Button type="submit" loading={save.isPending} className="max-md:mt-auto">
+          <Button type="submit" loading={save.isPending}>
             Start budgeting
           </Button>
           <RestoreBackup>

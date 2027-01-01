@@ -8,16 +8,17 @@ import {
   updateSettings,
 } from "@kaget/core/settings";
 import { MAX_NAME_LENGTH } from "@kaget/core/setup";
-import { Card } from "@kaget/ui/card";
+import { Avatar } from "@kaget/ui/avatar";
 import { ChoiceChips } from "@kaget/ui/choice-chips";
 import { ErrorMessage } from "@kaget/ui/error-message";
-import { List, ListRow } from "@kaget/ui/list-row";
+import { EditIcon, LockIcon } from "@kaget/ui/icons";
+import { ListRow } from "@kaget/ui/list-row";
+import { SelectField } from "@kaget/ui/select-field";
 import { TextField } from "@kaget/ui/text-field";
 import { Toggle } from "@kaget/ui/toggle";
 import { useNavigate, useRouter } from "@tanstack/react-router";
 import { useState } from "react";
 import { Page } from "../../components/page";
-import { Section } from "../../components/section";
 import { useChange, useLedger } from "../../data/queries";
 import { useExplain } from "../../lib/refusal";
 import { count } from "../../lib/text";
@@ -25,6 +26,7 @@ import { useMonth } from "../../lib/today";
 import { leftoverOptions } from "../budgets/budget-form";
 import { DataSection } from "./data-section";
 import { ReminderToggle } from "./reminder-toggle";
+import { SettingsGroup, SettingValue } from "./settings-group";
 
 const currencyOptions = Object.entries(currencies).map(([value, { label }]) => ({
   value: value as Currency,
@@ -51,54 +53,82 @@ export function SettingsPage() {
   const wallets = activeWallets(ledger).length;
 
   return (
-    <Page title="Settings" onBack={back} settings={false} className="max-w-[1000px]">
+    <Page
+      title="Settings"
+      onBack={back}
+      inSideNav
+      settings={false}
+      bottomBar={false}
+      className="md:max-w-[880px]"
+    >
       {save.error && <ErrorMessage role="alert">{explain(save.error)}</ErrorMessage>}
-      <Card className="gap-10">
-        <TextField
-          label="Your name"
-          placeholder="What should we call you?"
-          autoComplete="given-name"
-          maxLength={MAX_NAME_LENGTH}
-          value={name}
-          onChange={(event) => {
-            setName(event.target.value);
-            set({ name: event.target.value.trim() });
-          }}
+      <div className="flex items-center gap-12 rounded-pill bg-panel px-16 py-12 text-on-panel [--color-focus:var(--color-lime)] md:gap-16 md:rounded-hero md:px-[24px] md:py-20">
+        <Avatar
+          name={name}
+          className="size-touch text-ink md:size-[52px] md:text-sheet-title md:font-bold"
         />
-        <p className="text-caption text-muted">
-          {count(wallets, "wallet")} · {count(budgetsIn(ledger, month).length, "budget")} ·{" "}
-          {count(activeGoals(ledger).length, "goal")}
-        </p>
-      </Card>
-
-      <div className="grid items-start gap-14 xl:grid-cols-2 xl:gap-20">
-        <Section title="Money">
-          <List>
-            <ListRow
-              title="Wallets"
-              amount={`${wallets} ›`}
-              onClick={() => navigate({ to: "/wallets" })}
+        <div className="flex min-w-0 flex-1 flex-col gap-4 md:max-w-[320px]">
+          <span aria-hidden="true" className="text-caption text-on-ink-muted max-md:hidden">
+            Your name
+          </span>
+          <div className="relative">
+            <TextField
+              hideLabel
+              label="Your name"
+              placeholder="Your name"
+              autoComplete="given-name"
+              maxLength={MAX_NAME_LENGTH}
+              value={name}
+              onChange={(event) => {
+                setName(event.target.value);
+                set({ name: event.target.value.trim() });
+              }}
+              className="bg-ink-raised text-input max-md:pr-[40px] placeholder:text-on-ink-muted"
             />
-            {ledger.records.length > 0 && (
-              <ListRow
-                title="Currency"
-                subtitle="Locked once you have records"
-                amount={currencies[settings.currency].label}
-              />
-            )}
-          </List>
-          <Card className="gap-14">
-            {ledger.records.length === 0 && (
-              <ChoiceChips
-                label="Currency, one for all wallets"
-                options={currencyOptions}
-                value={settings.currency}
-                onValueChange={({ value }) =>
-                  save.mutate((current) => changeCurrency(current, value))
-                }
-              />
-            )}
-            <ChoiceChips
+            <EditIcon
+              width={16}
+              height={16}
+              className="pointer-events-none absolute top-14 right-12 text-on-ink-muted md:hidden"
+            />
+          </div>
+          <p className="text-caption text-on-ink-muted md:hidden">
+            {count(wallets, "wallet")} · {count(budgetsIn(ledger, month).length, "budget")} ·{" "}
+            {count(activeGoals(ledger).length, "goal")}
+          </p>
+        </div>
+      </div>
+
+      <div className="grid items-start gap-14 md:gap-16 xl:grid-cols-2">
+        <SettingsGroup title="Money">
+          <ListRow
+            title="Wallets"
+            amount={<SettingValue>{wallets}</SettingValue>}
+            onClick={() => navigate({ to: "/wallets" })}
+          />
+          {ledger.records.length > 0 ? (
+            <ListRow
+              title="Currency"
+              subtitle="Locked once you have records"
+              amount={
+                <SettingValue icon={<LockIcon width={16} height={16} />}>
+                  {currencies[settings.currency].label}
+                </SettingValue>
+              }
+            />
+          ) : (
+            <SelectField
+              row
+              label="Currency"
+              options={currencyOptions}
+              value={settings.currency}
+              onValueChange={({ value }) =>
+                save.mutate((current) => changeCurrency(current, value))
+              }
+            />
+          )}
+          <div>
+            <SelectField
+              row
               label="Month starts on"
               options={[
                 { value: "1", label: "1st" },
@@ -110,20 +140,19 @@ export function SettingsPage() {
               }
             />
             {monthStart.from && (
-              <p className="text-caption text-muted">
+              <p className="pb-12 text-caption text-muted">
                 Your next month starts on {formatDate(monthStart.from, today)}. Earlier months keep
                 their dates.
               </p>
             )}
-          </Card>
-        </Section>
+          </div>
+        </SettingsGroup>
 
-        <Section title="Budgets">
-          <List>
-            <ReminderToggle setting="remindMonthStart" label="Remind me at month start" />
-          </List>
-          <Card className="gap-10">
+        <SettingsGroup title="Budgets">
+          <ReminderToggle setting="remindMonthStart" label="Remind me at month start" />
+          <div className="flex flex-col gap-8 py-12">
             <ChoiceChips
+              even
               label="Suggested choice for leftovers"
               options={leftoverOptions}
               value={settings.leftover}
@@ -132,30 +161,27 @@ export function SettingsPage() {
             <p className="text-caption text-muted">
               For new budgets. You still confirm it each month.
             </p>
-          </Card>
-        </Section>
+          </div>
+        </SettingsGroup>
 
-        <Section title="Appearance and privacy">
-          <Card className="gap-10">
-            <ChoiceChips
-              label="Theme"
-              options={[
-                { value: "system", label: "System" },
-                { value: "light", label: "Light" },
-                { value: "dark", label: "Dark" },
-              ]}
-              value={settings.theme}
-              onValueChange={({ value }) => set({ theme: value })}
-            />
-          </Card>
-          <List>
-            <Toggle
-              label="Hide amounts"
-              checked={settings.hideAmounts}
-              onCheckedChange={({ checked }) => set({ hideAmounts: checked })}
-            />
-          </List>
-        </Section>
+        <SettingsGroup title="Appearance and privacy">
+          <SelectField
+            row
+            label="Theme"
+            options={[
+              { value: "system", label: "System" },
+              { value: "light", label: "Light" },
+              { value: "dark", label: "Dark" },
+            ]}
+            value={settings.theme}
+            onValueChange={({ value }) => set({ theme: value })}
+          />
+          <Toggle
+            label="Hide amounts"
+            checked={settings.hideAmounts}
+            onCheckedChange={({ checked }) => set({ hideAmounts: checked })}
+          />
+        </SettingsGroup>
 
         <DataSection />
       </div>
