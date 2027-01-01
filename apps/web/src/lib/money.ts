@@ -20,7 +20,7 @@ export function useMoney() {
     decimals: currencies[currency].decimals,
     format: (amount: number, options?: FormatOptions) =>
       hidden ? masked : formatMoney(amount, currency, options),
-    /** Short from a million up, for Home. The page behind each amount shows it in full. */
+    /** Short from 100,000 up, for Home. The page behind each amount shows it in full. */
     formatShort: (amount: number) => (hidden ? masked : formatCompact(amount, currency)),
     /** For amounts the user is typing or has to match, which stay readable. */
     formatOpen: (amount: number, options?: FormatOptions) => formatMoney(amount, currency, options),

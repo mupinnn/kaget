@@ -23,8 +23,12 @@ test("formats amounts", () => {
   expect(formatMoney(100_000_000, "IDR", { cents: "always" })).toBe("Rp 100,000,000");
 });
 
-test("shortens amounts from a million, rounding down", () => {
-  expect(formatCompact(999_999_99, "USD")).toBe("$999,999.99");
+test("shortens amounts from 100,000, rounding down", () => {
+  expect(formatCompact(99_999_99, "USD")).toBe("$99,999.99");
+  expect(formatCompact(100_000_00, "USD")).toBe("$100K");
+  expect(formatCompact(999_999_99, "USD")).toBe("$999.99K");
+  expect(formatCompact(99_999, "IDR")).toBe("Rp 99,999");
+  expect(formatCompact(150_000, "IDR")).toBe("Rp 150K");
   expect(formatCompact(1_000_000_00, "USD")).toBe("$1M");
   expect(formatCompact(1_150_000, "IDR")).toBe("Rp 1.15M");
   expect(formatCompact(12_349_999, "IDR")).toBe("Rp 12.34M");
