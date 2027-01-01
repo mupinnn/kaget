@@ -19,7 +19,7 @@ const meta = {
         <SideNavItem href="#records" icon={<RecordsIcon />}>
           Records
         </SideNavItem>
-        <SideNavItem href="#budgets" icon={<BudgetsIcon />}>
+        <SideNavItem href="#budgets" icon={<BudgetsIcon />} marker="Action needed">
           Budgets
         </SideNavItem>
         <SideNavItem href="#goals" icon={<GoalsIcon />}>
@@ -41,6 +41,7 @@ export const Full: Story = {
   play: async ({ canvas }) => {
     await expect(canvas.getByRole("navigation").getBoundingClientRect().width).toBe(232);
     await expect(canvas.getByText("Alex")).toBeVisible();
+    await expect(canvas.getByRole("link", { name: "Budgets Action needed" })).toBeVisible();
   },
 };
 

@@ -37,14 +37,18 @@ export function SideNav({ action, footer, className, children, ...props }: SideN
   );
 }
 
-export type SideNavItemProps = ComponentProps<"a"> & { icon: ReactNode };
+export type SideNavItemProps = ComponentProps<"a"> & {
+  icon: ReactNode;
+  /** What needs doing there, such as "Action needed". Shows a dot. */
+  marker?: string;
+};
 
 /** Set `aria-current="page"` on the current page. TanStack Router's `createLink` does it for you. */
-export function SideNavItem({ icon, className, children, ...props }: SideNavItemProps) {
+export function SideNavItem({ icon, marker, className, children, ...props }: SideNavItemProps) {
   return (
     <a
       className={cn(
-        "flex h-[60px] w-[68px] flex-col items-center justify-center gap-4 rounded-field text-nav text-muted transition-colors duration-100",
+        "relative flex h-[60px] w-[68px] flex-col items-center justify-center gap-4 rounded-field text-nav text-muted transition-colors duration-100",
         "hover:bg-track hover:text-ink active:bg-track active:text-ink",
         "xl:h-touch xl:w-full xl:flex-row xl:justify-start xl:gap-12 xl:rounded-control xl:px-14 xl:text-body xl:font-semibold",
         "aria-[current=page]:bg-surface aria-[current=page]:text-ink",
@@ -54,6 +58,13 @@ export function SideNavItem({ icon, className, children, ...props }: SideNavItem
     >
       {icon}
       {children}
+      {marker && (
+        <span
+          role="img"
+          aria-label={marker}
+          className="size-10 rounded-full bg-warning-strong max-xl:absolute max-xl:top-6 max-xl:right-16 xl:ml-auto"
+        />
+      )}
     </a>
   );
 }
