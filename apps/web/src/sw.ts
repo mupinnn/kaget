@@ -58,7 +58,9 @@ self.addEventListener("notificationclick", (event) => {
 
 /** Brings up KaGet if it is open. It may hold an unfinished form, so it stays where it is. */
 async function openApp(url: string) {
-  const [open] = await self.clients.matchAll({ type: "window" });
+  const windows = await self.clients.matchAll({ type: "window" });
+  // The landing page doesn't count.
+  const open = windows.find((client) => new URL(client.url).pathname.startsWith("/app"));
   if (open) await open.focus();
   else await self.clients.openWindow(url);
 }

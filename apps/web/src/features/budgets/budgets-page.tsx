@@ -99,7 +99,7 @@ export function BudgetsPage({ budgetId }: { budgetId?: string }) {
             }
           : undefined
       }
-      onClose={() => navigate({ to: "/budgets" })}
+      onClose={() => navigate({ to: "/app/budgets" })}
       idleTitle="Budgets"
       idle={
         <>
@@ -155,7 +155,7 @@ export function BudgetsPage({ budgetId }: { budgetId?: string }) {
                     .map(([walletId]) => walletName(ledger, walletId))}
                   note={missing > 0 ? `${format(missing)} to go` : undefined}
                   onClick={() =>
-                    navigate({ to: "/budgets/$budgetId", params: { budgetId: budget.id } })
+                    navigate({ to: "/app/budgets/$budgetId", params: { budgetId: budget.id } })
                   }
                 />
               );

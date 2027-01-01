@@ -12,7 +12,7 @@ export function PastMonthsLink() {
 
   return (
     <Link
-      to="/budgets/history"
+      to="/app/budgets/history"
       className="flex h-touch shrink-0 items-center gap-4 rounded-pill bg-surface px-14 text-label transition-colors duration-100 hover:bg-lime-soft active:bg-lime-soft md:px-[18px] md:text-body md:font-semibold"
     >
       <span className="sr-only">Past months,</span>

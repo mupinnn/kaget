@@ -19,3 +19,10 @@ test("starts with the wallets as free money and nothing recorded", () => {
   // Opening balances aren't records, which would lock the currency.
   expect(ledger.records).toEqual([]);
 });
+
+test("starts with the theme picked before, or else the device's", () => {
+  const input = { name: "", currency: "USD" } as const;
+  const theme = (ledger: ReturnType<typeof startLedger>) => ledger.settings?.theme;
+  expect(theme(startLedger({ ...input, wallets: [] }, "2027-01-12"))).toBe("system");
+  expect(theme(startLedger({ ...input, wallets: [], theme: "dark" }, "2027-01-12"))).toBe("dark");
+});

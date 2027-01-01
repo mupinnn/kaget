@@ -82,7 +82,7 @@ export function GoalForm() {
               onConfirm={() =>
                 remove.mutate((current) => archiveGoal(current, goal.id, today), {
                   // Its own page is gone too.
-                  onSuccess: () => navigate({ to: "/goals", search: {}, replace: true }),
+                  onSuccess: () => navigate({ to: "/app/goals", search: {}, replace: true }),
                   onError: () => setAsking(false),
                 })
               }

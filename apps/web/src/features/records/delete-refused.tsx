@@ -44,7 +44,7 @@ export function DeleteRefused({ record, walletId, short, onClose }: DeleteRefuse
       />
       <Button
         variant="dark"
-        onClick={() => navigate({ to: "/wallets/$walletId", params: { walletId } })}
+        onClick={() => navigate({ to: "/app/wallets/$walletId", params: { walletId } })}
       >
         See what is set aside
       </Button>

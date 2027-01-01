@@ -57,7 +57,7 @@ export function GoalsPage({ goalId }: { goalId?: string }) {
           </IconButton>
         ),
       }}
-      onClose={() => navigate({ to: "/goals" })}
+      onClose={() => navigate({ to: "/app/goals" })}
       idleTitle="Goals"
       idle={
         <>
@@ -103,7 +103,7 @@ export function GoalsPage({ goalId }: { goalId?: string }) {
                   .filter(Boolean)
                   .join(" · ")}
                 locked={!status.reached}
-                onClick={() => navigate({ to: "/goals/$goalId", params: { goalId: goal.id } })}
+                onClick={() => navigate({ to: "/app/goals/$goalId", params: { goalId: goal.id } })}
               />
             ))}
           </div>

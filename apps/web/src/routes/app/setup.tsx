@@ -8,14 +8,15 @@ import { HeaderLogo, LogoLockupStacked } from "@kaget/ui/logo";
 import { TextField } from "@kaget/ui/text-field";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
-import { TextButton } from "../components/text-button";
-import { useChange } from "../data/queries";
-import { RestoreBackup } from "../features/settings/restore-backup";
-import { useIsMobile } from "../lib/media";
-import { currencyFieldProps } from "../lib/money";
-import { useToday } from "../lib/today";
+import { TextButton } from "../../components/text-button";
+import { useChange } from "../../data/queries";
+import { RestoreBackup } from "../../features/settings/restore-backup";
+import { landingTheme } from "../../lib/landing-theme";
+import { useIsMobile } from "../../lib/media";
+import { currencyFieldProps } from "../../lib/money";
+import { useToday } from "../../lib/today";
 
-export const Route = createFileRoute("/setup")({ component: SetupPage });
+export const Route = createFileRoute("/app/setup")({ component: SetupPage });
 
 /** Without a card, fields on a phone need the white. */
 const onGround = "max-md:h-[48px] max-md:rounded-control max-md:bg-surface";
@@ -46,11 +47,11 @@ function SetupPage() {
     const wallets = rows
       .filter((row) => row.name.trim())
       .map((row) => ({ name: row.name, opening: parseMoney(row.amount, currency) }));
-    save.mutate(() => startLedger({ name, currency, wallets }, today), {
+    save.mutate(() => startLedger({ name, currency, wallets, theme: landingTheme() }, today), {
       onSuccess: () => {
         // Asks the browser not to clear the data when space runs low. It may say no.
         navigator.storage?.persist?.();
-        navigate({ to: "/", replace: true });
+        navigate({ to: "/app/dashboard", replace: true });
       },
     });
   };

@@ -44,7 +44,8 @@ export function SettingsPage() {
   const explain = useExplain();
   const [name, setName] = useState(settings?.name ?? "");
 
-  const back = () => (router.history.canGoBack() ? router.history.back() : navigate({ to: "/" }));
+  const back = () =>
+    router.history.canGoBack() ? router.history.back() : navigate({ to: "/app/dashboard" });
   if (!settings) return null;
 
   const set = (change: Parameters<typeof updateSettings>[1]) =>
@@ -103,7 +104,7 @@ export function SettingsPage() {
           <ListRow
             title="Wallets"
             amount={<SettingValue>{wallets}</SettingValue>}
-            onClick={() => navigate({ to: "/wallets" })}
+            onClick={() => navigate({ to: "/app/wallets" })}
           />
           {ledger.records.length > 0 ? (
             <ListRow

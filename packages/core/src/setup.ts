@@ -1,4 +1,4 @@
-import { emptyLedger, type Ledger } from "./ledger";
+import { emptyLedger, type Ledger, type Settings } from "./ledger";
 import type { Currency } from "./money";
 import { type DateKey, monthOf } from "./month";
 
@@ -17,10 +17,15 @@ export type SetupInput = {
   name: string;
   currency: Currency;
   wallets: { name: string; opening: number }[];
+  /** Follows the device without one. */
+  theme?: Settings["theme"];
 };
 
 /** The first ledger, from what the user entered on the setup screen. */
-export function startLedger({ name, currency, wallets }: SetupInput, today: DateKey): Ledger {
+export function startLedger(
+  { name, currency, wallets, theme = "system" }: SetupInput,
+  today: DateKey,
+): Ledger {
   const month = monthOf(today, []);
   return {
     ...emptyLedger,
@@ -31,7 +36,7 @@ export function startLedger({ name, currency, wallets }: SetupInput, today: Date
       monthStarts: [{ month, day: 1 }],
       incomeSources: defaultIncomeSources,
       leftover: "return",
-      theme: "system",
+      theme,
       hideAmounts: false,
       remindMonthStart: false,
       remindDaily: false,

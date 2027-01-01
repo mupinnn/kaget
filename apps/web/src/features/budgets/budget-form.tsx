@@ -72,7 +72,7 @@ export function BudgetForm() {
               onConfirm={() =>
                 remove.mutate((current) => deleteBudget(current, budget.id, today), {
                   // Its own page is gone too.
-                  onSuccess: () => navigate({ to: "/budgets", search: {}, replace: true }),
+                  onSuccess: () => navigate({ to: "/app/budgets", search: {}, replace: true }),
                   onError: () => setAsking(false),
                 })
               }

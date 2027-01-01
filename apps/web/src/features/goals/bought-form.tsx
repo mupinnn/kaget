@@ -58,7 +58,7 @@ function Bought({ goal }: { goal: Goal }) {
       onSubmit={() =>
         save.mutate((current) => buyGoal(current, goal.id, { walletId, amount, date, note }), {
           // The goal's own page is gone too.
-          onSuccess: () => navigate({ to: "/goals", search: {}, replace: true }),
+          onSuccess: () => navigate({ to: "/app/goals", search: {}, replace: true }),
         })
       }
     >

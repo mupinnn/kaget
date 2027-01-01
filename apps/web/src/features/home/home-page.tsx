@@ -84,7 +84,7 @@ export function HomePage() {
     <Page
       title={title}
       leading={
-        <Link to="/settings" aria-label="Open settings" className="block rounded-full">
+        <Link to="/app/settings" aria-label="Open settings" className="block rounded-full">
           <Avatar name={name ?? ""} className="size-touch" />
         </Link>
       }
@@ -119,11 +119,11 @@ export function HomePage() {
               amount={formatShort(total.free)}
               badge={onBudget && <OnBudget small />}
             >
-              <HeroLink to="/budgets">
+              <HeroLink to="/app/budgets">
                 <span className="size-8 rounded-full bg-lavender-mid" />
                 {formatShort(total.budgeted)} budgeted
               </HeroLink>
-              <HeroLink to="/goals">
+              <HeroLink to="/app/goals">
                 <LockIcon width={14} height={14} className="text-lime" />
                 {formatShort(total.locked)} locked
               </HeroLink>
@@ -150,7 +150,7 @@ function Wallets() {
   return (
     <Section
       title="My wallets"
-      action={<TextLink to="/wallets">See all</TextLink>}
+      action={<TextLink to="/app/wallets">See all</TextLink>}
       className="xl:gap-16 xl:[&_h2]:text-header-title"
     >
       <div className="grid grid-cols-2 gap-10 xl:grid-cols-4 xl:gap-12">
@@ -166,7 +166,7 @@ function Wallets() {
                 free={formatShort(free)}
                 className="xl:px-16 xl:py-14"
                 onClick={() =>
-                  navigate({ to: "/wallets/$walletId", params: { walletId: wallet.id } })
+                  navigate({ to: "/app/wallets/$walletId", params: { walletId: wallet.id } })
                 }
               />
             );
@@ -185,7 +185,11 @@ function Budgets() {
   const budgets = budgetsIn(ledger, month).slice(0, BUDGETS);
 
   return (
-    <Section title="Budgets" action={<TextLink to="/budgets">See all</TextLink>} className={panel}>
+    <Section
+      title="Budgets"
+      action={<TextLink to="/app/budgets">See all</TextLink>}
+      className={panel}
+    >
       {budgets.length === 0 ? (
         <Button variant="add" onClick={() => forms.open("budget")}>
           New budget
@@ -204,7 +208,7 @@ function Budgets() {
                 tone={over ? "over" : "budget"}
                 amount={over ? `${formatShort(-left)} over` : formatShort(left)}
                 detail={over ? undefined : `left of ${formatShort(setAside)}`}
-                onClick={() => navigate({ to: "/budgets/$budgetId", params: { budgetId: id } })}
+                onClick={() => navigate({ to: "/app/budgets/$budgetId", params: { budgetId: id } })}
               />
             );
           })}
@@ -222,7 +226,7 @@ function Goals() {
   if (goals.length === 0) return null;
 
   return (
-    <Section title="Goals" action={<TextLink to="/goals">See all</TextLink>} className={panel}>
+    <Section title="Goals" action={<TextLink to="/app/goals">See all</TextLink>} className={panel}>
       <Card className={rows}>
         {goals.map((goal) => {
           const { held } = goalStatus(ledger, goal);
@@ -235,7 +239,7 @@ function Goals() {
               tone="goal"
               amount={formatShort(held)}
               detail={`of ${formatShort(goal.target)}`}
-              onClick={() => navigate({ to: "/goals/$goalId", params: { goalId: goal.id } })}
+              onClick={() => navigate({ to: "/app/goals/$goalId", params: { goalId: goal.id } })}
             />
           );
         })}
@@ -254,7 +258,7 @@ function RecentRecords() {
   return (
     <Section
       title="Recent records"
-      action={<TextLink to="/records">See all</TextLink>}
+      action={<TextLink to="/app/records">See all</TextLink>}
       className={cn("min-w-0", panel, "xl:gap-8")}
     >
       <List className="xl:rounded-none xl:border-t xl:border-divider xl:p-0">
@@ -265,7 +269,9 @@ function RecentRecords() {
             subtitle={`${text.date(record)} · ${text.category(record)}`}
             amount={text.amount(record)}
             income={record.type === "income"}
-            onClick={() => navigate({ to: "/records/$recordId", params: { recordId: record.id } })}
+            onClick={() =>
+              navigate({ to: "/app/records/$recordId", params: { recordId: record.id } })
+            }
           />
         ))}
       </List>

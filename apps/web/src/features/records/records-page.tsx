@@ -63,7 +63,7 @@ export function RecordsPage({ recordId, query = "" }: RecordsPageProps) {
   const selected = ledger.records.find((record) => record.id === recordId);
 
   const select = (id: string) =>
-    navigate({ to: "/records/$recordId", params: { recordId: id }, resetScroll: false });
+    navigate({ to: "/app/records/$recordId", params: { recordId: id }, resetScroll: false });
 
   if (ledger.records.length === 0) {
     return (
@@ -82,13 +82,13 @@ export function RecordsPage({ recordId, query = "" }: RecordsPageProps) {
     <ListDetail
       title={selected && recordKinds[selected.type]}
       page={{ settings: false, bottomBar: false }}
-      onClose={() => navigate({ to: "/records" })}
+      onClose={() => navigate({ to: "/app/records" })}
       idleTitle="Records"
       idle={<MonthSummary shown={matches.length} />}
       list={
         <Page title="Records">
           {/* Deleted, or a link from another device. */}
-          {recordId && !selected && <Navigate to="/records" replace />}
+          {recordId && !selected && <Navigate to="/app/records" replace />}
           <div className="flex gap-12 max-md:flex-col">
             <div className="flex-1 md:max-w-[320px]">
               <TextField

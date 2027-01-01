@@ -24,7 +24,7 @@ export function HistoryPage() {
   const months = pastMonths(ledger, current);
   const [picked, setPicked] = useState(months.length - 1);
   const month = months[picked];
-  const back = () => navigate({ to: "/budgets" });
+  const back = () => navigate({ to: "/app/budgets" });
 
   if (!month) {
     return (

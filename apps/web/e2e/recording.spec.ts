@@ -25,7 +25,7 @@ test("an expense goes over budget, borrows from a budget, then needs a goal", as
   await setUp(page, { wallets: [["Main Bank", "500"]] });
   await addBudget(page, "Food", "100", "Main Bank");
   await addBudget(page, "Fun", "100", "Main Bank");
-  await page.goto("/goals?form=goal");
+  await page.goto("/app/goals?form=goal");
   await page.getByLabel("Goal name").fill("Trip");
   await page.getByLabel("Target amount").fill("900");
   await page.getByRole("button", { name: "Add first money" }).click();
@@ -34,7 +34,7 @@ test("an expense goes over budget, borrows from a budget, then needs a goal", as
   await expect(page.getByRole("dialog")).toBeHidden();
 
   // $100 budgeted and $100 free, so $150 is $50 over.
-  await page.goto("/budgets?form=record");
+  await page.goto("/app/budgets?form=record");
   await record(page).getByLabel("Amount").fill("150");
   await expect(record(page).getByText("$50 over budget, taken from free money")).toBeVisible();
 
@@ -72,7 +72,7 @@ test("records a transfer of free money on a phone", async ({ page }) => {
       ["Cash", "0"],
     ],
   });
-  await page.goto("/wallets?form=record&type=transfer");
+  await page.goto("/app/wallets?form=record&type=transfer");
   for (const key of ["1", "0", "0"]) {
     await page.getByRole("button", { name: key, exact: true }).click();
   }
@@ -91,7 +91,7 @@ test("searches and filters records", async ({ page }) => {
     ["expense", "32", "Green Market"],
     ["income", "100", "Refund"],
   ]) {
-    await page.goto(`/records?form=record&type=${type}`);
+    await page.goto(`/app/records?form=record&type=${type}`);
     await record(page)
       .getByLabel("Amount")
       .fill(amount as string);
@@ -116,13 +116,13 @@ test("searches and filters records", async ({ page }) => {
 
 test("edits and deletes records, unless the money is needed", async ({ page }) => {
   await setUp(page, { wallets: [["Cash", "0"]] });
-  await page.goto("/records?form=record&type=income");
+  await page.goto("/app/records?form=record&type=income");
   await record(page).getByLabel("Amount").fill("100");
   await record(page).getByLabel("Amount").press("Enter");
   await expect(record(page)).toBeHidden();
   await addBudget(page, "Food", "80", "Cash");
 
-  await page.goto("/records");
+  await page.goto("/app/records");
   await page.getByRole("button", { name: "Salary" }).click();
   await page.getByRole("button", { name: "Edit record" }).click();
   const edit = page.getByRole("dialog", { name: "Edit record" });
@@ -145,13 +145,13 @@ test("edits and deletes records, unless the money is needed", async ({ page }) =
   await expect(panel).toContainText("+$90.00");
 
   // Without the budget nothing holds it back.
-  await page.goto("/budgets");
+  await page.goto("/app/budgets");
   await page.getByRole("button", { name: "Food" }).click();
   await page.getByRole("button", { name: "Edit budget" }).click();
   await page.getByRole("button", { name: "Delete budget" }).click();
   await page.getByRole("alertdialog").getByRole("button", { name: "Delete budget" }).click();
   await expect(page.getByRole("heading", { name: "No budgets yet" })).toBeVisible();
-  await page.goto("/records");
+  await page.goto("/app/records");
   await page.getByRole("button", { name: "Salary" }).click();
   await page.getByRole("button", { name: "Delete" }).click();
   await page.getByRole("button", { name: "Delete record" }).click();
@@ -162,7 +162,7 @@ test("splits one payment over budgets", async ({ page }) => {
   await setUp(page);
   await addBudget(page, "Food", "50", "Main Bank");
   await addBudget(page, "Fun", "50", "Main Bank");
-  await page.goto("/records?form=record");
+  await page.goto("/app/records?form=record");
   await record(page).getByRole("button", { name: "Split items" }).click();
 
   const form = page.getByRole("dialog", { name: "Split" });
@@ -191,7 +191,7 @@ test("records on an earlier date on a phone, and stops at goal money", async ({ 
   await page.setViewportSize({ width: 390, height: 844 });
   await setDate(page, "2027-01-12");
   await setUp(page, { wallets: [["Main Bank", "100"]] });
-  await page.goto("/records?form=record");
+  await page.goto("/app/records?form=record");
   const press = async (...keys: string[]) => {
     for (const key of keys) await page.getByRole("button", { name: key, exact: true }).click();
   };
@@ -218,7 +218,7 @@ test("steps back from budgeted money to the expense on a phone", async ({ page }
   await page.setViewportSize({ width: 390, height: 844 });
   await setUp(page, { wallets: [["Main Bank", "100"]] });
   await addBudget(page, "Food", "80", "Main Bank");
-  await page.goto("/records?form=record");
+  await page.goto("/app/records?form=record");
   await record(page).getByText("None", { exact: true }).click();
   for (const key of ["5", "0"]) {
     await record(page).getByRole("button", { name: key, exact: true }).click();

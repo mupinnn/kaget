@@ -6,15 +6,15 @@ test("opens and saves without a connection", async ({ page, context }) => {
   await page.evaluate(() => navigator.serviceWorker.ready);
 
   await context.setOffline(true);
-  await page.goto("/records");
+  await page.goto("/app/records");
   await expect(page.getByRole("heading", { name: "Records" })).toBeVisible();
   await addRecord(page, "income", "50");
-  await page.goto("/wallets");
+  await page.goto("/app/wallets");
   await expect(page.getByRole("main").getByText("$1,050").first()).toBeVisible();
 });
 
 test("can be installed", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/app");
   const client = await page.context().newCDPSession(page);
   const { errors } = await client.send("Page.getAppManifest");
   expect(errors).toEqual([]);

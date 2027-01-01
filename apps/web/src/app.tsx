@@ -3,16 +3,18 @@ import { RouterProvider } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import type { createAppRouter } from "./router";
 
-/** The app, under a splash that leaves once the first screen is ready. */
+/** Every page. The app opens under a splash that leaves once its first screen is ready. */
 export function App({ router }: { router: ReturnType<typeof createAppRouter> }) {
   const [ready, setReady] = useState(false);
+  // The landing page shows right away.
+  const [splash] = useState(() => router.history.location.pathname.startsWith("/app"));
 
   useEffect(() => router.subscribe("onResolved", () => setReady(true)), [router]);
 
   return (
     <>
       <RouterProvider router={router} />
-      <Splash ready={ready} />
+      {splash && <Splash ready={ready} />}
     </>
   );
 }

@@ -6,7 +6,7 @@ test("puts budgets beside the wallets on desktop and below them on a phone", asy
   await setUp(page);
   await addBudget(page, "Food", "100", "Main Bank");
   await addRecord(page, "expense", "20");
-  await page.goto("/");
+  await page.goto("/app");
 
   const top = async (name: string) =>
     (await page.getByRole("heading", { name, exact: true }).boundingBox())?.y ?? 0;
@@ -22,7 +22,7 @@ test("puts budgets beside the wallets on desktop and below them on a phone", asy
 
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.getByRole("button", { name: "Food" }).first().click();
-  await expect(page).toHaveURL(/\/budgets\//);
+  await expect(page).toHaveURL(/\/app\/budgets\//);
 });
 
 test("shortens large balances so they fit on a small phone", async ({ page }) => {
@@ -42,6 +42,6 @@ test("shortens large balances so they fit on a small phone", async ({ page }) =>
   );
   expect(overflow).toBe(0);
 
-  await page.goto("/wallets");
+  await page.goto("/app/wallets");
   await expect(main.getByText("Rp 987,654,411,000").first()).toBeVisible();
 });

@@ -35,7 +35,7 @@ test("creates, funds and deletes a budget", async ({ page }) => {
 
 test("never sets aside more than a wallet has free", async ({ page }) => {
   await setUp(page, { wallets: [["Cash", "100"]] });
-  await page.goto("/budgets?form=budget");
+  await page.goto("/app/budgets?form=budget");
   await page.getByLabel("Budget name").fill("Fun");
   await page.getByLabel("Amount each month").fill("300");
   await page.getByLabel("Amount each month").press("Enter");

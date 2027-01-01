@@ -34,7 +34,7 @@ for (const [width, height] of [
   test(`picks and removes a target date on a ${width}x${height} phone`, async ({ page }) => {
     await page.setViewportSize({ width, height });
     await setUp(page);
-    await page.goto("/goals?form=goal");
+    await page.goto("/app/goals?form=goal");
     const date = page.getByLabel("Target date, optional");
     const nextMonth = page.getByRole("button", { name: "Next month" });
 
@@ -58,7 +58,7 @@ test("withdraws into another wallet and records the transfer", async ({ page }) 
       ["Cash", "100"],
     ],
   });
-  await page.goto("/goals?form=goal");
+  await page.goto("/app/goals?form=goal");
   await page.getByLabel("Goal name").fill("Trip");
   await page.getByLabel("Target amount").fill("900");
   await page.getByRole("button", { name: "Add first money" }).click();
@@ -90,7 +90,7 @@ test("records the purchase of a reached goal", async ({ page }) => {
       ["Cash", "100"],
     ],
   });
-  await page.goto("/goals?form=goal");
+  await page.goto("/app/goals?form=goal");
   await page.getByLabel("Goal name").fill("Bike");
   await page.getByLabel("Target amount").fill("300");
   await page.getByRole("button", { name: "Add first money" }).click();

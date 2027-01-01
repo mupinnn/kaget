@@ -51,7 +51,7 @@ declare module "@tanstack/react-router" {
 export function useForms() {
   const navigate = useNavigate();
   const router = useRouter();
-  const search = useSearch({ from: "__root__" });
+  const search = useSearch({ from: "/app" });
 
   return {
     search,

@@ -15,7 +15,7 @@ const Profile = createLink(SideNavProfile);
 
 const record = { to: ".", search: { form: "record" }, state: { formOpened: true } } as const;
 
-const withoutBar = ["/settings", "/month-start", "/budgets/history"];
+const withoutBar = ["/app/settings", "/app/month-start", "/app/budgets/history"];
 
 /** Dot on Budgets while the new month needs a decision. */
 function useBudgetsMarker() {
@@ -27,7 +27,7 @@ export function MobileNav() {
   const marker = useBudgetsMarker();
   // Wallets have no tab. They open from Home.
   const pathname = useLocation({ select: (location) => location.pathname });
-  const onWallets = pathname.startsWith("/wallets");
+  const onWallets = pathname.startsWith("/app/wallets");
   const { goalId, recordId, budgetId } = useParams({ strict: false });
   const ledger = useLedger();
   const { month } = useMonth();
@@ -36,17 +36,21 @@ export function MobileNav() {
   if (goalId || recordId || overBudget || withoutBar.includes(pathname)) return null;
   return (
     <BottomNav className="md:hidden">
-      <BottomLink to="/" icon={<HomeIcon />} {...(onWallets && { "aria-current": "page" })}>
+      <BottomLink
+        to="/app/dashboard"
+        icon={<HomeIcon />}
+        {...(onWallets && { "aria-current": "page" })}
+      >
         Home
       </BottomLink>
-      <BottomLink to="/records" icon={<RecordsIcon />}>
+      <BottomLink to="/app/records" icon={<RecordsIcon />}>
         Records
       </BottomLink>
       <BottomAdd {...record} resetScroll={false} />
-      <BottomLink to="/budgets" icon={<BudgetsIcon />} marker={marker}>
+      <BottomLink to="/app/budgets" icon={<BudgetsIcon />} marker={marker}>
         Budgets
       </BottomLink>
-      <BottomLink to="/goals" icon={<GoalsIcon />}>
+      <BottomLink to="/app/goals" icon={<GoalsIcon />}>
         Goals
       </BottomLink>
     </BottomNav>
@@ -61,21 +65,21 @@ export function DesktopNav() {
     <SideNav
       className="h-dvh max-md:hidden"
       action={<SideAdd {...record} resetScroll={false} />}
-      footer={<Profile to="/settings" name={name} />}
+      footer={<Profile to="/app/settings" name={name} />}
     >
-      <SideLink to="/" icon={<HomeIcon />}>
+      <SideLink to="/app/dashboard" icon={<HomeIcon />}>
         Home
       </SideLink>
-      <SideLink to="/records" icon={<RecordsIcon />}>
+      <SideLink to="/app/records" icon={<RecordsIcon />}>
         Records
       </SideLink>
-      <SideLink to="/budgets" icon={<BudgetsIcon />} marker={marker}>
+      <SideLink to="/app/budgets" icon={<BudgetsIcon />} marker={marker}>
         Budgets
       </SideLink>
-      <SideLink to="/goals" icon={<GoalsIcon />}>
+      <SideLink to="/app/goals" icon={<GoalsIcon />}>
         Goals
       </SideLink>
-      <SideLink to="/wallets" icon={<WalletsIcon />}>
+      <SideLink to="/app/wallets" icon={<WalletsIcon />}>
         Wallets
       </SideLink>
     </SideNav>

@@ -29,7 +29,7 @@ export function NewMonth({ budgets, rows }: NewMonthProps) {
         </h2>
         <p className="text-label font-normal text-on-ink-muted">{waitingText(rows)}</p>
         <Link
-          to="/month-start"
+          to="/app/month-start"
           className="mt-8 flex h-button items-center justify-center rounded-button bg-lime text-body-strong text-on-lime active:bg-lime-deep"
         >
           Review all
@@ -47,7 +47,7 @@ export function NewMonth({ budgets, rows }: NewMonthProps) {
         }
         const from = row.parts.every((part) => part.month === last) ? monthName(last) : "earlier";
         return (
-          <Link key={budget.id} to="/month-start" className="rounded-card">
+          <Link key={budget.id} to="/app/month-start" className="rounded-card">
             <Card className="gap-10">
               <div className="flex items-baseline justify-between gap-8">
                 <h3 className="min-w-0 truncate text-body-strong">{budget.name}</h3>

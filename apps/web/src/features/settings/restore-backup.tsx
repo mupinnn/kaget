@@ -42,7 +42,7 @@ export function RestoreBackup({ children }: RestoreBackupProps) {
       onSuccess: () => {
         // Asks the browser not to clear the data when space runs low. It may say no.
         navigator.storage?.persist?.();
-        navigate({ to: "/", replace: true });
+        navigate({ to: "/app/dashboard", replace: true });
       },
       onError: setError,
       onSettled: () => setOpen(false),

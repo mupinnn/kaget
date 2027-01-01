@@ -41,7 +41,7 @@ export function MonthBanner() {
         <p className="text-caption">{text}</p>
       </div>
       <Link
-        to="/month-start"
+        to="/app/month-start"
         className="flex min-h-touch items-center rounded-button bg-ink px-20 text-label text-surface"
       >
         {action}

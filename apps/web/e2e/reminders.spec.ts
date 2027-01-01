@@ -20,7 +20,7 @@ const savedSettings = (page: Page) =>
 
 test("explains why reminders are off when KaGet isn't installed", async ({ page }) => {
   await setUp(page);
-  await page.goto("/settings");
+  await page.goto("/app/settings");
   const toggle = page.getByRole("switch", { name: "Daily reminder to record" });
   await expect(toggle).toBeDisabled();
   await expect(toggle).toHaveAccessibleDescription("Needs KaGet installed from Chrome");
@@ -44,7 +44,7 @@ test("shows a reminder when nothing was recorded", async ({ baseURL }) => {
     await page.evaluate(async () => {
       await navigator.serviceWorker.ready;
     });
-    await page.goto("/settings");
+    await page.goto("/app/settings");
     await page.getByText("Daily reminder to record").click();
     // The checkbox flips at the click, before it is saved, so look at what the worker will read.
     await expect.poll(() => savedSettings(page)).toMatchObject({ remindDaily: true });

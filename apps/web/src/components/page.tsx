@@ -75,7 +75,7 @@ export function Page({
         {extra}
         {action && <div className="shrink-0 max-md:hidden">{action}</div>}
         {settings ? (
-          <IconLink to="/settings" label="Settings" className="md:hidden">
+          <IconLink to="/app/settings" label="Settings" className="md:hidden">
             <SettingsIcon />
           </IconLink>
         ) : (

@@ -2,7 +2,7 @@ import { expect, type Page } from "@playwright/test";
 
 /** Creates a budget and funds it from one wallet. */
 export async function addBudget(page: Page, name: string, amount: string, wallet: string) {
-  await page.goto("/budgets?form=budget");
+  await page.goto("/app/budgets?form=budget");
   await page.getByLabel("Budget name").fill(name);
   await page.getByLabel("Amount each month").fill(amount);
   await page.getByRole("button", { name: "Choose wallets" }).click();
@@ -13,7 +13,7 @@ export async function addBudget(page: Page, name: string, amount: string, wallet
 
 /** Records something from the form and waits for it to be saved. */
 export async function addRecord(page: Page, type: "expense" | "income", amount: string) {
-  await page.goto(`/records?form=record&type=${type}`);
+  await page.goto(`/app/records?form=record&type=${type}`);
   const form = page.getByRole("dialog", { name: "Record" });
   await form.getByLabel("Amount").fill(amount);
   await form.getByLabel("Amount").press("Enter");
@@ -36,7 +36,7 @@ export async function setUp(
   page: Page,
   { name = "Alex", currency, wallets = [["Main Bank", "1000"]] }: SetupOptions = {},
 ) {
-  await page.goto("/");
+  await page.goto("/app");
   await page.getByLabel("Your name").fill(name);
   if (currency) await page.getByText(currency).click();
   for (const [index, [wallet, balance]] of wallets.entries()) {

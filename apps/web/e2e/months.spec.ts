@@ -8,7 +8,7 @@ test("fills repeating budgets when a month starts", async ({ page }) => {
   await addRecord(page, "expense", "100");
 
   await setDate(page, "2027-02-01");
-  await page.goto("/budgets");
+  await page.goto("/app/budgets");
   await expect(page.getByRole("main").getByText("left of $100")).toBeVisible();
   await page.getByRole("link", { name: "Wallets" }).click();
   await expect(page.getByRole("main").getByText("$300 free · $100 budgeted").first()).toBeVisible();
@@ -27,7 +27,7 @@ test("returns or rolls over what is left, then settles what is short", async ({ 
 
   // $50 is free, so February starts short.
   await setDate(page, "2027-02-01");
-  await page.goto("/budgets");
+  await page.goto("/app/budgets");
   await expect(page.getByText("2 budgets are waiting for your choice.")).toBeVisible();
   const marker = page.getByRole("navigation").getByRole("img", { name: "Action needed" });
   await expect(marker).toBeVisible();
@@ -50,7 +50,7 @@ test("returns or rolls over what is left, then settles what is short", async ({ 
   await expect(page.getByText("February is $20 short")).toBeVisible();
 
   // Money arrives where it was missing.
-  await page.goto("/budgets?form=record&type=income");
+  await page.goto("/app/budgets?form=record&type=income");
   const form = page.getByRole("dialog", { name: "Record" });
   await form.getByLabel("Amount").fill("500");
   await form.getByRole("button", { name: "Save income" }).click();
@@ -68,7 +68,7 @@ test("asks about leftovers in place of the budgets on a phone", async ({ page })
   await addBudget(page, "Food", "100", "Main Bank");
 
   await setDate(page, "2027-02-01");
-  await page.goto("/budgets");
+  await page.goto("/app/budgets");
   await expect(page.getByRole("heading", { name: "$100 left over" })).toBeVisible();
   await page.getByRole("link", { name: /^Food.*\$100 left from January/ }).click();
   await expect(page.getByRole("heading", { name: "January leftovers" })).toBeVisible();
@@ -86,7 +86,7 @@ test("looks back at a past month", async ({ page }) => {
   await addRecord(page, "expense", "120");
 
   await setDate(page, "2027-02-01");
-  await page.goto("/budgets");
+  await page.goto("/app/budgets");
   await page.getByRole("link", { name: "Past months" }).click();
   await expect(page.getByRole("heading", { name: "January 2027" })).toBeVisible();
   await expect(page.getByText("$20 over")).toBeVisible();

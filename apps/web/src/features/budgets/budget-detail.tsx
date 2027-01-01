@@ -105,7 +105,7 @@ export function BudgetDetail({ budget }: { budget: Budget }) {
           </Button>
           <Button
             variant="plain"
-            onClick={() => navigate({ to: "/records", search: { q: budget.name } })}
+            onClick={() => navigate({ to: "/app/records", search: { q: budget.name } })}
           >
             See spending
           </Button>
@@ -168,7 +168,7 @@ export function BudgetDetail({ budget }: { budget: Budget }) {
         <Section
           title="Spending"
           action={
-            <TextLink to="/records" search={{ q: budget.name }}>
+            <TextLink to="/app/records" search={{ q: budget.name }}>
               See all
             </TextLink>
           }
@@ -178,7 +178,7 @@ export function BudgetDetail({ budget }: { budget: Budget }) {
               <ListRow
                 key={record.id}
                 onClick={() =>
-                  navigate({ to: "/records/$recordId", params: { recordId: record.id } })
+                  navigate({ to: "/app/records/$recordId", params: { recordId: record.id } })
                 }
                 title={recordTitle(ledger, record)}
                 subtitle={`${record.date === today ? "Today" : formatDate(record.date, today)} · ${walletName(ledger, record.walletId)}`}

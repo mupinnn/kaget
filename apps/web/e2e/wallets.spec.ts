@@ -16,7 +16,7 @@ test("adds, corrects and deletes a wallet", async ({ page }) => {
   await expect(page.getByRole("main").getByText("$1,180", { exact: true })).toBeVisible();
 
   await page.getByRole("button", { name: "Cash", exact: true }).click();
-  await expect(page).toHaveURL(/\/wallets\/.+/);
+  await expect(page).toHaveURL(/\/app\/wallets\/.+/);
   await page.getByRole("button", { name: "Edit wallet" }).click();
   await page.getByLabel("Current balance").fill("150");
   await page.getByRole("button", { name: "Save wallet" }).click();
@@ -33,7 +33,7 @@ test("adds, corrects and deletes a wallet", async ({ page }) => {
 test("shows a wallet on its own screen on a phone", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await setUp(page);
-  await page.goto("/wallets");
+  await page.goto("/app/wallets");
   await page.getByRole("button", { name: "Main Bank" }).click();
   await expect(page.getByRole("heading", { level: 1, name: "Main Bank" })).toBeVisible();
   await page.getByRole("button", { name: "Edit wallet" }).click();
@@ -47,7 +47,7 @@ test("shows a wallet on its own screen on a phone", async ({ page }) => {
 test("refuses a balance below what is set aside", async ({ page }) => {
   await setUp(page);
   await addBudget(page, "Food", "600", "Main Bank");
-  await page.goto("/wallets");
+  await page.goto("/app/wallets");
   await page.getByRole("button", { name: "Main Bank" }).click();
   await page.getByRole("button", { name: "Edit wallet" }).click();
   const balance = page.getByLabel("Current balance");

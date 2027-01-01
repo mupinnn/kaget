@@ -18,3 +18,5 @@ export const useIsMobile = createMediaHook(MOBILE_QUERY);
 
 /** From 1200px: room for two columns. */
 export const useIsDesktop = createMediaHook(DESKTOP_QUERY);
+
+export const usePrefersDark = createMediaHook("(prefers-color-scheme: dark)");

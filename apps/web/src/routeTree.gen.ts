@@ -10,189 +10,216 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
-import { Route as BudgetsRouteImport } from './routes/budgets'
-import { Route as GoalsRouteImport } from './routes/goals'
-import { Route as MonthStartRouteImport } from './routes/month-start'
-import { Route as RecordsRouteImport } from './routes/records'
-import { Route as SettingsRouteImport } from './routes/settings'
-import { Route as SetupRouteImport } from './routes/setup'
-import { Route as WalletsRouteImport } from './routes/wallets'
-import { Route as BudgetsBudgetIdRouteImport } from './routes/budgets.$budgetId'
-import { Route as BudgetsHistoryRouteImport } from './routes/budgets_.history'
-import { Route as GoalsGoalIdRouteImport } from './routes/goals.$goalId'
-import { Route as RecordsRecordIdRouteImport } from './routes/records.$recordId'
-import { Route as WalletsWalletIdRouteImport } from './routes/wallets.$walletId'
+import { Route as AppRouteImport } from './routes/app'
+import { Route as AppIndexRouteImport } from './routes/app/index'
+import { Route as AppBudgetsRouteImport } from './routes/app/budgets'
+import { Route as AppDashboardRouteImport } from './routes/app/dashboard'
+import { Route as AppGoalsRouteImport } from './routes/app/goals'
+import { Route as AppMonthStartRouteImport } from './routes/app/month-start'
+import { Route as AppRecordsRouteImport } from './routes/app/records'
+import { Route as AppSettingsRouteImport } from './routes/app/settings'
+import { Route as AppSetupRouteImport } from './routes/app/setup'
+import { Route as AppWalletsRouteImport } from './routes/app/wallets'
+import { Route as AppBudgetsBudgetIdRouteImport } from './routes/app/budgets.$budgetId'
+import { Route as AppBudgetsHistoryRouteImport } from './routes/app/budgets_.history'
+import { Route as AppGoalsGoalIdRouteImport } from './routes/app/goals.$goalId'
+import { Route as AppRecordsRecordIdRouteImport } from './routes/app/records.$recordId'
+import { Route as AppWalletsWalletIdRouteImport } from './routes/app/wallets.$walletId'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
-const BudgetsRoute = BudgetsRouteImport.update({
+const AppRoute = AppRouteImport.update({
+  id: '/app',
+  path: '/app',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AppIndexRoute = AppIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppBudgetsRoute = AppBudgetsRouteImport.update({
   id: '/budgets',
   path: '/budgets',
-  getParentRoute: () => rootRouteImport,
+  getParentRoute: () => AppRoute,
 } as any)
-const GoalsRoute = GoalsRouteImport.update({
+const AppDashboardRoute = AppDashboardRouteImport.update({
+  id: '/dashboard',
+  path: '/dashboard',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppGoalsRoute = AppGoalsRouteImport.update({
   id: '/goals',
   path: '/goals',
-  getParentRoute: () => rootRouteImport,
+  getParentRoute: () => AppRoute,
 } as any)
-const MonthStartRoute = MonthStartRouteImport.update({
+const AppMonthStartRoute = AppMonthStartRouteImport.update({
   id: '/month-start',
   path: '/month-start',
-  getParentRoute: () => rootRouteImport,
+  getParentRoute: () => AppRoute,
 } as any)
-const RecordsRoute = RecordsRouteImport.update({
+const AppRecordsRoute = AppRecordsRouteImport.update({
   id: '/records',
   path: '/records',
-  getParentRoute: () => rootRouteImport,
+  getParentRoute: () => AppRoute,
 } as any)
-const SettingsRoute = SettingsRouteImport.update({
+const AppSettingsRoute = AppSettingsRouteImport.update({
   id: '/settings',
   path: '/settings',
-  getParentRoute: () => rootRouteImport,
+  getParentRoute: () => AppRoute,
 } as any)
-const SetupRoute = SetupRouteImport.update({
+const AppSetupRoute = AppSetupRouteImport.update({
   id: '/setup',
   path: '/setup',
-  getParentRoute: () => rootRouteImport,
+  getParentRoute: () => AppRoute,
 } as any)
-const WalletsRoute = WalletsRouteImport.update({
+const AppWalletsRoute = AppWalletsRouteImport.update({
   id: '/wallets',
   path: '/wallets',
-  getParentRoute: () => rootRouteImport,
+  getParentRoute: () => AppRoute,
 } as any)
-const BudgetsBudgetIdRoute = BudgetsBudgetIdRouteImport.update({
+const AppBudgetsBudgetIdRoute = AppBudgetsBudgetIdRouteImport.update({
   id: '/$budgetId',
   path: '/$budgetId',
-  getParentRoute: () => BudgetsRoute,
+  getParentRoute: () => AppBudgetsRoute,
 } as any)
-const BudgetsHistoryRoute = BudgetsHistoryRouteImport.update({
+const AppBudgetsHistoryRoute = AppBudgetsHistoryRouteImport.update({
   id: '/budgets_/history',
   path: '/budgets/history',
-  getParentRoute: () => rootRouteImport,
+  getParentRoute: () => AppRoute,
 } as any)
-const GoalsGoalIdRoute = GoalsGoalIdRouteImport.update({
+const AppGoalsGoalIdRoute = AppGoalsGoalIdRouteImport.update({
   id: '/$goalId',
   path: '/$goalId',
-  getParentRoute: () => GoalsRoute,
+  getParentRoute: () => AppGoalsRoute,
 } as any)
-const RecordsRecordIdRoute = RecordsRecordIdRouteImport.update({
+const AppRecordsRecordIdRoute = AppRecordsRecordIdRouteImport.update({
   id: '/$recordId',
   path: '/$recordId',
-  getParentRoute: () => RecordsRoute,
+  getParentRoute: () => AppRecordsRoute,
 } as any)
-const WalletsWalletIdRoute = WalletsWalletIdRouteImport.update({
+const AppWalletsWalletIdRoute = AppWalletsWalletIdRouteImport.update({
   id: '/$walletId',
   path: '/$walletId',
-  getParentRoute: () => WalletsRoute,
+  getParentRoute: () => AppWalletsRoute,
 } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
-  '/budgets': typeof BudgetsRouteWithChildren
-  '/goals': typeof GoalsRouteWithChildren
-  '/month-start': typeof MonthStartRoute
-  '/records': typeof RecordsRouteWithChildren
-  '/settings': typeof SettingsRoute
-  '/setup': typeof SetupRoute
-  '/wallets': typeof WalletsRouteWithChildren
-  '/budgets/$budgetId': typeof BudgetsBudgetIdRoute
-  '/budgets/history': typeof BudgetsHistoryRoute
-  '/goals/$goalId': typeof GoalsGoalIdRoute
-  '/records/$recordId': typeof RecordsRecordIdRoute
-  '/wallets/$walletId': typeof WalletsWalletIdRoute
+  '/app': typeof AppRouteWithChildren
+  '/app/budgets': typeof AppBudgetsRouteWithChildren
+  '/app/dashboard': typeof AppDashboardRoute
+  '/app/goals': typeof AppGoalsRouteWithChildren
+  '/app/month-start': typeof AppMonthStartRoute
+  '/app/records': typeof AppRecordsRouteWithChildren
+  '/app/settings': typeof AppSettingsRoute
+  '/app/setup': typeof AppSetupRoute
+  '/app/wallets': typeof AppWalletsRouteWithChildren
+  '/app/': typeof AppIndexRoute
+  '/app/budgets/$budgetId': typeof AppBudgetsBudgetIdRoute
+  '/app/budgets/history': typeof AppBudgetsHistoryRoute
+  '/app/goals/$goalId': typeof AppGoalsGoalIdRoute
+  '/app/records/$recordId': typeof AppRecordsRecordIdRoute
+  '/app/wallets/$walletId': typeof AppWalletsWalletIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
-  '/budgets': typeof BudgetsRouteWithChildren
-  '/goals': typeof GoalsRouteWithChildren
-  '/month-start': typeof MonthStartRoute
-  '/records': typeof RecordsRouteWithChildren
-  '/settings': typeof SettingsRoute
-  '/setup': typeof SetupRoute
-  '/wallets': typeof WalletsRouteWithChildren
-  '/budgets/$budgetId': typeof BudgetsBudgetIdRoute
-  '/budgets/history': typeof BudgetsHistoryRoute
-  '/goals/$goalId': typeof GoalsGoalIdRoute
-  '/records/$recordId': typeof RecordsRecordIdRoute
-  '/wallets/$walletId': typeof WalletsWalletIdRoute
+  '/app/budgets': typeof AppBudgetsRouteWithChildren
+  '/app/dashboard': typeof AppDashboardRoute
+  '/app/goals': typeof AppGoalsRouteWithChildren
+  '/app/month-start': typeof AppMonthStartRoute
+  '/app/records': typeof AppRecordsRouteWithChildren
+  '/app/settings': typeof AppSettingsRoute
+  '/app/setup': typeof AppSetupRoute
+  '/app/wallets': typeof AppWalletsRouteWithChildren
+  '/app': typeof AppIndexRoute
+  '/app/budgets/$budgetId': typeof AppBudgetsBudgetIdRoute
+  '/app/budgets/history': typeof AppBudgetsHistoryRoute
+  '/app/goals/$goalId': typeof AppGoalsGoalIdRoute
+  '/app/records/$recordId': typeof AppRecordsRecordIdRoute
+  '/app/wallets/$walletId': typeof AppWalletsWalletIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
-  '/budgets': typeof BudgetsRouteWithChildren
-  '/goals': typeof GoalsRouteWithChildren
-  '/month-start': typeof MonthStartRoute
-  '/records': typeof RecordsRouteWithChildren
-  '/settings': typeof SettingsRoute
-  '/setup': typeof SetupRoute
-  '/wallets': typeof WalletsRouteWithChildren
-  '/budgets/$budgetId': typeof BudgetsBudgetIdRoute
-  '/budgets_/history': typeof BudgetsHistoryRoute
-  '/goals/$goalId': typeof GoalsGoalIdRoute
-  '/records/$recordId': typeof RecordsRecordIdRoute
-  '/wallets/$walletId': typeof WalletsWalletIdRoute
+  '/app': typeof AppRouteWithChildren
+  '/app/budgets': typeof AppBudgetsRouteWithChildren
+  '/app/dashboard': typeof AppDashboardRoute
+  '/app/goals': typeof AppGoalsRouteWithChildren
+  '/app/month-start': typeof AppMonthStartRoute
+  '/app/records': typeof AppRecordsRouteWithChildren
+  '/app/settings': typeof AppSettingsRoute
+  '/app/setup': typeof AppSetupRoute
+  '/app/wallets': typeof AppWalletsRouteWithChildren
+  '/app/': typeof AppIndexRoute
+  '/app/budgets/$budgetId': typeof AppBudgetsBudgetIdRoute
+  '/app/budgets_/history': typeof AppBudgetsHistoryRoute
+  '/app/goals/$goalId': typeof AppGoalsGoalIdRoute
+  '/app/records/$recordId': typeof AppRecordsRecordIdRoute
+  '/app/wallets/$walletId': typeof AppWalletsWalletIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
-    | '/budgets'
-    | '/goals'
-    | '/month-start'
-    | '/records'
-    | '/settings'
-    | '/setup'
-    | '/wallets'
-    | '/budgets/$budgetId'
-    | '/budgets/history'
-    | '/goals/$goalId'
-    | '/records/$recordId'
-    | '/wallets/$walletId'
+    | '/app'
+    | '/app/budgets'
+    | '/app/dashboard'
+    | '/app/goals'
+    | '/app/month-start'
+    | '/app/records'
+    | '/app/settings'
+    | '/app/setup'
+    | '/app/wallets'
+    | '/app/'
+    | '/app/budgets/$budgetId'
+    | '/app/budgets/history'
+    | '/app/goals/$goalId'
+    | '/app/records/$recordId'
+    | '/app/wallets/$walletId'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
-    | '/budgets'
-    | '/goals'
-    | '/month-start'
-    | '/records'
-    | '/settings'
-    | '/setup'
-    | '/wallets'
-    | '/budgets/$budgetId'
-    | '/budgets/history'
-    | '/goals/$goalId'
-    | '/records/$recordId'
-    | '/wallets/$walletId'
+    | '/app/budgets'
+    | '/app/dashboard'
+    | '/app/goals'
+    | '/app/month-start'
+    | '/app/records'
+    | '/app/settings'
+    | '/app/setup'
+    | '/app/wallets'
+    | '/app'
+    | '/app/budgets/$budgetId'
+    | '/app/budgets/history'
+    | '/app/goals/$goalId'
+    | '/app/records/$recordId'
+    | '/app/wallets/$walletId'
   id:
     | '__root__'
     | '/'
-    | '/budgets'
-    | '/goals'
-    | '/month-start'
-    | '/records'
-    | '/settings'
-    | '/setup'
-    | '/wallets'
-    | '/budgets/$budgetId'
-    | '/budgets_/history'
-    | '/goals/$goalId'
-    | '/records/$recordId'
-    | '/wallets/$walletId'
+    | '/app'
+    | '/app/budgets'
+    | '/app/dashboard'
+    | '/app/goals'
+    | '/app/month-start'
+    | '/app/records'
+    | '/app/settings'
+    | '/app/setup'
+    | '/app/wallets'
+    | '/app/'
+    | '/app/budgets/$budgetId'
+    | '/app/budgets_/history'
+    | '/app/goals/$goalId'
+    | '/app/records/$recordId'
+    | '/app/wallets/$walletId'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
-  BudgetsRoute: typeof BudgetsRouteWithChildren
-  GoalsRoute: typeof GoalsRouteWithChildren
-  MonthStartRoute: typeof MonthStartRoute
-  RecordsRoute: typeof RecordsRouteWithChildren
-  SettingsRoute: typeof SettingsRoute
-  SetupRoute: typeof SetupRoute
-  WalletsRoute: typeof WalletsRouteWithChildren
-  BudgetsHistoryRoute: typeof BudgetsHistoryRoute
+  AppRoute: typeof AppRouteWithChildren
 }
 
 declare module '@tanstack/react-router' {
@@ -204,146 +231,193 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/budgets': {
-      id: '/budgets'
+    '/app': {
+      id: '/app'
+      path: '/app'
+      fullPath: '/app'
+      preLoaderRoute: typeof AppRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/app/': {
+      id: '/app/'
+      path: '/'
+      fullPath: '/app/'
+      preLoaderRoute: typeof AppIndexRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/app/budgets': {
+      id: '/app/budgets'
       path: '/budgets'
-      fullPath: '/budgets'
-      preLoaderRoute: typeof BudgetsRouteImport
-      parentRoute: typeof rootRouteImport
+      fullPath: '/app/budgets'
+      preLoaderRoute: typeof AppBudgetsRouteImport
+      parentRoute: typeof AppRoute
     }
-    '/goals': {
-      id: '/goals'
+    '/app/dashboard': {
+      id: '/app/dashboard'
+      path: '/dashboard'
+      fullPath: '/app/dashboard'
+      preLoaderRoute: typeof AppDashboardRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/app/goals': {
+      id: '/app/goals'
       path: '/goals'
-      fullPath: '/goals'
-      preLoaderRoute: typeof GoalsRouteImport
-      parentRoute: typeof rootRouteImport
+      fullPath: '/app/goals'
+      preLoaderRoute: typeof AppGoalsRouteImport
+      parentRoute: typeof AppRoute
     }
-    '/month-start': {
-      id: '/month-start'
+    '/app/month-start': {
+      id: '/app/month-start'
       path: '/month-start'
-      fullPath: '/month-start'
-      preLoaderRoute: typeof MonthStartRouteImport
-      parentRoute: typeof rootRouteImport
+      fullPath: '/app/month-start'
+      preLoaderRoute: typeof AppMonthStartRouteImport
+      parentRoute: typeof AppRoute
     }
-    '/records': {
-      id: '/records'
+    '/app/records': {
+      id: '/app/records'
       path: '/records'
-      fullPath: '/records'
-      preLoaderRoute: typeof RecordsRouteImport
-      parentRoute: typeof rootRouteImport
+      fullPath: '/app/records'
+      preLoaderRoute: typeof AppRecordsRouteImport
+      parentRoute: typeof AppRoute
     }
-    '/settings': {
-      id: '/settings'
+    '/app/settings': {
+      id: '/app/settings'
       path: '/settings'
-      fullPath: '/settings'
-      preLoaderRoute: typeof SettingsRouteImport
-      parentRoute: typeof rootRouteImport
+      fullPath: '/app/settings'
+      preLoaderRoute: typeof AppSettingsRouteImport
+      parentRoute: typeof AppRoute
     }
-    '/setup': {
-      id: '/setup'
+    '/app/setup': {
+      id: '/app/setup'
       path: '/setup'
-      fullPath: '/setup'
-      preLoaderRoute: typeof SetupRouteImport
-      parentRoute: typeof rootRouteImport
+      fullPath: '/app/setup'
+      preLoaderRoute: typeof AppSetupRouteImport
+      parentRoute: typeof AppRoute
     }
-    '/wallets': {
-      id: '/wallets'
+    '/app/wallets': {
+      id: '/app/wallets'
       path: '/wallets'
-      fullPath: '/wallets'
-      preLoaderRoute: typeof WalletsRouteImport
-      parentRoute: typeof rootRouteImport
+      fullPath: '/app/wallets'
+      preLoaderRoute: typeof AppWalletsRouteImport
+      parentRoute: typeof AppRoute
     }
-    '/budgets/$budgetId': {
-      id: '/budgets/$budgetId'
+    '/app/budgets/$budgetId': {
+      id: '/app/budgets/$budgetId'
       path: '/$budgetId'
-      fullPath: '/budgets/$budgetId'
-      preLoaderRoute: typeof BudgetsBudgetIdRouteImport
-      parentRoute: typeof BudgetsRoute
+      fullPath: '/app/budgets/$budgetId'
+      preLoaderRoute: typeof AppBudgetsBudgetIdRouteImport
+      parentRoute: typeof AppBudgetsRoute
     }
-    '/budgets_/history': {
-      id: '/budgets_/history'
+    '/app/budgets_/history': {
+      id: '/app/budgets_/history'
       path: '/budgets/history'
-      fullPath: '/budgets/history'
-      preLoaderRoute: typeof BudgetsHistoryRouteImport
-      parentRoute: typeof rootRouteImport
+      fullPath: '/app/budgets/history'
+      preLoaderRoute: typeof AppBudgetsHistoryRouteImport
+      parentRoute: typeof AppRoute
     }
-    '/goals/$goalId': {
-      id: '/goals/$goalId'
+    '/app/goals/$goalId': {
+      id: '/app/goals/$goalId'
       path: '/$goalId'
-      fullPath: '/goals/$goalId'
-      preLoaderRoute: typeof GoalsGoalIdRouteImport
-      parentRoute: typeof GoalsRoute
+      fullPath: '/app/goals/$goalId'
+      preLoaderRoute: typeof AppGoalsGoalIdRouteImport
+      parentRoute: typeof AppGoalsRoute
     }
-    '/records/$recordId': {
-      id: '/records/$recordId'
+    '/app/records/$recordId': {
+      id: '/app/records/$recordId'
       path: '/$recordId'
-      fullPath: '/records/$recordId'
-      preLoaderRoute: typeof RecordsRecordIdRouteImport
-      parentRoute: typeof RecordsRoute
+      fullPath: '/app/records/$recordId'
+      preLoaderRoute: typeof AppRecordsRecordIdRouteImport
+      parentRoute: typeof AppRecordsRoute
     }
-    '/wallets/$walletId': {
-      id: '/wallets/$walletId'
+    '/app/wallets/$walletId': {
+      id: '/app/wallets/$walletId'
       path: '/$walletId'
-      fullPath: '/wallets/$walletId'
-      preLoaderRoute: typeof WalletsWalletIdRouteImport
-      parentRoute: typeof WalletsRoute
+      fullPath: '/app/wallets/$walletId'
+      preLoaderRoute: typeof AppWalletsWalletIdRouteImport
+      parentRoute: typeof AppWalletsRoute
     }
   }
 }
 
-interface BudgetsRouteChildren {
-  BudgetsBudgetIdRoute: typeof BudgetsBudgetIdRoute
+interface AppBudgetsRouteChildren {
+  AppBudgetsBudgetIdRoute: typeof AppBudgetsBudgetIdRoute
 }
 
-const BudgetsRouteChildren: BudgetsRouteChildren = {
-  BudgetsBudgetIdRoute: BudgetsBudgetIdRoute,
+const AppBudgetsRouteChildren: AppBudgetsRouteChildren = {
+  AppBudgetsBudgetIdRoute: AppBudgetsBudgetIdRoute,
 }
 
-const BudgetsRouteWithChildren =
-  BudgetsRoute._addFileChildren(BudgetsRouteChildren)
+const AppBudgetsRouteWithChildren = AppBudgetsRoute._addFileChildren(
+  AppBudgetsRouteChildren,
+)
 
-interface GoalsRouteChildren {
-  GoalsGoalIdRoute: typeof GoalsGoalIdRoute
+interface AppGoalsRouteChildren {
+  AppGoalsGoalIdRoute: typeof AppGoalsGoalIdRoute
 }
 
-const GoalsRouteChildren: GoalsRouteChildren = {
-  GoalsGoalIdRoute: GoalsGoalIdRoute,
+const AppGoalsRouteChildren: AppGoalsRouteChildren = {
+  AppGoalsGoalIdRoute: AppGoalsGoalIdRoute,
 }
 
-const GoalsRouteWithChildren = GoalsRoute._addFileChildren(GoalsRouteChildren)
+const AppGoalsRouteWithChildren = AppGoalsRoute._addFileChildren(
+  AppGoalsRouteChildren,
+)
 
-interface RecordsRouteChildren {
-  RecordsRecordIdRoute: typeof RecordsRecordIdRoute
+interface AppRecordsRouteChildren {
+  AppRecordsRecordIdRoute: typeof AppRecordsRecordIdRoute
 }
 
-const RecordsRouteChildren: RecordsRouteChildren = {
-  RecordsRecordIdRoute: RecordsRecordIdRoute,
+const AppRecordsRouteChildren: AppRecordsRouteChildren = {
+  AppRecordsRecordIdRoute: AppRecordsRecordIdRoute,
 }
 
-const RecordsRouteWithChildren =
-  RecordsRoute._addFileChildren(RecordsRouteChildren)
+const AppRecordsRouteWithChildren = AppRecordsRoute._addFileChildren(
+  AppRecordsRouteChildren,
+)
 
-interface WalletsRouteChildren {
-  WalletsWalletIdRoute: typeof WalletsWalletIdRoute
+interface AppWalletsRouteChildren {
+  AppWalletsWalletIdRoute: typeof AppWalletsWalletIdRoute
 }
 
-const WalletsRouteChildren: WalletsRouteChildren = {
-  WalletsWalletIdRoute: WalletsWalletIdRoute,
+const AppWalletsRouteChildren: AppWalletsRouteChildren = {
+  AppWalletsWalletIdRoute: AppWalletsWalletIdRoute,
 }
 
-const WalletsRouteWithChildren =
-  WalletsRoute._addFileChildren(WalletsRouteChildren)
+const AppWalletsRouteWithChildren = AppWalletsRoute._addFileChildren(
+  AppWalletsRouteChildren,
+)
+
+interface AppRouteChildren {
+  AppBudgetsRoute: typeof AppBudgetsRouteWithChildren
+  AppDashboardRoute: typeof AppDashboardRoute
+  AppGoalsRoute: typeof AppGoalsRouteWithChildren
+  AppMonthStartRoute: typeof AppMonthStartRoute
+  AppRecordsRoute: typeof AppRecordsRouteWithChildren
+  AppSettingsRoute: typeof AppSettingsRoute
+  AppSetupRoute: typeof AppSetupRoute
+  AppWalletsRoute: typeof AppWalletsRouteWithChildren
+  AppIndexRoute: typeof AppIndexRoute
+  AppBudgetsHistoryRoute: typeof AppBudgetsHistoryRoute
+}
+
+const AppRouteChildren: AppRouteChildren = {
+  AppBudgetsRoute: AppBudgetsRouteWithChildren,
+  AppDashboardRoute: AppDashboardRoute,
+  AppGoalsRoute: AppGoalsRouteWithChildren,
+  AppMonthStartRoute: AppMonthStartRoute,
+  AppRecordsRoute: AppRecordsRouteWithChildren,
+  AppSettingsRoute: AppSettingsRoute,
+  AppSetupRoute: AppSetupRoute,
+  AppWalletsRoute: AppWalletsRouteWithChildren,
+  AppIndexRoute: AppIndexRoute,
+  AppBudgetsHistoryRoute: AppBudgetsHistoryRoute,
+}
+
+const AppRouteWithChildren = AppRoute._addFileChildren(AppRouteChildren)
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
-  BudgetsRoute: BudgetsRouteWithChildren,
-  GoalsRoute: GoalsRouteWithChildren,
-  MonthStartRoute: MonthStartRoute,
-  RecordsRoute: RecordsRouteWithChildren,
-  SettingsRoute: SettingsRoute,
-  SetupRoute: SetupRoute,
-  WalletsRoute: WalletsRouteWithChildren,
-  BudgetsHistoryRoute: BudgetsHistoryRoute,
+  AppRoute: AppRouteWithChildren,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

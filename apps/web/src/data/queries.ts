@@ -11,7 +11,7 @@ import { readLedger } from "./db";
 
 export const ledgerQuery = queryOptions({ queryKey: ["ledger"], queryFn: readLedger });
 
-/** Everything stored. The root route loads it first, so screens never wait for it. */
+/** Everything stored. The `/app` route loads it first, so screens never wait for it. */
 export function useLedger(): Ledger {
   return useSuspenseQuery(ledgerQuery).data;
 }

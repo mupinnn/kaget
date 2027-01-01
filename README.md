@@ -28,7 +28,8 @@ checks that messages follow [Conventional Commits](https://www.conventionalcommi
 
 ## Layout
 
-- `apps/web`: Vite, React, TanStack Router and Query. Routes live in `src/routes`.
+- `apps/web`: Vite, React, TanStack Router and Query. Routes live in `src/routes`:
+  the landing page is `/` and the app is everything under `/app`.
 - `packages/core`: the money rules (`@kaget/core/ledger`). Plain functions, no React and no database.
 - `packages/ui`: components (`@kaget/ui/button`) with their stories and the Tailwind entry point.
 - `packages/utils`: shared helpers (`@kaget/utils/cn`).

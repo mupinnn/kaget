@@ -103,7 +103,7 @@ export function WalletDetail({ wallet, action }: { wallet: Wallet; action: React
         <Section
           title="Latest"
           action={
-            <TextLink to="/records" search={{ q: wallet.name }}>
+            <TextLink to="/app/records" search={{ q: wallet.name }}>
               See all
             </TextLink>
           }
@@ -115,7 +115,7 @@ export function WalletDetail({ wallet, action }: { wallet: Wallet; action: React
                 <ListRow
                   key={record.id}
                   onClick={() =>
-                    navigate({ to: "/records/$recordId", params: { recordId: record.id } })
+                    navigate({ to: "/app/records/$recordId", params: { recordId: record.id } })
                   }
                   title={
                     record.type !== "transfer"

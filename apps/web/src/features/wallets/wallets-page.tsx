@@ -26,7 +26,7 @@ export function WalletsPage({ walletId }: { walletId?: string }) {
   const { total } = balancesOf(ledger);
   const count = `${wallets.length} ${wallets.length === 1 ? "wallet" : "wallets"}`;
 
-  const home = () => navigate({ to: "/" });
+  const home = () => navigate({ to: "/app/dashboard" });
 
   if (wallets.length === 0) {
     return (
@@ -49,7 +49,7 @@ export function WalletsPage({ walletId }: { walletId?: string }) {
     <ListDetail
       wide
       title={selected?.name}
-      onClose={() => navigate({ to: "/wallets" })}
+      onClose={() => navigate({ to: "/app/wallets" })}
       idleTitle="Wallets"
       idle={
         <>
@@ -92,7 +92,10 @@ export function WalletsPage({ walletId }: { walletId?: string }) {
                       <OpenButton
                         className={cn(cardOutline, "after:rounded-card")}
                         onClick={() =>
-                          navigate({ to: "/wallets/$walletId", params: { walletId: wallet.id } })
+                          navigate({
+                            to: "/app/wallets/$walletId",
+                            params: { walletId: wallet.id },
+                          })
                         }
                       >
                         {wallet.name}

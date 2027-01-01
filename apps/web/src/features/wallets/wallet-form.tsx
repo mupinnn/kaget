@@ -60,7 +60,11 @@ export function WalletForm() {
           <Button
             variant="outline"
             onClick={() =>
-              navigate({ to: "/wallets/$walletId", params: { walletId: wallet.id }, search: {} })
+              navigate({
+                to: "/app/wallets/$walletId",
+                params: { walletId: wallet.id },
+                search: {},
+              })
             }
           >
             See what is set aside

@@ -37,7 +37,7 @@ export function dueReminders(
         about: month,
         title: `${monthName(month)} has started`,
         body: "See your new budgets and choose what to do with what is left.",
-        url: "/budgets",
+        url: "/app/budgets",
       });
     }
   }
@@ -53,7 +53,7 @@ export function dueReminders(
         about: date,
         title: morning ? "Anything to record from yesterday?" : "Anything to record today?",
         body: "Add what you spent while you still remember it.",
-        url: "/?form=record&type=expense",
+        url: "/app/dashboard?form=record&type=expense",
       });
     }
   }
