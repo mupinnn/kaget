@@ -70,7 +70,7 @@ export const Optional: Story = {
   play: async ({ canvas, userEvent }) => {
     const input = canvas.getByRole("textbox", { name: /Target date/ });
     await userEvent.click(input);
-    await userEvent.click(await screen.findByRole("button", { name: /Remove date|clear/i }));
+    await userEvent.click(await screen.findByRole("button", { name: "Remove date" }));
     await expect(input).toHaveValue("");
   },
 };

@@ -52,11 +52,10 @@ const compact = new Intl.NumberFormat("en-US", {
   roundingMode: "trunc",
 });
 
-/** Short from a million up, for places with little room: 12345678 rupiah becomes "Rp 12.34M". */
 export function formatCompact(amount: number, currency: Currency): string {
   const { symbol, decimals } = currencies[currency];
   const value = Math.abs(amount) / 10 ** decimals;
-  if (value < 1_000_000) return formatMoney(amount, currency);
+  if (value < 100_000) return formatMoney(amount, currency);
   return `${amount < 0 ? "−" : ""}${symbol}${compact.format(value)}`;
 }
 

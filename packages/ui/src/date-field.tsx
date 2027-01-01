@@ -62,6 +62,7 @@ export function DateField({
   min,
   max,
   clearLabel,
+  positioning,
   className,
   ...props
 }: DateFieldProps) {
@@ -72,6 +73,8 @@ export function DateField({
       locale="en-US"
       openOnClick
       {...props}
+      // Slides over the field on a phone too small for the calendar above or below it.
+      positioning={{ overlap: true, ...positioning }}
       value={value ? [parseDate(value)] : []}
       onValueChange={(details) => {
         const next = details.value[0]?.toString() ?? "";
@@ -104,7 +107,7 @@ export function DateField({
       </DatePicker.Control>
       <Portal>
         <DatePicker.Positioner>
-          <DatePicker.Content className="z-20 w-[330px] max-w-[calc(100vw-16px)] rounded-card border border-divider bg-surface p-10 shadow-hero outline-none">
+          <DatePicker.Content className="z-20 max-h-[calc(100dvh-16px)] w-[330px] max-w-[calc(100vw-16px)] overflow-y-auto overscroll-contain rounded-card border border-divider bg-surface p-10 shadow-hero outline-none">
             <DatePicker.View view="day">
               <DatePicker.Context>
                 {(picker) => (
@@ -167,7 +170,10 @@ export function DateField({
               </DatePicker.Context>
             </DatePicker.View>
             {clearLabel && value && (
-              <DatePicker.ClearTrigger className="min-h-touch w-full cursor-pointer text-label underline">
+              <DatePicker.ClearTrigger
+                aria-label={clearLabel}
+                className="min-h-touch w-full cursor-pointer text-label underline"
+              >
                 {clearLabel}
               </DatePicker.ClearTrigger>
             )}

@@ -27,6 +27,30 @@ test("creates a goal, locks money in it and deletes it", async ({ page }) => {
   await expect(page.getByRole("heading", { name: "No goals yet" })).toBeVisible();
 });
 
+for (const [width, height] of [
+  [320, 568],
+  [667, 375],
+] as const) {
+  test(`picks and removes a target date on a ${width}x${height} phone`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    await setUp(page);
+    await page.goto("/goals?form=goal");
+    const date = page.getByLabel("Target date, optional");
+    const nextMonth = page.getByRole("button", { name: "Next month" });
+
+    await date.click();
+    await expect(nextMonth).toBeInViewport({ ratio: 1 });
+    await nextMonth.click();
+    await page.getByRole("button", { name: / 28, / }).click();
+    await expect(date).toHaveValue(/\/28\//);
+
+    await date.click();
+    await expect(nextMonth).toBeInViewport({ ratio: 1 });
+    await page.getByRole("button", { name: "Remove date" }).click();
+    await expect(date).toHaveValue("");
+  });
+}
+
 test("withdraws into another wallet and records the transfer", async ({ page }) => {
   await setUp(page, {
     wallets: [
