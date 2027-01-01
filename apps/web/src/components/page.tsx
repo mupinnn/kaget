@@ -14,6 +14,8 @@ export type PageProps = {
   onBack?: () => void;
   /** Main action, at the end of the header from 768px. Under that, put it in the page. */
   action?: ReactNode;
+  /** Before the main action, and beside Settings on a phone. */
+  extra?: ReactNode;
   /** Settings has no link to itself. */
   settings?: boolean;
   /** Off where there is no bottom bar to scroll clear of. */
@@ -29,6 +31,7 @@ export function Page({
   leading,
   onBack,
   action,
+  extra,
   settings = true,
   bottomBar = true,
   className,
@@ -66,6 +69,7 @@ export function Page({
             {title}
           </h1>
         </div>
+        {extra}
         {action && <div className="shrink-0 max-md:hidden">{action}</div>}
         {settings ? (
           <IconLink to="/settings" label="Settings" className="md:hidden">

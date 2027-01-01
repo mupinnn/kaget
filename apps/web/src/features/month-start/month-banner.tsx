@@ -1,18 +1,15 @@
 import { sum } from "@kaget/core/ledger";
 import { monthName } from "@kaget/core/month";
-import { leftovers, shortfalls } from "@kaget/core/month-start";
 import { Link } from "@tanstack/react-router";
-import { useLedger } from "../../data/queries";
 import { useMoney } from "../../lib/money";
 import { useMonth } from "../../lib/today";
+import { useChoices } from "./use-choices";
 
 /** Says that the new month needs a decision. Shows nothing otherwise. */
 export function MonthBanner() {
-  const ledger = useLedger();
   const { month } = useMonth();
   const { format } = useMoney();
-  const rows = leftovers(ledger, month);
-  const gaps = shortfalls(ledger, month);
+  const { rows, gaps } = useChoices();
   if (rows.length === 0 && gaps.length === 0) return null;
 
   const [title, text, action] =

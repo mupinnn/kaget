@@ -29,6 +29,8 @@ test("returns or rolls over what is left, then settles what is short", async ({ 
   await setDate(page, "2027-02-01");
   await page.goto("/budgets");
   await expect(page.getByText("2 budgets are waiting for your choice.")).toBeVisible();
+  const marker = page.getByRole("navigation").getByRole("img", { name: "Action needed" });
+  await expect(marker).toBeVisible();
   await page.getByRole("link", { name: "Review leftovers" }).click();
   await expect(page.getByRole("heading", { name: "January leftovers" })).toBeVisible();
   await page
@@ -56,6 +58,7 @@ test("returns or rolls over what is left, then settles what is short", async ({ 
   await form.getByRole("button", { name: "Set aside $20" }).click();
   await expect(form).toBeHidden();
   await expect(page.getByText("February is $20 short")).toBeHidden();
+  await expect(marker).toBeHidden();
 });
 
 test("looks back at a past month", async ({ page }) => {
