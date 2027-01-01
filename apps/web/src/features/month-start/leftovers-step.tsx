@@ -6,9 +6,9 @@ import { BalanceHero } from "@kaget/ui/balance-hero";
 import { Card } from "@kaget/ui/card";
 import { ChoiceChips } from "@kaget/ui/choice-chips";
 import { useState } from "react";
-import { Facts } from "../../components/facts";
 import { useChange, useLedger } from "../../data/queries";
 import { useMoney } from "../../lib/money";
+import { count } from "../../lib/text";
 import { useMonth } from "../../lib/today";
 import { leftoverOptions } from "../budgets/budget-form";
 import { ChoicesLayout } from "./choices-layout";
@@ -48,31 +48,25 @@ export function LeftoversStep({ rows, onBack }: { rows: Leftover[]; onBack: () =
       pending={save.isPending}
       error={save.error}
       onConfirm={() => save.mutate((current) => settleLeftovers(current, month, choices, today))}
-      summary={
-        <>
-          <BalanceHero
-            label="Left over"
-            amount={format(sum(rows.map((row) => row.total)))}
-            caption={`in ${rows.length} ${rows.length === 1 ? "budget" : "budgets"}`}
-          />
-          <Facts
-            rows={[
-              ["Returns to free money", format(total("return"))],
-              [`Rolls over to ${name}`, format(total("roll"))],
-            ]}
-          />
-          <p className="text-caption text-muted">
-            Until you confirm, this money stays reserved for its budget.
-          </p>
-        </>
+      hero={
+        <BalanceHero
+          label={past === "Past" ? "Left over" : `Left over from ${past}`}
+          amount={format(sum(rows.map((row) => row.total)))}
+          caption={`in ${count(rows.length, "budget")}`}
+        />
       }
+      totals={[
+        { label: "Returns to free money", short: "To free money", amount: format(total("return")) },
+        { label: `Rolls over to ${name}`, short: "Rolled over", amount: format(total("roll")) },
+      ]}
+      note="Until you confirm, this money stays reserved for its budget."
     >
       {rows.map((row) => {
         const now = budgetStatus(ledger, row.budget.id, month).setAside;
         const after = budgetStatus(settled, row.budget.id, month).setAside;
         return (
           <Card key={row.budget.id} className="gap-10">
-            <div className="flex items-start justify-between gap-12">
+            <div className="flex items-center justify-between gap-12">
               <div>
                 <h2 className="text-body-strong">{row.budget.name}</h2>
                 <p className="text-caption text-muted">{parts(row)}</p>
@@ -80,6 +74,8 @@ export function LeftoversStep({ rows, onBack }: { rows: Leftover[]; onBack: () =
               <span className="text-tile-amount">{format(row.total)}</span>
             </div>
             <ChoiceChips
+              even
+              hideLabel
               label={`What to do with ${row.budget.name}`}
               options={leftoverOptions}
               value={choiceOf(row)}

@@ -61,6 +61,24 @@ test("returns or rolls over what is left, then settles what is short", async ({ 
   await expect(marker).toBeHidden();
 });
 
+test("asks about leftovers in place of the budgets on a phone", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await setDate(page, "2027-01-12");
+  await setUp(page, { wallets: [["Main Bank", "500"]] });
+  await addBudget(page, "Food", "100", "Main Bank");
+
+  await setDate(page, "2027-02-01");
+  await page.goto("/budgets");
+  await expect(page.getByRole("heading", { name: "$100 left over" })).toBeVisible();
+  await page.getByRole("link", { name: /^Food.*\$100 left from January/ }).click();
+  await expect(page.getByRole("heading", { name: "January leftovers" })).toBeVisible();
+  // Nothing covers the confirm button.
+  await expect(page.getByRole("navigation")).toBeHidden();
+  await page.getByRole("button", { name: "Confirm" }).click();
+  await expect(page.getByText("Left to spend")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Food" })).toBeVisible();
+});
+
 test("looks back at a past month", async ({ page }) => {
   await setDate(page, "2027-01-12");
   await setUp(page, { wallets: [["Main Bank", "500"]] });

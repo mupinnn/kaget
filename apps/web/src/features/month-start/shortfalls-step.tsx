@@ -11,7 +11,6 @@ import { BalanceHero } from "@kaget/ui/balance-hero";
 import { Card } from "@kaget/ui/card";
 import { ChoiceChips } from "@kaget/ui/choice-chips";
 import { useState } from "react";
-import { Facts } from "../../components/facts";
 import { useChange, useLedger } from "../../data/queries";
 import { useMoney } from "../../lib/money";
 import { count } from "../../lib/text";
@@ -71,33 +70,27 @@ export function ShortfallsStep({ gaps, onBack, onDone }: ShortfallsStepProps) {
       pending={save.isPending}
       error={save.error}
       onConfirm={confirm}
-      summary={
-        <>
-          <BalanceHero
-            label="Short this month"
-            amount={format(total)}
-            caption={`in ${[
-              ids("budget") > 0 && count(ids("budget"), "budget"),
-              ids("goal") > 0 && count(ids("goal"), "goal"),
-            ]
-              .filter(Boolean)
-              .join(" and ")}`}
-          />
-          <Facts
-            rows={[
-              ["Filled now", format(filled)],
-              ["Still short", format(total - filled)],
-            ]}
-          />
-          <p className="text-caption text-muted">
-            What stays short ends with {monthName(month)}. It is not added to {next}.
-          </p>
-        </>
+      hero={
+        <BalanceHero
+          label="Short this month"
+          amount={format(total)}
+          caption={`in ${[
+            ids("budget") > 0 && count(ids("budget"), "budget"),
+            ids("goal") > 0 && count(ids("goal"), "goal"),
+          ]
+            .filter(Boolean)
+            .join(" and ")}`}
+        />
       }
+      totals={[
+        { label: "Filled now", short: "Filled now", amount: format(filled) },
+        { label: "Still short", short: "Still short", amount: format(total - filled) },
+      ]}
+      note={`What stays short ends with ${monthName(month)}. It is not added to ${next}.`}
     >
       {gaps.map((gap) => (
         <Card key={gap.key} className="gap-10">
-          <div className="flex items-start justify-between gap-12">
+          <div className="flex items-center justify-between gap-12">
             <div>
               <h2 className="text-body-strong">
                 {gap.name} {gap.kind}
@@ -107,9 +100,13 @@ export function ShortfallsStep({ gaps, onBack, onDone }: ShortfallsStepProps) {
                 aside
               </p>
             </div>
-            <span className="font-bold text-warning-text">{format(gap.short)} short</span>
+            <span className="shrink-0 rounded-input bg-warning-bg px-10 py-[5px] text-label font-bold">
+              {format(gap.short)} short
+            </span>
           </div>
           <ChoiceChips
+            even
+            hideLabel
             label={`What to do with ${gap.name}`}
             options={[
               ...activeWallets(ledger)
