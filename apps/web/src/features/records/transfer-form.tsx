@@ -54,7 +54,7 @@ export function TransferForm({ draft, record, onSaved }: RecordTypeFormProps<Tra
               toWalletId: to,
               fee,
             }),
-          { onSuccess: () => onSaved(to) },
+          { onSuccess: () => onSaved({ what: "Transfer", walletId: to, amount: draft.amount }) },
         )
       }
     >

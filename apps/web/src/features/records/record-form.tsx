@@ -7,7 +7,7 @@ import { type FormRecordType, useForms } from "../../lib/forms";
 import { useMonth } from "../../lib/today";
 import { FillGap, fillsFrom } from "../month-start/fill-gap";
 import { ExpenseForm } from "./expense-form";
-import { IncomeForm } from "./income-form";
+import { IncomeForm, type Received } from "./income-form";
 import { useRecordDraft } from "./record-draft";
 import { TransferForm } from "./transfer-form";
 
@@ -26,14 +26,14 @@ export function RecordForm() {
   const [record] = useState(() => ledger.records.find(({ id }) => id === search.id));
 
   // Set after saving, when that wallet can now close gaps of this month.
-  const [receivedIn, setReceivedIn] = useState<string>();
-  const saved = (walletId?: string) => {
+  const [received, setReceived] = useState<Received>();
+  const saved = (money?: Received) => {
     const latest = queryClient.getQueryData(ledgerQuery.queryKey) ?? ledger;
-    if (walletId && fillsFrom(latest, month, walletId).length > 0) setReceivedIn(walletId);
+    if (money && fillsFrom(latest, month, money.walletId).length > 0) setReceived(money);
     else close();
   };
 
-  if (receivedIn) return <FillGap walletId={receivedIn} onDone={close} />;
+  if (received) return <FillGap received={received} onDone={close} />;
   if (search.id && !record) return <p>This record no longer exists.</p>;
   return (
     <>
@@ -43,7 +43,7 @@ export function RecordForm() {
   );
 }
 
-function NewRecord({ onSaved }: { onSaved: (receivedIn?: string) => void }) {
+function NewRecord({ onSaved }: { onSaved: (received?: Received) => void }) {
   const { search } = useForms();
   const draft = useRecordDraft();
   const [type, setType] = useState<FormRecordType>(search.type ?? "expense");
@@ -70,7 +70,7 @@ function EditRecord({
   onSaved,
 }: {
   record: LedgerRecord;
-  onSaved: (receivedIn?: string) => void;
+  onSaved: (received?: Received) => void;
 }) {
   const props = { draft: useRecordDraft(record), onSaved };
   switch (record.type) {

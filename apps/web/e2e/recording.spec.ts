@@ -213,3 +213,27 @@ test("records on an earlier date on a phone, and stops at goal money", async ({ 
   await expect(page.getByRole("heading", { name: "Jan 8" })).toBeVisible();
   await expect(page.getByText("−$90.00")).toBeVisible();
 });
+
+test("steps back from budgeted money to the expense on a phone", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await setUp(page, { wallets: [["Main Bank", "100"]] });
+  await addBudget(page, "Food", "80", "Main Bank");
+  await page.goto("/records?form=record");
+  await record(page).getByText("None", { exact: true }).click();
+  for (const key of ["5", "0"]) {
+    await record(page).getByRole("button", { name: key, exact: true }).click();
+  }
+  await record(page).getByRole("button", { name: "Save expense" }).click();
+
+  const question = page.getByRole("dialog", { name: "Use budgeted money?" });
+  await question.getByRole("button", { name: "Close" }).click();
+  await expect(question).toBeHidden();
+  await expect(record(page).getByText("$50", { exact: true })).toBeVisible();
+
+  await record(page).getByRole("button", { name: "Save expense" }).click();
+  await question.getByText("Food", { exact: true }).click();
+  await expect(question.getByText("$80 now, $50 after")).toBeVisible();
+  await question.getByRole("button", { name: "Save expense" }).click();
+  await expect(question).toBeHidden();
+  await expect(page.getByText("−$50.00")).toBeVisible();
+});

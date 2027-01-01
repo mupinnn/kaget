@@ -61,6 +61,7 @@ export function Withdraw({ goal, needed, to: wantedWallet, onDone, onCancel }: W
   return (
     <Form
       variant="outline"
+      sideBySide
       submit={valid ? `Withdraw ${formatOpen(amount)}` : "Withdraw"}
       disabled={!valid}
       pending={save.isPending}

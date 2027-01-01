@@ -130,8 +130,8 @@ export function SplitForm() {
       onBack={() => setAsked(undefined)}
     />
   );
-  // On a phone the expense stays visible behind the sheet.
-  if (question && !(mobile && asked.status === "blocked")) return question;
+  // On a phone it comes up over the expense.
+  if (question && !mobile) return question;
 
   return (
     <>

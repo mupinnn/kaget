@@ -21,6 +21,8 @@ export type FormProps = {
   instead?: ReactNode;
   /** More buttons, above the save button. */
   before?: ReactNode;
+  /** From 768px, puts `before` and the save button next to each other. */
+  sideBySide?: boolean;
   /** More buttons, under the save button. */
   after?: ReactNode;
   /** The keypad on a phone. Stays in reach together with the save button. */
@@ -38,6 +40,7 @@ export function Form({
   variant,
   instead,
   before,
+  sideBySide = false,
   after,
   keypad,
   children,
@@ -56,6 +59,7 @@ export function Form({
       <div
         className={cn(
           "mt-auto flex flex-col gap-10 pt-6",
+          sideBySide && "md:grid md:grid-cols-2",
           // Long forms scroll on a phone. A single button stays in reach.
           !before &&
             !after &&
@@ -65,7 +69,11 @@ export function Form({
         )}
       >
         {keypad}
-        {error && <ErrorMessage role="alert">{explain(error)}</ErrorMessage>}
+        {error && (
+          <ErrorMessage role="alert" className="md:col-span-full">
+            {explain(error)}
+          </ErrorMessage>
+        )}
         {before}
         {instead || (
           <Button type="submit" variant={variant} disabled={disabled} loading={pending}>

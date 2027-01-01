@@ -1,14 +1,11 @@
 import { walletName } from "@kaget/core/describe";
 import { activeGoals, goalStatus, type WalletBalance } from "@kaget/core/ledger";
 import { Button } from "@kaget/ui/button";
-import { Dialog } from "@kaget/ui/dialog";
-import { AlertIcon } from "@kaget/ui/icons";
-import { cn } from "@kaget/utils/cn";
-import { type ReactNode, useState } from "react";
+import { useState } from "react";
 import { Facts } from "../../components/facts";
+import { Question } from "../../components/question";
 import { useLedger } from "../../data/queries";
 import { useForms } from "../../lib/forms";
-import { useIsMobile } from "../../lib/media";
 import { useMoney } from "../../lib/money";
 import { Withdraw } from "../goals/withdraw-form";
 
@@ -92,31 +89,5 @@ export function BlockedExpense({ amount, walletId, short, before, onBack }: Bloc
         )}
       </div>
     </Question>
-  );
-}
-
-type QuestionProps = { title: string; icon?: boolean; onClose: () => void; children: ReactNode };
-
-/** A sheet over the expense on a phone. In the dialog it takes the form's place. */
-function Question({ title, icon, onClose, children }: QuestionProps) {
-  if (useIsMobile()) {
-    return (
-      <Dialog
-        open
-        sheet
-        title={title}
-        closeOnInteractOutside={false}
-        onOpenChange={(details) => !details.open && onClose()}
-      >
-        {children}
-      </Dialog>
-    );
-  }
-  return (
-    <div className="flex flex-1 flex-col gap-14">
-      {icon && <AlertIcon className="mt-10 size-[40px] self-center text-warning-text" />}
-      <h3 className={cn("font-display text-sheet-title", icon && "text-center")}>{title}</h3>
-      {children}
-    </div>
   );
 }

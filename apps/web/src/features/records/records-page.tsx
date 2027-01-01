@@ -90,10 +90,11 @@ export function RecordsPage({ recordId, query = "" }: RecordsPageProps) {
           {/* Deleted, or a link from another device. */}
           {recordId && !selected && <Navigate to="/records" replace />}
           <div className="flex gap-12 max-md:flex-col">
-            <div className="flex-1">
+            <div className="flex-1 md:max-w-[320px]">
               <TextField
                 variant="standalone"
                 type="search"
+                className="md:h-touch"
                 label="Search records"
                 placeholder="Search name or note"
                 value={search}
@@ -111,7 +112,7 @@ export function RecordsPage({ recordId, query = "" }: RecordsPageProps) {
                 setFilter(details.value);
                 setLimit(PAGE_SIZE);
               }}
-              className="md:w-[380px]"
+              className="md:p-4 md:[&_label]:h-[36px] md:[&_label]:px-16"
             />
           </div>
           {shown.length === 0 ? (

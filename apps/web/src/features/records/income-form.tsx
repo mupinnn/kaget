@@ -21,9 +21,11 @@ export type RecordTypeFormProps<T> = {
   draft: RecordDraft;
   /** The record being edited. */
   record?: T;
-  /** Told which wallet got money, if any. */
-  onSaved: (receivedIn?: string) => void;
+  /** Told where money arrived, if it did. */
+  onSaved: (received?: Received) => void;
 };
+
+export type Received = { what: "Income" | "Transfer"; walletId: string; amount: number };
 
 export function IncomeForm({ draft, record, onSaved }: RecordTypeFormProps<Income>) {
   const ledger = useLedger();
@@ -44,7 +46,7 @@ export function IncomeForm({ draft, record, onSaved }: RecordTypeFormProps<Incom
       onSubmit={() =>
         save.mutate(
           (current) => saveRecord(current, { ...draft.base(), type: "income", walletId, source }),
-          { onSuccess: () => onSaved(walletId) },
+          { onSuccess: () => onSaved({ what: "Income", walletId, amount: draft.amount }) },
         )
       }
     >
