@@ -22,6 +22,8 @@ export type DetailPanelProps = Omit<Drawer.RootProps, "children"> & {
   title: string;
   /** The selected item. With nothing selected, a short summary of the list and a prompt. */
   children: ReactNode;
+  /** More room from 1200px, for wallets, budgets and goals. */
+  wide?: boolean;
   /** Goes to the panel itself. */
   className?: string;
 };
@@ -36,6 +38,7 @@ export function DetailPanel({
   onOpenChange,
   title,
   children,
+  wide = false,
   className,
   ...props
 }: DetailPanelProps) {
@@ -46,7 +49,8 @@ export function DetailPanel({
       <aside
         aria-label={title}
         className={cn(
-          "flex w-[340px] shrink-0 flex-col gap-14 overflow-y-auto bg-surface p-[24px]",
+          "flex shrink-0 flex-col gap-14 overflow-y-auto bg-surface p-[24px]",
+          wide ? "w-[380px]" : "w-[340px]",
           className,
         )}
       >

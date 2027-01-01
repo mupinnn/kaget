@@ -19,6 +19,10 @@ type Story = StoryObj<typeof meta>;
 
 export const OnBudget: Story = {};
 
+export const PartlyFunded: Story = {
+  args: { left: "$328", limit: "$550", note: "$50 to go" },
+};
+
 export const OverBudget: Story = {
   args: { name: "Fun", spent: 1.4, left: "$0", limit: "$100", over: "$40", wallets: [] },
   play: async ({ canvas }) => {

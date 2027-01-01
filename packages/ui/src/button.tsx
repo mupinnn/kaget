@@ -16,6 +16,13 @@ const variants = {
     "hover:bg-[color-mix(in_srgb,var(--color-ink)_80%,var(--color-surface))]",
     "active:bg-[color-mix(in_srgb,var(--color-ink)_80%,var(--color-surface))]",
   ),
+  /** The other choice on the ground of a phone. White panels need `outline`. */
+  plain: cn(filled, "bg-surface text-ink hover:bg-lime-soft active:bg-lime-soft"),
+  /** The other choice, beside or under a filled button. */
+  outline: cn(
+    outlined,
+    "h-button rounded-button border-ink text-ink hover:bg-track active:bg-track",
+  ),
   /** Deletes. Always confirm in a sheet. */
   danger: cn(
     outlined,

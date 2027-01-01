@@ -20,20 +20,31 @@ export function BottomNav({ className, ...props }: ComponentProps<"nav">) {
   );
 }
 
-export type BottomNavItemProps = ComponentProps<"a"> & { icon: ReactNode };
+export type BottomNavItemProps = ComponentProps<"a"> & {
+  icon: ReactNode;
+  /** What needs doing there, such as "Action needed". Shows a dot. */
+  marker?: string;
+};
 
 /** Set `aria-current="page"` on the current tab. TanStack Router's `createLink` does it for you. */
-export function BottomNavItem({ icon, className, children, ...props }: BottomNavItemProps) {
+export function BottomNavItem({ icon, marker, className, children, ...props }: BottomNavItemProps) {
   return (
     <a
       className={cn(
-        "flex min-h-touch min-w-[56px] flex-col items-center justify-center justify-self-center gap-[3px] rounded-chip transition-colors duration-100 hover:text-on-panel active:text-on-panel aria-[current=page]:text-on-panel",
+        "relative flex min-h-touch min-w-[56px] flex-col items-center justify-center justify-self-center gap-[3px] rounded-chip transition-colors duration-100 hover:text-on-panel active:text-on-panel aria-[current=page]:text-on-panel",
         className,
       )}
       {...props}
     >
       {icon}
       {children}
+      {marker && (
+        <span
+          role="img"
+          aria-label={marker}
+          className="absolute top-2 right-10 size-10 rounded-full bg-warning-strong"
+        />
+      )}
     </a>
   );
 }

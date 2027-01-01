@@ -1,5 +1,6 @@
 import { cn } from "@kaget/utils/cn";
 import type { ComponentProps, ReactNode } from "react";
+import { Avatar } from "./avatar";
 import { AddIcon, SettingsIcon } from "./icons";
 import { LogoMark } from "./logo";
 
@@ -36,14 +37,18 @@ export function SideNav({ action, footer, className, children, ...props }: SideN
   );
 }
 
-export type SideNavItemProps = ComponentProps<"a"> & { icon: ReactNode };
+export type SideNavItemProps = ComponentProps<"a"> & {
+  icon: ReactNode;
+  /** What needs doing there, such as "Action needed". Shows a dot. */
+  marker?: string;
+};
 
 /** Set `aria-current="page"` on the current page. TanStack Router's `createLink` does it for you. */
-export function SideNavItem({ icon, className, children, ...props }: SideNavItemProps) {
+export function SideNavItem({ icon, marker, className, children, ...props }: SideNavItemProps) {
   return (
     <a
       className={cn(
-        "flex h-[60px] w-[68px] flex-col items-center justify-center gap-4 rounded-field text-nav text-muted transition-colors duration-100",
+        "relative flex h-[60px] w-[68px] flex-col items-center justify-center gap-4 rounded-field text-nav text-muted transition-colors duration-100",
         "hover:bg-track hover:text-ink active:bg-track active:text-ink",
         "xl:h-touch xl:w-full xl:flex-row xl:justify-start xl:gap-12 xl:rounded-control xl:px-14 xl:text-body xl:font-semibold",
         "aria-[current=page]:bg-surface aria-[current=page]:text-ink",
@@ -53,6 +58,13 @@ export function SideNavItem({ icon, className, children, ...props }: SideNavItem
     >
       {icon}
       {children}
+      {marker && (
+        <span
+          role="img"
+          aria-label={marker}
+          className="size-10 rounded-full bg-warning-strong max-xl:absolute max-xl:top-6 max-xl:right-16 xl:ml-auto"
+        />
+      )}
     </a>
   );
 }
@@ -77,7 +89,7 @@ export function SideNavAdd({ className, ...props }: ComponentProps<"a">) {
 
 export type SideNavProfileProps = ComponentProps<"a"> & { name: string };
 
-/** Profile that opens Settings. */
+/** Profile that opens Settings. With no name, it shows Si Kaget. */
 export function SideNavProfile({ name, className, ...props }: SideNavProfileProps) {
   return (
     <a
@@ -87,13 +99,10 @@ export function SideNavProfile({ name, className, ...props }: SideNavProfileProp
       )}
       {...props}
     >
-      <span
-        aria-hidden="true"
-        className="flex size-[40px] items-center justify-center rounded-full bg-lavender-soft font-bold max-xl:hidden"
-      >
-        {name.charAt(0)}
+      <Avatar name={name} className="max-xl:hidden" />
+      <span aria-hidden={!name} className="min-w-0 flex-1 truncate font-bold max-xl:hidden">
+        {name || "Settings"}
       </span>
-      <span className="min-w-0 flex-1 truncate font-bold max-xl:hidden">{name}</span>
       <SettingsIcon className="shrink-0" />
       <span className="sr-only">Settings</span>
     </a>

@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useState } from "react";
 import { expect } from "storybook/test";
+import { AmountDisplay } from "./amount-display";
 import { AmountKeypad } from "./amount-keypad";
 
 const meta = {
@@ -8,13 +9,15 @@ const meta = {
   args: {
     value: "24.50",
     onChange: () => {},
-    amount: "",
-    hint: "$185.50 left there after this",
-    className: "w-[350px]",
   },
   render: (args) => {
     const [value, setValue] = useState(args.value);
-    return <AmountKeypad {...args} value={value} onChange={setValue} amount={`$${value || "0"}`} />;
+    return (
+      <div className="flex w-[350px] flex-col gap-12">
+        <AmountDisplay amount={`$${value || "0"}`} hint="$185.50 left there after this" />
+        <AmountKeypad {...args} value={value} onChange={setValue} />
+      </div>
+    );
   },
 } satisfies Meta<typeof AmountKeypad>;
 
@@ -50,8 +53,18 @@ export const WithoutDecimals: Story = {
   },
 };
 
+export const LongAmount: Story = {
+  render: () => <AmountDisplay className="w-[350px]" amount="Rp 1,000,000,000" />,
+};
+
 export const Invalid: Story = {
-  args: { value: "950", error: "That is $50 more than this goal holds." },
+  render: () => (
+    <AmountDisplay
+      amount="$950"
+      hint="$0 left there"
+      error="That is $50 more than this goal holds."
+    />
+  ),
   play: async ({ canvas }) => {
     await expect(canvas.getByRole("alert")).toHaveTextContent("$50 more");
     await expect(canvas.queryByText(/left there/)).toBeNull();

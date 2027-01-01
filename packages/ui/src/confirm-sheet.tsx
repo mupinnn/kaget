@@ -1,6 +1,7 @@
 import { Dialog } from "@ark-ui/react/dialog";
 import { Portal } from "@ark-ui/react/portal";
 import { cn } from "@kaget/utils/cn";
+import type { ReactNode } from "react";
 import { Button } from "./button";
 import { HoldWhileClosing } from "./hold-while-closing";
 
@@ -11,6 +12,8 @@ export type ConfirmSheetProps = Omit<Dialog.RootProps, "children"> & {
   /** What happens to the money: "$900 returns to free money in Main Bank." */
   description: string;
   /** "Delete goal" */
+  /** Details to check before deciding, between the text and the buttons. */
+  children?: ReactNode;
   confirmLabel: string;
   cancelLabel?: string;
   /** Goes to the sheet itself. */
@@ -18,13 +21,14 @@ export type ConfirmSheetProps = Omit<Dialog.RootProps, "children"> & {
 };
 
 /**
- * Confirms a delete. A bottom sheet under 768px and a centered dialog above. Clicks outside don't
+ * Confirms something that can't be undone, such as a delete. A bottom sheet under 768px and a centered dialog above. Clicks outside don't
  * close it, because it asks for a decision. Takes every prop of Ark UI's `Dialog.Root`.
  */
 export function ConfirmSheet({
   onConfirm,
   title,
   description,
+  children,
   confirmLabel,
   cancelLabel = "Keep it",
   className,
@@ -55,6 +59,7 @@ export function ConfirmSheet({
                 <HoldWhileClosing open={props.open !== false && dialog.open}>
                   <Dialog.Title className="font-display text-sheet-title">{title}</Dialog.Title>
                   <Dialog.Description className="text-muted">{description}</Dialog.Description>
+                  {children}
                   <Dialog.CloseTrigger asChild>
                     <Button variant="dark">{cancelLabel}</Button>
                   </Dialog.CloseTrigger>

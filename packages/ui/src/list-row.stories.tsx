@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, fn } from "storybook/test";
-import { List, ListRow } from "./list-row";
+import { ExpandableRow, List, ListRow } from "./list-row";
 
 const meta = {
   component: ListRow,
@@ -27,4 +27,35 @@ export const Clickable: Story = {
   },
 };
 
+export const Leading: Story = {
+  args: {
+    leading: <span className="size-12 rounded-full bg-lavender" />,
+    title: "Food",
+    subtitle: "Budget",
+    amount: "$168",
+  },
+};
+
 export const Selected: Story = { args: { onClick: fn(), selected: true } };
+
+export const Expandable: Story = {
+  render: () => (
+    <List className="w-[350px]">
+      <ExpandableRow
+        title="Fresh Basket"
+        subtitle="Food · Main Bank"
+        amount="−$48.20"
+        badge="3 items"
+      >
+        Groceries
+      </ExpandableRow>
+    </List>
+  ),
+  play: async ({ canvas, userEvent }) => {
+    const row = canvas.getByRole("button", { name: /Fresh Basket/ });
+    await expect(canvas.queryByText("Groceries")).toBeNull();
+    await userEvent.click(row);
+    await expect(row).toHaveAttribute("aria-expanded", "true");
+    await expect(await canvas.findByText("Groceries")).toBeVisible();
+  },
+};

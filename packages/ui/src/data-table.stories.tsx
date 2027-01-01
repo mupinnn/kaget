@@ -8,13 +8,28 @@ const meta = {
   args: {
     label: "Records",
     rows: [
-      { id: "1", date: "Jan 12", name: "Green Market", category: "Food", amount: "−$32.00" },
-      { id: "2", date: "Jan 10", name: "Bun & Bean", category: "Food", amount: "−$9.40" },
+      {
+        id: "1",
+        date: "Jan 12",
+        name: "Green Market",
+        category: "Food",
+        wallet: "Main Bank",
+        amount: "−$32.00",
+      },
+      {
+        id: "2",
+        date: "Jan 10",
+        name: "Bun & Bean",
+        category: "Food",
+        wallet: "Main Bank",
+        amount: "−$9.40",
+      },
       {
         id: "3",
         date: "Jan 8",
         name: "Fresh Basket",
         category: "Food, 3 items",
+        wallet: "Main Bank",
         amount: "−$48.20",
       },
       {
@@ -22,6 +37,7 @@ const meta = {
         date: "Jan 1",
         name: "Salary",
         category: "Income",
+        wallet: "Main Bank",
         amount: "+$3,200.00",
         income: true,
       },
@@ -38,10 +54,19 @@ const meta = {
 
 export default meta;
 
+export const Wide: StoryObj<typeof meta> = {
+  args: { className: "w-[800px]" },
+  play: async ({ canvas }) => {
+    await expect(canvas.getByRole("columnheader", { name: "Wallet" })).toBeVisible();
+  },
+};
+
 export const Records: StoryObj<typeof meta> = {
   play: async ({ canvas, userEvent }) => {
     const row = canvas.getByRole("row", { name: /Bun & Bean/ });
     await expect(row).not.toHaveAttribute("aria-current");
+    // Too narrow for the wallets.
+    await expect(canvas.queryByRole("columnheader", { name: "Wallet" })).toBeNull();
 
     // The far end of the row hits the button too.
     const { right, top, height } = row.getBoundingClientRect();

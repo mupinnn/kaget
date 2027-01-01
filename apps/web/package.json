@@ -13,9 +13,12 @@
     "test:e2e": "playwright test"
   },
   "dependencies": {
+    "@kaget/core": "workspace:*",
     "@kaget/ui": "workspace:*",
+    "@kaget/utils": "workspace:*",
     "@tanstack/react-query": "^5.109.0",
     "@tanstack/react-router": "^1.172.1",
+    "dexie": "^4.4.7",
     "react": "catalog:",
     "react-dom": "catalog:"
   },
@@ -31,10 +34,14 @@
     "@types/react": "catalog:",
     "@types/react-dom": "catalog:",
     "@vitejs/plugin-react": "catalog:",
+    "fake-indexeddb": "^6.2.9",
     "jsdom": "^31.3.0",
     "tailwindcss": "catalog:",
     "typescript": "catalog:",
     "vite": "catalog:",
-    "vitest": "catalog:"
+    "vite-plugin-pwa": "^2.0.0",
+    "vitest": "catalog:",
+    "workbox-precaching": "^7.4.1",
+    "workbox-routing": "^7.4.1"
   }
 }

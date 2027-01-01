@@ -3,7 +3,8 @@ import { useState } from "react";
 import { expect, fn, screen, waitFor } from "storybook/test";
 import { settled } from "../.storybook/settled";
 import { Button } from "./button";
-import { Dialog } from "./dialog";
+import { DateField } from "./date-field";
+import { Dialog, DialogHeaderEnd } from "./dialog";
 import { TextField } from "./text-field";
 
 const onSave = fn();
@@ -62,6 +63,51 @@ export const Mobile: Story = {
     await settled();
     const { width, height } = screen.getByRole("dialog").getBoundingClientRect();
     await expect([width, height]).toEqual([window.innerWidth, window.innerHeight]);
+  },
+};
+
+export const Sheet: Story = {
+  args: { sheet: true },
+  globals: { viewport: { value: "mobile" } },
+  play: async () => {
+    await settled();
+    const { top, bottom } = screen.getByRole("dialog").getBoundingClientRect();
+    await expect(bottom).toBe(window.innerHeight);
+    await expect(top).toBeGreaterThan(100);
+  },
+};
+
+/** The calendar is outside the dialog in the page, but still belongs to it. */
+export const WithDate: Story = {
+  globals: { viewport: { value: "mobile" } },
+  render: (args) => {
+    const [date, setDate] = useState("2027-01-12");
+    return (
+      <Dialog {...args}>
+        <DialogHeaderEnd>
+          <DateField
+            variant="pill"
+            className="w-[116px]"
+            label="Date"
+            value={date}
+            onValueChange={setDate}
+          />
+        </DialogHeaderEnd>
+      </Dialog>
+    );
+  },
+  play: async ({ userEvent }) => {
+    await settled();
+    const input = screen.getByRole("textbox", { name: "Date" });
+    await userEvent.click(input);
+    await userEvent.click(await screen.findByRole("button", { name: /January 8, 2027/ }));
+    await expect(input).toHaveValue("01/08/2027");
+    await userEvent.click(input);
+    await screen.findByText("January 2027");
+    // Escape closes the calendar first.
+    await userEvent.keyboard("{Escape}");
+    await waitFor(() => expect(screen.queryByText("January 2027")).not.toBeVisible());
+    await expect(screen.getByRole("dialog", { name: "Record" })).toBeVisible();
   },
 };
 

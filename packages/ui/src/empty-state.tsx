@@ -12,7 +12,7 @@ export type EmptyStateProps = {
   className?: string;
 };
 
-/** Shown when a list has nothing in it yet. */
+/** Shown when a list has nothing in it yet. Sits in the middle of a column that fills the screen. */
 export function EmptyState({
   illustration,
   title,
@@ -21,11 +21,11 @@ export function EmptyState({
   className,
 }: EmptyStateProps) {
   return (
-    <div className={cn("flex flex-col items-center gap-12 px-16 text-center", className)}>
+    <div className={cn("my-auto flex flex-col items-center gap-12 text-center", className)}>
       {illustration}
-      <h2 className="font-display text-sheet-title">{title}</h2>
-      <p className="text-muted">{description}</p>
-      {action}
+      <h2 className="px-16 font-display text-sheet-title">{title}</h2>
+      <p className="px-16 text-muted">{description}</p>
+      <div className="w-full md:w-[280px]">{action}</div>
     </div>
   );
 }

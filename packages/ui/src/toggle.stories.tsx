@@ -58,4 +58,11 @@ export const Failed: Story = {
   },
 };
 
-export const Disabled: Story = { args: { label: "Hide amounts", checked: false, disabled: true } };
+export const Disabled: Story = {
+  args: { checked: false, disabled: true, help: "Needs KaGet installed from Chrome" },
+  play: async ({ canvas }) => {
+    const toggle = canvas.getByRole("switch", { name: "Remind me at month start" });
+    await expect(toggle).toBeDisabled();
+    await expect(toggle).toHaveAccessibleDescription("Needs KaGet installed from Chrome");
+  },
+};

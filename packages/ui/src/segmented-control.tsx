@@ -53,6 +53,7 @@ export function SegmentedControl<T extends string>({
             "data-[state=checked]:text-surface",
             "data-disabled:cursor-not-allowed data-disabled:opacity-45",
             "not-data-disabled:data-[state=unchecked]:hover:bg-ground not-data-disabled:data-[state=unchecked]:active:bg-ground",
+            options.length > 3 && "text-label font-bold",
             // The radio that has focus is hidden.
             "data-focus-visible:focus-ring",
           )}

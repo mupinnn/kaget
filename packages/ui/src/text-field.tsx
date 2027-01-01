@@ -12,6 +12,8 @@ export type TextFieldProps = ComponentProps<"input"> & FieldFrameProps;
 export function TextField({
   label,
   variant = "form",
+  hideLabel,
+  inline,
   help,
   error,
   id,
@@ -29,6 +31,8 @@ export function TextField({
     <FieldFrame
       label={label}
       variant={variant}
+      hideLabel={hideLabel}
+      inline={inline}
       help={help}
       error={error}
       id={id}

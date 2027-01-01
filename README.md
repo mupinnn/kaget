@@ -28,12 +28,50 @@ checks that messages follow [Conventional Commits](https://www.conventionalcommi
 
 ## Layout
 
-- `apps/web`: Vite, React, TanStack Router and Query. Routes live in `src/routes`.
+- `apps/web`: Vite, React, TanStack Router and Query. Routes live in `src/routes`:
+  the landing page is `/` and the app is everything under `/app`.
+- `packages/core`: the money rules (`@kaget/core/ledger`). Plain functions, no React and no database.
 - `packages/ui`: components (`@kaget/ui/button`) with their stories and the Tailwind entry point.
 - `packages/utils`: shared helpers (`@kaget/utils/cn`).
 
 Packages export TypeScript source directly, so there is no package build step.
 Versions shared between packages live in the `catalog` in `pnpm-workspace.yaml`.
+
+## Data model
+
+KaGet has no server. Everything is in IndexedDB in the user's browser, through
+[Dexie](https://dexie.org).
+
+- **Money lives only in wallets.** Budgets and goals reserve part of a wallet. Free money is the
+  balance minus what is budgeted and locked, and it never goes below zero.
+- **Only inputs are stored**: opening balances, records, and what was set aside or taken back. Every
+  balance is worked out from them in `packages/core/src/ledger.ts`, which also describes each table.
+- **Amounts are whole numbers** of the smallest unit: cents for USD and EUR, rupiah for IDR.
+- **Dates are local `YYYY-MM-DD` text**, and budget months are `YYYY-MM`. With a start on the 25th,
+  25 January to 24 February is `2027-02`.
+
+Reading and saving are in `apps/web/src/data`:
+
+- One query loads the whole ledger. Screens call `useLedger()` and work out what they show.
+- To save, pass `useChange()` a function from the old ledger to the new one:
+  `save.mutate((ledger) => addWallet(ledger, input))`. One transaction reads, checks the rules and
+  saves the rows that differ. A change that isn't allowed throws a `Refusal` and saves nothing.
+- To change what is stored, add a new Dexie version in `db.ts` with an upgrade. Then update the
+  checks in `packages/core/src/backup.ts`, raise its version, and convert older backups there.
+
+## Offline
+
+`apps/web/src/sw.ts` is the service worker. It runs only in the production build, so to try it use
+`pnpm build` and then `pnpm --filter @kaget/web preview`.
+
+- The whole app is stored on the device at the first visit. A new version is downloaded in the
+  background and takes over once all tabs and windows of KaGet are closed.
+- The host must serve `sw.js` and `index.html` without long caching, and `index.html` for unknown
+  paths.
+- Reminders use Periodic Background Sync, which only Chromium browsers have, and only for an
+  installed app. The browser decides when it runs: at most about twice a day, less for apps that are
+  rarely used. To trigger it by hand, open DevTools, then Application, Service workers, and send a
+  periodic sync with the tag `kaget-reminders`.
 
 ## Design system
 

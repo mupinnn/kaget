@@ -7,6 +7,8 @@ export type DataTableRow = {
   name: string;
   /** Budget the record counts against, or its type: "Food, 3 items", "Income". */
   category: string;
+  /** Shown when the table is at least 700px wide. */
+  wallet?: string;
   /** Formatted, with its sign: "−$32.00" for spending, "+$3,200.00" for income. */
   amount: string;
   /** Colors the amount as income. The plus sign still has to be in `amount`. */
@@ -27,16 +29,17 @@ export type DataTableProps = {
 /** Records on web. Use ListRow on small screens. */
 export function DataTable({ label, rows, selectedId, onSelect, className }: DataTableProps) {
   return (
-    <div className={cn("rounded-card bg-surface p-8", className)}>
+    <div className={cn("@container rounded-card bg-surface p-8", className)}>
       <table
         aria-label={label}
         className="w-full table-fixed border-separate border-spacing-0 text-left"
       >
         <thead className="text-caption text-muted">
           <tr className="*:h-[40px] *:px-6 *:font-normal *:first:pl-16 *:last:pr-16">
-            <th className="w-[92px]">Date</th>
-            <th className="w-[50%]">Name</th>
+            <th className="w-[116px]">Date</th>
+            <th className="w-[34%]">Name</th>
             <th>Budget or type</th>
+            <th className="hidden @min-[700px]:table-cell">Wallet</th>
             <th className="w-[132px] text-right">Amount</th>
           </tr>
         </thead>
@@ -61,6 +64,7 @@ export function DataTable({ label, rows, selectedId, onSelect, className }: Data
                 </OpenButton>
               </td>
               <td className="truncate">{row.category}</td>
+              <td className="hidden truncate @min-[700px]:table-cell">{row.wallet}</td>
               <td className={cn("text-right font-bold", row.income && "text-positive")}>
                 {row.amount}
               </td>

@@ -25,6 +25,8 @@ function keepHomeAndEnd(event: KeyboardEvent) {
  */
 export function CurrencyField({
   label,
+  hideLabel,
+  inline,
   help,
   error,
   id,
@@ -43,6 +45,8 @@ export function CurrencyField({
   return (
     <FieldFrame
       label={label}
+      hideLabel={hideLabel}
+      inline={inline}
       help={help}
       error={error}
       id={id}
