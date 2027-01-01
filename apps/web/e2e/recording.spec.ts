@@ -138,7 +138,11 @@ test("edits and deletes records, unless the money is needed", async ({ page }) =
   await panel.getByRole("button", { name: "Delete" }).click();
   await expect(page.getByText("$90 is taken out of free money in Cash.")).toBeVisible();
   await page.getByRole("button", { name: "Delete record" }).click();
-  await expect(panel.getByRole("alert")).toContainText("need $80 of this money in Cash");
+  const refused = page.getByRole("dialog", { name: "This money is already set aside" });
+  await expect(refused).toContainText("Without this $90 income, Cash would be $80 short");
+  await refused.getByRole("button", { name: "Keep the record" }).click();
+  await expect(refused).toBeHidden();
+  await expect(panel).toContainText("+$90.00");
 
   // Without the budget nothing holds it back.
   await page.goto("/budgets");

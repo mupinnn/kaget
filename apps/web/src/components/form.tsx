@@ -17,6 +17,8 @@ export type FormProps = {
   error?: Error | null;
   /** How the save button looks. */
   variant?: ButtonProps["variant"];
+  /** Takes the place of the save button while saving can't work. */
+  instead?: ReactNode;
   /** More buttons, above the save button. */
   before?: ReactNode;
   /** More buttons, under the save button. */
@@ -34,6 +36,7 @@ export function Form({
   pending,
   error,
   variant,
+  instead,
   before,
   after,
   keypad,
@@ -64,9 +67,11 @@ export function Form({
         {keypad}
         {error && <ErrorMessage role="alert">{explain(error)}</ErrorMessage>}
         {before}
-        <Button type="submit" variant={variant} disabled={disabled} loading={pending}>
-          {submit}
-        </Button>
+        {instead || (
+          <Button type="submit" variant={variant} disabled={disabled} loading={pending}>
+            {submit}
+          </Button>
+        )}
         {after}
       </div>
     </form>

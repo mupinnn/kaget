@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { setUp } from "./app";
+import { addBudget, setUp } from "./app";
 
 test("adds, corrects and deletes a wallet", async ({ page }) => {
   await setUp(page);
@@ -42,4 +42,24 @@ test("shows a wallet on its own screen on a phone", async ({ page }) => {
   await expect(page.getByRole("dialog")).toBeHidden();
   await page.getByRole("button", { name: "Back" }).click();
   await expect(page.getByRole("heading", { level: 1, name: "Wallets" })).toBeVisible();
+});
+
+test("refuses a balance below what is set aside", async ({ page }) => {
+  await setUp(page);
+  await addBudget(page, "Food", "600", "Main Bank");
+  await page.goto("/wallets");
+  await page.getByRole("button", { name: "Main Bank" }).click();
+  await page.getByRole("button", { name: "Edit wallet" }).click();
+  const balance = page.getByLabel("Current balance");
+  await balance.fill("500");
+  await page.getByRole("button", { name: "Save wallet" }).click();
+  await expect(balance).toHaveAccessibleDescription(/^\$600 is set aside for budgets and goals/);
+  await expect(page.getByRole("button", { name: "Save wallet" })).toBeHidden();
+
+  // Typing again brings the save button back.
+  await balance.fill("550");
+  await page.getByRole("button", { name: "Save wallet" }).click();
+  await page.getByRole("button", { name: "See what is set aside" }).click();
+  await expect(page.getByRole("dialog")).toBeHidden();
+  await expect(page.getByText("Where this money belongs")).toBeVisible();
 });

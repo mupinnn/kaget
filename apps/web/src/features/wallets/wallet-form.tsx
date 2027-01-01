@@ -1,5 +1,6 @@
 import { type WalletType, walletBalance } from "@kaget/core/ledger";
 import { moneyToText, parseMoney } from "@kaget/core/money";
+import { Refusal } from "@kaget/core/rules";
 import { MAX_NAME_LENGTH } from "@kaget/core/setup";
 import { addWallet, deleteWallet, editWallet, walletTypes } from "@kaget/core/wallets";
 import { Button } from "@kaget/ui/button";
@@ -7,6 +8,7 @@ import { ChoiceChips } from "@kaget/ui/choice-chips";
 import { ConfirmSheet } from "@kaget/ui/confirm-sheet";
 import { Notice } from "@kaget/ui/notice";
 import { TextField } from "@kaget/ui/text-field";
+import { useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { FieldCard, Form, MoneyField } from "../../components/form";
 import { useChange, useLedger } from "../../data/queries";
@@ -24,6 +26,7 @@ export function WalletForm() {
   const today = useToday();
   const { currency, formatOpen } = useMoney();
   const { search, close } = useForms();
+  const navigate = useNavigate();
   const save = useChange();
   const remove = useChange();
 
@@ -38,6 +41,8 @@ export function WalletForm() {
 
   const held = wallet ? walletBalance(ledger, wallet.id) : undefined;
   const inUse = held !== undefined && held.budgeted + held.locked > 0;
+  // The typed balance is less than what budgets and goals hold here.
+  const tooLow = save.error instanceof Refusal && save.error.reason.code === "reserved";
   const holds = [
     held?.budgeted && `${formatOpen(held.budgeted)} of budgets`,
     held?.locked && `${formatOpen(held.locked)} of goal money`,
@@ -48,7 +53,20 @@ export function WalletForm() {
       submit="Save wallet"
       disabled={!name.trim()}
       pending={save.isPending}
-      error={save.error}
+      error={tooLow ? null : save.error}
+      instead={
+        wallet &&
+        tooLow && (
+          <Button
+            variant="outline"
+            onClick={() =>
+              navigate({ to: "/wallets/$walletId", params: { walletId: wallet.id }, search: {} })
+            }
+          >
+            See what is set aside
+          </Button>
+        )
+      }
       onSubmit={() =>
         save.mutate(
           (current) =>
@@ -71,7 +89,12 @@ export function WalletForm() {
                 This wallet holds {holds.join(" and ")}. Move or release it before deleting.
               </Notice>
             )}
-            <Button variant="danger" disabled={inUse} onClick={() => setAsking(true)}>
+            <Button
+              variant="danger"
+              className="disabled:border-dashed"
+              disabled={inUse}
+              onClick={() => setAsking(true)}
+            >
               Delete wallet
             </Button>
             <ConfirmSheet
@@ -108,8 +131,12 @@ export function WalletForm() {
       </FieldCard>
       <FieldCard>
         <MoneyField
-          label={wallet ? "Current balance" : "Opening balance"}
-          help={wallet && "A change is saved as an adjustment."}
+          label={wallet ? "Current balance. A change is saved as an adjustment" : "Opening balance"}
+          error={
+            tooLow &&
+            held &&
+            `${formatOpen(held.budgeted + held.locked)} is set aside for budgets and goals here. Enter that much or more, or release some of it first.`
+          }
           value={amount}
           onChange={(value) => {
             save.reset();

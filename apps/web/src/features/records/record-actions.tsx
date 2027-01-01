@@ -5,18 +5,17 @@ import { Refusal } from "@kaget/core/rules";
 import { Button } from "@kaget/ui/button";
 import { ConfirmSheet } from "@kaget/ui/confirm-sheet";
 import { ErrorMessage } from "@kaget/ui/error-message";
-import { useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { useChange, useLedger } from "../../data/queries";
 import { useForms } from "../../lib/forms";
 import { useMoney } from "../../lib/money";
 import { useExplain } from "../../lib/refusal";
 import { joinNames } from "../../lib/text";
+import { DeleteRefused } from "./delete-refused";
 
 export function RecordActions({ record }: { record: LedgerRecord }) {
   const ledger = useLedger();
   const forms = useForms();
-  const navigate = useNavigate();
   const explain = useExplain();
   const { formatOpen } = useMoney();
   const remove = useChange();
@@ -66,7 +65,7 @@ export function RecordActions({ record }: { record: LedgerRecord }) {
   const editable = record.type !== "adjustment" && !goal;
   const reserved =
     remove.error instanceof Refusal && remove.error.reason.code === "reserved"
-      ? remove.error.reason.walletId
+      ? remove.error.reason
       : undefined;
 
   return (
@@ -76,13 +75,16 @@ export function RecordActions({ record }: { record: LedgerRecord }) {
           Made with money from {goal.name}, so it can only be deleted.
         </p>
       )}
-      {remove.error && <ErrorMessage role="alert">{explain(remove.error)}</ErrorMessage>}
       {reserved && (
-        <Button
-          onClick={() => navigate({ to: "/wallets/$walletId", params: { walletId: reserved } })}
-        >
-          See what is set aside
-        </Button>
+        <DeleteRefused
+          record={record}
+          walletId={reserved.walletId}
+          short={reserved.short}
+          onClose={() => remove.reset()}
+        />
+      )}
+      {remove.error && !reserved && (
+        <ErrorMessage role="alert">{explain(remove.error)}</ErrorMessage>
       )}
       {editable && (
         <Button
