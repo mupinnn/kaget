@@ -20,7 +20,11 @@ export function LeftoversStep({ rows, onBack }: { rows: Leftover[]; onBack: () =
   const save = useChange();
   const [picked, setPicked] = useState<Record<string, LeftoverChoice>>({});
 
-  const choiceOf = ({ budget }: Leftover) => picked[budget.id] ?? budget.leftover;
+  // A one-time budget has no next month to roll over to.
+  const optionsOf = ({ budget }: Leftover) =>
+    leftoverOptions.filter(({ value }) => budget.repeats || value === "return");
+  const choiceOf = ({ budget }: Leftover) =>
+    budget.repeats ? (picked[budget.id] ?? budget.leftover) : "return";
   const total = (choice: LeftoverChoice) =>
     sum(rows.filter((row) => choiceOf(row) === choice).map((row) => row.total));
   const from = [...new Set(rows.flatMap((row) => row.parts.map((part) => part.month)))];
@@ -74,10 +78,10 @@ export function LeftoversStep({ rows, onBack }: { rows: Leftover[]; onBack: () =
               <span className="text-tile-amount">{format(row.total)}</span>
             </div>
             <ChoiceChips
-              even
+              even={row.budget.repeats}
               hideLabel
               label={`What to do with ${row.budget.name}`}
-              options={leftoverOptions}
+              options={optionsOf(row)}
               value={choiceOf(row)}
               onValueChange={(details) => setPicked({ ...picked, [row.budget.id]: details.value })}
             />

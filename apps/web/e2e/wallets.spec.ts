@@ -63,3 +63,15 @@ test("refuses a balance below what is set aside", async ({ page }) => {
   await expect(page.getByRole("dialog")).toBeHidden();
   await expect(page.getByText("Where this money belongs")).toBeVisible();
 });
+
+test("an adjustment shows the balance before and after", async ({ page }) => {
+  await setUp(page, { wallets: [["Cash", "183"]] });
+  await page.goto("/app/wallets");
+  await page.getByRole("button", { name: "Cash" }).click();
+  await page.getByRole("button", { name: "Edit wallet" }).click();
+  await page.getByLabel("Current balance").fill("180");
+  await page.getByRole("button", { name: "Save wallet" }).click();
+  await page.getByRole("button", { name: "Balance adjustment" }).click();
+  await expect(page.getByText("Balance before$183.00")).toBeVisible();
+  await expect(page.getByText("Balance after$180.00")).toBeVisible();
+});

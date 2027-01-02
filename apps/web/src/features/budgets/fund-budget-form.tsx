@@ -1,5 +1,5 @@
 import { fundBudget } from "@kaget/core/budgets";
-import { type Budget, budgetStatus, walletBalance } from "@kaget/core/ledger";
+import { type Budget, budgetStatus, sum, walletBalance } from "@kaget/core/ledger";
 import { BalanceHero } from "@kaget/ui/balance-hero";
 import { ProgressBar } from "@kaget/ui/progress-bar";
 import { Toggle } from "@kaget/ui/toggle";
@@ -24,7 +24,11 @@ function Fund({ budget }: { budget: Budget }) {
   const { formatOpen } = useMoney();
   const { close } = useForms();
   const save = useChange();
-  const [repeat, setRepeat] = useState(budget.repeats && !budget.split);
+  const monthly = sum(Object.values(budget.split ?? {}));
+  // Only the first funding repeats by itself. Later ones may be for this month alone.
+  const [repeat, setRepeat] = useState(
+    budget.repeats && !ledger.fundings.some((row) => row.budgetId === budget.id),
+  );
 
   const { wallets } = budgetStatus(ledger, budget.id, month);
   const shareOf = (walletId: string) => wallets.get(walletId) ?? { setAside: 0, spent: 0 };
@@ -80,10 +84,16 @@ function Fund({ budget }: { budget: Budget }) {
       {budget.repeats && (
         <FieldCard className="py-0">
           <Toggle
-            label="Repeat this split every month"
+            label={monthly > 0 ? "Use these amounts every month" : "Repeat this split every month"}
             checked={repeat}
             onCheckedChange={(details) => setRepeat(details.checked)}
           />
+          {monthly > 0 && (
+            <p className="pb-10 text-caption text-muted">
+              Already repeats {formatOpen(monthly)} each month. Turn this on to use the new amounts
+              instead.
+            </p>
+          )}
         </FieldCard>
       )}
       <p className="text-center text-label font-normal text-muted">

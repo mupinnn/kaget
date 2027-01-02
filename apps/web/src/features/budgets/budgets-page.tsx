@@ -57,6 +57,8 @@ export function BudgetsPage({ budgetId }: { budgetId?: string }) {
   if (rows.length === 0) {
     return (
       <Page title="Budgets" extra={<PastMonthsLink />}>
+        {/* A one-time budget is gone from the list before its leftover is settled. */}
+        <MonthBanner />
         <EmptyState
           illustration={<NoBudgetsIllustration className="w-[300px]" />}
           title="No budgets yet"

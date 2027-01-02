@@ -115,3 +115,20 @@ test("records the purchase of a reached goal", async ({ page }) => {
   await page.getByRole("link", { name: "Goals" }).click();
   await expect(page.getByText("Goal reached · from Main Bank")).toBeVisible();
 });
+
+test("a target below what is saved reaches the goal", async ({ page }) => {
+  await setUp(page);
+  await page.goto("/app/goals?form=goal");
+  await page.getByLabel("Goal name").fill("Bike");
+  await page.getByLabel("Target amount").fill("900");
+  await page.getByRole("button", { name: "Add first money" }).click();
+  await page.getByRole("spinbutton", { name: "Main Bank" }).fill("400");
+  await page.getByRole("button", { name: "Lock $400" }).click();
+  await page.getByRole("button", { name: "Bike" }).click();
+  await page.getByRole("button", { name: "Edit goal" }).click();
+  await page.getByLabel("Target amount").fill("300");
+  await page.getByRole("button", { name: "Save changes" }).click();
+  for (const name of ["I bought it", "Release to free money", "Keep it set aside"]) {
+    await expect(page.getByRole("button", { name })).toBeVisible();
+  }
+});

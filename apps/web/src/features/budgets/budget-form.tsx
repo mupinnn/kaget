@@ -1,11 +1,12 @@
-import { addBudget, deleteBudget, editBudget } from "@kaget/core/budgets";
-import type { LeftoverChoice } from "@kaget/core/ledger";
+import { addBudget, deleteBudget, editBudget, scaleSplit } from "@kaget/core/budgets";
+import { type LeftoverChoice, sum } from "@kaget/core/ledger";
 import { moneyToText, parseMoney } from "@kaget/core/money";
 import { MAX_NAME_LENGTH, newId } from "@kaget/core/setup";
 import { Button } from "@kaget/ui/button";
 import { ChoiceChips } from "@kaget/ui/choice-chips";
 import { ConfirmSheet } from "@kaget/ui/confirm-sheet";
 import { TextField } from "@kaget/ui/text-field";
+import { Toggle } from "@kaget/ui/toggle";
 import { useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { FieldCard, Form, MoneyField } from "../../components/form";
@@ -22,7 +23,7 @@ export const leftoverOptions: { value: LeftoverChoice; label: string }[] = [
 export function BudgetForm() {
   const ledger = useLedger();
   const { today, month } = useMonth();
-  const { currency } = useMoney();
+  const { currency, formatOpen } = useMoney();
   const { search, open, close } = useForms();
   const navigate = useNavigate();
   const save = useChange();
@@ -36,12 +37,22 @@ export function BudgetForm() {
   const [leftover, setLeftover] = useState<LeftoverChoice>(
     budget?.leftover ?? ledger.settings?.leftover ?? "return",
   );
+  const [fill, setFill] = useState(true);
   const [asking, setAsking] = useState(false);
 
   const input = { name, amount: parseMoney(amount, currency), repeats, leftover };
+  // What the saved split becomes with the amount as typed.
+  const monthly = budget?.split
+    ? sum(Object.values(scaleSplit(budget.split, budget.amount, input.amount)))
+    : 0;
   const submit = () => {
     if (budget) {
-      save.mutate((current) => editBudget(current, budget.id, input, month), { onSuccess: close });
+      save.mutate(
+        (current) => editBudget(current, budget.id, { ...input, stopFill: !fill }, month),
+        {
+          onSuccess: close,
+        },
+      );
     } else {
       const id = newId();
       save.mutate((current) => addBudget(current, id, input, month), {
@@ -92,7 +103,7 @@ export function BudgetForm() {
       <FieldCard>
         <MoneyField
           label={repeats ? "Amount each month" : "Amount"}
-          help={budget && "Counts from next month. Use Add funds to change this month."}
+          help={budget && "Counts from next month. For this month, use Change funds."}
           value={amount}
           onChange={setAmount}
         />
@@ -108,14 +119,25 @@ export function BudgetForm() {
           onValueChange={(details) => setRepeats(details.value === "month")}
         />
       </FieldCard>
-      <FieldCard>
-        <ChoiceChips
-          label="At month end, suggest"
-          options={leftoverOptions}
-          value={leftover}
-          onValueChange={(details) => setLeftover(details.value)}
-        />
-      </FieldCard>
+      {repeats && (
+        <FieldCard>
+          <ChoiceChips
+            label="At month end, suggest"
+            options={leftoverOptions}
+            value={leftover}
+            onValueChange={(details) => setLeftover(details.value)}
+          />
+        </FieldCard>
+      )}
+      {repeats && budget?.split && (
+        <FieldCard className="py-0">
+          <Toggle
+            label={`Fill ${formatOpen(monthly)} every month`}
+            checked={fill}
+            onCheckedChange={(details) => setFill(details.checked)}
+          />
+        </FieldCard>
+      )}
       {!budget && (
         <p className="text-caption text-muted">Next, choose which wallets the money comes from.</p>
       )}
