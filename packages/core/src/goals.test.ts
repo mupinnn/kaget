@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { addGoal, addToGoal, archiveGoal, buyGoal, editGoal, withdraw } from "./goals";
+import { addGoal, addToGoal, archiveGoal, buyGoal, editGoal, keepGoal, withdraw } from "./goals";
 import { activeGoals, type Goal, goalStatus, type Ledger, walletBalance } from "./ledger";
 import { removeRecord } from "./records";
 import { assertSound, Refusal } from "./rules";
@@ -83,4 +83,14 @@ test("a purchase above the goal uses free money, but not more", () => {
   assertSound(ledger);
   expect(walletBalance(ledger, "second").free).toBe(2_00);
   expect(() => buyGoal(sampleLedger(), "laptop", { ...input, amount: 1203_00 })).toThrow(Refusal);
+});
+
+test("a target below what is saved counts as reached, and asks again what to do", () => {
+  const kept = keepGoal(sampleLedger(), "laptop");
+  const ledger = editGoal(kept, "laptop", { name: "New laptop", target: 500_00 });
+  expect(goalStatus(ledger, goalOf(ledger, "laptop"))).toMatchObject({
+    held: 900_00,
+    reached: true,
+  });
+  expect(goalOf(ledger, "laptop").keep).toBeUndefined();
 });

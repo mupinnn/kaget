@@ -1,7 +1,20 @@
 import { expect, test } from "vitest";
 import { withdraw } from "./goals";
-import { budgetStatus, type Expense, type Income, type Transfer, walletBalance } from "./ledger";
-import { addIncomeSource, removeRecord, saveRecord } from "./records";
+import {
+  budgetStatus,
+  type Expense,
+  type Income,
+  type Ledger,
+  type Transfer,
+  walletBalance,
+} from "./ledger";
+import {
+  addIncomeSource,
+  deleteIncomeSource,
+  removeRecord,
+  renameIncomeSource,
+  saveRecord,
+} from "./records";
 import { assertSound, Refusal } from "./rules";
 import { sampleLedger } from "./sample";
 
@@ -101,5 +114,36 @@ test("records of a deleted wallet can't change", () => {
 test("adds an income source once", () => {
   const ledger = addIncomeSource(sampleLedger(), " Rent ");
   expect(ledger.settings?.incomeSources.at(-1)).toBe("Rent");
-  expect(addIncomeSource(ledger, "Rent")).toBe(ledger);
+  expect(addIncomeSource(ledger, "rent")).toBe(ledger);
+});
+
+const gift: Income = {
+  ...base,
+  id: "gift",
+  type: "income",
+  walletId: "cash",
+  amount: 5_00,
+  source: "Gift",
+};
+const sourceOf = (ledger: Ledger) =>
+  ledger.records.find((record): record is Income => record.type === "income")?.source;
+
+test("renaming an income source renames it on past income", () => {
+  const ledger = renameIncomeSource(saveRecord(sampleLedger(), gift), "Gift", " Presents ");
+  expect(ledger.settings?.incomeSources).toEqual(["Salary", "Freelance", "Presents", "Other"]);
+  expect(sourceOf(ledger)).toBe("Presents");
+
+  // New capitals are fine. Another source's name, nothing, or too much isn't.
+  expect(renameIncomeSource(ledger, "Salary", "SALARY").settings?.incomeSources[0]).toBe("SALARY");
+  for (const name of ["salary", "  ", "x".repeat(31)]) {
+    expect(() => renameIncomeSource(ledger, "Presents", name)).toThrow(Refusal);
+  }
+});
+
+test("deleting an income source keeps it on past income, and one always stays", () => {
+  const ledger = deleteIncomeSource(saveRecord(sampleLedger(), gift), "Gift");
+  expect(ledger.settings?.incomeSources).toEqual(["Salary", "Freelance", "Other"]);
+  expect(sourceOf(ledger)).toBe("Gift");
+  const last = ["Salary", "Freelance"].reduce(deleteIncomeSource, ledger);
+  expect(() => deleteIncomeSource(last, "Other")).toThrow(Refusal);
 });

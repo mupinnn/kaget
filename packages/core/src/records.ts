@@ -1,7 +1,7 @@
 import { type Expense, type Funding, type Ledger, type LedgerRecord, reservedIn } from "./ledger";
 import { monthOf } from "./month";
 import { checkExpense, Refusal, takeFrom } from "./rules";
-import { newId } from "./setup";
+import { MAX_NAME_LENGTH, newId } from "./setup";
 
 function refuseDeletedWallets(ledger: Ledger, record: LedgerRecord): void {
   const ids = record.type === "transfer" ? [record.walletId, record.toWalletId] : [record.walletId];
@@ -85,10 +85,57 @@ export function saveRecord(ledger: Ledger, record: LedgerRecord, coverFrom: stri
   };
 }
 
+/** The source with this name, whatever its capitals. */
+export const findIncomeSource = (ledger: Ledger, name: string): string | undefined =>
+  ledger.settings?.incomeSources.find(
+    (source) => source.toLowerCase() === name.trim().toLowerCase(),
+  );
+
+/** Past income gets the new name too. */
+export function renameIncomeSource(ledger: Ledger, from: string, name: string): Ledger {
+  const { settings } = ledger;
+  const to = name.trim();
+  if (!settings?.incomeSources.includes(from) || to === from) return ledger;
+  if (!to) throw new Refusal({ code: "invalid", message: "Enter a name." });
+  if (to.length > MAX_NAME_LENGTH) {
+    throw new Refusal({ code: "invalid", message: `Use up to ${MAX_NAME_LENGTH} characters.` });
+  }
+  const same = findIncomeSource(ledger, to);
+  if (same && same !== from) {
+    throw new Refusal({ code: "invalid", message: `You already have ${same}.` });
+  }
+  return {
+    ...ledger,
+    settings: {
+      ...settings,
+      incomeSources: settings.incomeSources.map((source) => (source === from ? to : source)),
+    },
+    records: ledger.records.map((record) =>
+      record.type === "income" && record.source === from ? { ...record, source: to } : record,
+    ),
+  };
+}
+
+/** Takes a source out of the choices. Past income keeps its name. */
+export function deleteIncomeSource(ledger: Ledger, name: string): Ledger {
+  const { settings } = ledger;
+  if (!settings?.incomeSources.includes(name)) return ledger;
+  if (settings.incomeSources.length === 1) {
+    throw new Refusal({ code: "invalid", message: "Keep at least one income source." });
+  }
+  return {
+    ...ledger,
+    settings: {
+      ...settings,
+      incomeSources: settings.incomeSources.filter((source) => source !== name),
+    },
+  };
+}
+
 export function addIncomeSource(ledger: Ledger, name: string): Ledger {
   const { settings } = ledger;
   const source = name.trim();
-  if (!settings || !source || settings.incomeSources.includes(source)) return ledger;
+  if (!settings || !source || findIncomeSource(ledger, source)) return ledger;
   return {
     ...ledger,
     settings: { ...settings, incomeSources: [...settings.incomeSources, source] },

@@ -16,10 +16,14 @@ export type BudgetInput = {
   leftover: LeftoverChoice;
 };
 
+/** A one-time budget has no next month to roll over to. */
+const withLeftover = (input: BudgetInput): BudgetInput =>
+  input.repeats ? input : { ...input, leftover: "return" };
+
 /** `id` comes from the caller, which opens the new budget afterwards. */
 export function addBudget(ledger: Ledger, id: string, input: BudgetInput, month: MonthKey): Ledger {
   const budget: Budget = {
-    ...input,
+    ...withLeftover(input),
     id,
     name: input.name.trim(),
     month,
@@ -43,11 +47,14 @@ export function scaleSplit(split: Split, from: number, to: number): Split {
   );
 }
 
-/** A new amount counts from the next month. This month's money only changes by funding. */
+/**
+ * A new amount counts from the next month. This month's money only changes by funding. `stopFill`
+ * forgets the split, so the next months start empty.
+ */
 export function editBudget(
   ledger: Ledger,
   id: string,
-  input: BudgetInput,
+  { stopFill = false, ...input }: BudgetInput & { stopFill?: boolean },
   month: MonthKey,
 ): Ledger {
   return {
@@ -56,9 +63,12 @@ export function editBudget(
       if (budget.id !== id) return budget;
       return {
         ...budget,
-        ...input,
+        ...withLeftover(input),
         name: input.name.trim(),
-        split: budget.split && scaleSplit(budget.split, budget.amount, input.amount),
+        split:
+          stopFill || !budget.split
+            ? undefined
+            : scaleSplit(budget.split, budget.amount, input.amount),
         // Stopping the repeat makes this month its last.
         month: budget.repeats && !input.repeats ? month : budget.month,
       };
@@ -105,6 +115,8 @@ export function fundBudget(
     })
     .filter(({ amount }) => amount !== 0);
 
+  const split = Object.fromEntries(Object.entries(amounts).filter(([, value]) => value > 0));
+
   return {
     ...ledger,
     fundings: [
@@ -120,10 +132,7 @@ export function fundBudget(
     budgets: repeat
       ? ledger.budgets.map((budget) =>
           budget.id === id
-            ? {
-                ...budget,
-                split: Object.fromEntries(Object.entries(amounts).filter(([, value]) => value > 0)),
-              }
+            ? { ...budget, split: Object.keys(split).length > 0 ? split : undefined }
             : budget,
         )
       : ledger.budgets,

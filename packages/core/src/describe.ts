@@ -72,6 +72,22 @@ export function recordsOf(ledger: Ledger, walletId: string): LedgerRecord[] {
     .sort(byNewest);
 }
 
+/** A wallet's balance right before and after one of its records, by date and then by time saved. */
+export function balanceAround(
+  ledger: Ledger,
+  record: LedgerRecord,
+): { before: number; after: number } {
+  const { walletId } = record;
+  const records = recordsOf(ledger, walletId).sort((a, b) => byNewest(b, a));
+  const earlier = records.slice(
+    0,
+    records.findIndex(({ id }) => id === record.id),
+  );
+  const opening = ledger.wallets.find(({ id }) => id === walletId)?.opening ?? 0;
+  const before = opening + sum(earlier.map((row) => effectOn(row, walletId)));
+  return { before, after: before + effectOn(record, walletId) };
+}
+
 export type MonthTotals = {
   expenses: number;
   income: number;

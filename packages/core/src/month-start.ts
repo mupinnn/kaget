@@ -165,7 +165,7 @@ export function leftovers(ledger: Ledger, month: MonthKey): Leftover[] {
 
 /**
  * Returns each leftover to free money or adds it to this month, then fills this month's gaps with
- * what came free. Budgets without a choice stay as they are.
+ * what came free. Budgets without a choice stay as they are. A one-time budget can only return it.
  */
 export function settleLeftovers(
   ledger: Ledger,
@@ -174,8 +174,9 @@ export function settleLeftovers(
   date: DateKey,
 ): Ledger {
   const rows = leftovers(ledger, month).flatMap(({ budget, parts }) => {
-    const kind = choices[budget.id];
-    if (!kind) return [];
+    const choice = choices[budget.id];
+    if (!choice) return [];
+    const kind = budget.repeats ? choice : "return";
     return parts.flatMap((part): Funding[] => {
       const row = { budgetId: budget.id, walletId: part.walletId, kind };
       const out = { ...row, id: newId(), month: part.month, amount: -part.amount };

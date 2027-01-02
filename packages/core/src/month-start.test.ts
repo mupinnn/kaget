@@ -114,5 +114,28 @@ test("goals stop at the target, and one-time budgets leave after their leftover"
 
   expect(budgetsIn(ledger, feb).some(({ id }) => id === "food")).toBe(false);
   const rolled = settleLeftovers(ledger, feb, { food: "roll" }, date);
-  expect(budgetsIn(rolled, feb).some(({ id }) => id === "food")).toBe(true);
+  // It can't roll over, so the money is free again and the budget is done.
+  expect(budgetsIn(rolled, feb).some(({ id }) => id === "food")).toBe(false);
+  expect(leftovers(rolled, feb).some(({ budget }) => budget.id === "food")).toBe(false);
+  expect(walletBalance(rolled, "main").budgeted).toBe(
+    walletBalance(ledger, "main").budgeted - 210_00,
+  );
+});
+
+test("a budget that stopped filling starts the next month empty, and isn't short", () => {
+  const food = { name: "Food", amount: 600_00, repeats: true, leftover: "return" as const };
+  const stopped = editBudget(sampleLedger(), "food", { ...food, stopFill: true }, "2027-01");
+  expect(setAside(start(stopped), "food")).toBe(0);
+  expect(shortfalls(start(stopped), feb).some(({ id }) => id === "food")).toBe(false);
+});
+
+test("a lower monthly amount counts from the next month", () => {
+  const food = { name: "Food", amount: 300_00, repeats: true, leftover: "return" as const };
+  const edited = editBudget(sampleLedger(), "food", food, "2027-01");
+  expect(budgetStatus(edited, "food", "2027-01").setAside).toBe(600_00);
+  const status = budgetStatus(start(edited), "food", feb);
+  expect([...status.wallets].map(([id, share]) => [id, share.setAside])).toEqual([
+    ["main", 180_00],
+    ["second", 120_00],
+  ]);
 });
