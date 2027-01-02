@@ -78,6 +78,10 @@ export function WalletDetail({ wallet, action }: { wallet: Wallet; action: React
           {budgets.map(({ budget, amount, others }) => (
             <ListRow
               key={budget.id}
+              // A past one-time budget has no page, so this lands where its leftover is settled.
+              onClick={() =>
+                navigate({ to: "/app/budgets/$budgetId", params: { budgetId: budget.id } })
+              }
               leading={<Dot className="bg-lavender" />}
               title={budget.name}
               subtitle={
@@ -91,6 +95,7 @@ export function WalletDetail({ wallet, action }: { wallet: Wallet; action: React
           {goals.map(({ goal, amount }) => (
             <ListRow
               key={goal.id}
+              onClick={() => navigate({ to: "/app/goals/$goalId", params: { goalId: goal.id } })}
               leading={<Dot className="bg-muted" />}
               title={goal.name}
               subtitle="Locked · withdraw any time"

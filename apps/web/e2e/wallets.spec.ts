@@ -75,3 +75,32 @@ test("an adjustment shows the balance before and after", async ({ page }) => {
   await expect(page.getByText("Balance before$183.00")).toBeVisible();
   await expect(page.getByText("Balance after$180.00")).toBeVisible();
 });
+
+for (const [device, level, viewport] of [
+  ["desktop", 2, { width: 1280, height: 800 }],
+  ["phone", 1, { width: 390, height: 844 }],
+] as const) {
+  test(`opens a budget and a goal from the wallet on a ${device}`, async ({ page }) => {
+    await page.setViewportSize(viewport);
+    await setUp(page);
+    await addBudget(page, "Food", "600", "Main Bank");
+    await page.goto("/app/goals?form=goal");
+    await page.getByLabel("Goal name").fill("Trip");
+    await page.getByLabel("Target amount").fill("500");
+    await page.getByRole("button", { name: "Add first money" }).click();
+    await page.getByRole("spinbutton", { name: "Main Bank" }).fill("100");
+    await page.getByRole("button", { name: "Lock $100" }).click();
+    await expect(page.getByRole("dialog")).toBeHidden();
+
+    await page.goto("/app/wallets");
+    await page.getByRole("button", { name: "Main Bank" }).click();
+    await page.getByRole("button", { name: /^Food\s*Budget/ }).click();
+    await expect(page).toHaveURL(/\/app\/budgets\/.+/);
+    await expect(page.getByRole("heading", { level, name: "Food" })).toBeVisible();
+
+    await page.goBack();
+    await page.getByRole("button", { name: /^Trip\s*Locked/ }).click();
+    await expect(page).toHaveURL(/\/app\/goals\/.+/);
+    await expect(page.getByRole("heading", { level, name: "Trip" })).toBeVisible();
+  });
+}
