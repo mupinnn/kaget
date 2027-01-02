@@ -14,13 +14,21 @@ declare const self: ServiceWorkerGlobalScope;
 
 /*
  * Keeps the whole app on the device, so it opens offline. A new version is downloaded in the
- * background and takes over once every tab and window of the old one is closed. It never reloads a
- * page someone is typing in.
+ * background. It takes over when someone chooses Update, or once every tab and window of the old one
+ * is closed.
  */
 precacheAndRoute(self.__WB_MANIFEST);
 cleanupOutdatedCaches();
 // Every address is the same page. The router does the rest.
 registerRoute(new NavigationRoute(createHandlerBoundToURL("/index.html")));
+
+// Without this, a tab from the very first visit would not notice an update.
+self.addEventListener("activate", (event) => event.waitUntil(self.clients.claim()));
+
+// The plugin sends it when someone chooses Update.
+self.addEventListener("message", (event) => {
+  if (event.data?.type === "SKIP_WAITING") self.skipWaiting();
+});
 
 /** Chrome sends it now and then to installed apps. TypeScript doesn't know it yet. */
 type PeriodicSyncEvent = ExtendableEvent & { tag: string };

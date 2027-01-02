@@ -14,7 +14,8 @@ export default defineConfig({
       strategies: "injectManifest",
       srcDir: "src",
       filename: "sw.ts",
-      // main.tsx registers it, and only in production.
+      // A new version waits until someone chooses Update. lib/service-worker.ts registers it.
+      registerType: "prompt",
       injectRegister: false,
       injectManifest: { globPatterns: ["**/*.{js,css,html,woff2,png}"] },
       manifest: {

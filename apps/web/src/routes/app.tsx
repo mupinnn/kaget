@@ -1,4 +1,5 @@
 import { LoadError } from "@kaget/ui/load-error";
+import { Toaster } from "@kaget/ui/toast";
 import {
   createFileRoute,
   type ErrorComponentProps,
@@ -24,7 +25,12 @@ export const Route = createFileRoute("/app")({
     if (!settings && !settingUp) throw redirect({ to: "/app/setup", replace: true });
     if (settings && settingUp) throw redirect({ to: "/app/dashboard", replace: true });
   },
-  component: AppLayout,
+  component: () => (
+    <>
+      <AppLayout />
+      <Toaster />
+    </>
+  ),
   errorComponent: AppError,
   notFoundComponent: () => <NotFound />,
 });

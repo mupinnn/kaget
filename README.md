@@ -65,7 +65,10 @@ Reading and saving are in `apps/web/src/data`:
 `pnpm build` and then `pnpm --filter @kaget/web preview`.
 
 - The whole app is stored on the device at the first visit. A new version is downloaded in the
-  background and takes over once all tabs and windows of KaGet are closed.
+  background, and a toast offers it. Update reloads every open tab, even with a form open. Without
+  it, the new version takes over once all tabs and windows of KaGet are closed.
+- KaGet looks for a new version when it opens, and when it returns to the foreground, at most once
+  an hour.
 - The host must serve `sw.js` and `index.html` without long caching, and `index.html` for unknown
   paths.
 - Reminders use Periodic Background Sync, which only Chromium browsers have, and only for an
