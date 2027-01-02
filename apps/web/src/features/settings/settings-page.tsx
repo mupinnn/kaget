@@ -16,14 +16,17 @@ import { ListRow } from "@kaget/ui/list-row";
 import { SelectField } from "@kaget/ui/select-field";
 import { TextField } from "@kaget/ui/text-field";
 import { Toggle } from "@kaget/ui/toggle";
-import { useNavigate, useRouter } from "@tanstack/react-router";
+import { useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { Page } from "../../components/page";
 import { useChange, useLedger } from "../../data/queries";
+import { useBack } from "../../lib/back";
+import { useForms } from "../../lib/forms";
 import { useExplain } from "../../lib/refusal";
 import { count } from "../../lib/text";
 import { useMonth } from "../../lib/today";
 import { leftoverOptions } from "../budgets/budget-form";
+import { AboutSection } from "./about-section";
 import { DataSection } from "./data-section";
 import { ReminderToggle } from "./reminder-toggle";
 import { SettingsGroup, SettingValue } from "./settings-group";
@@ -38,14 +41,13 @@ export function SettingsPage() {
   const ledger = useLedger();
   const { settings } = ledger;
   const { month, today } = useMonth();
-  const router = useRouter();
   const navigate = useNavigate();
+  const back = useBack({ to: "/app/dashboard" });
+  const forms = useForms();
   const save = useChange();
   const explain = useExplain();
   const [name, setName] = useState(settings?.name ?? "");
 
-  const back = () =>
-    router.history.canGoBack() ? router.history.back() : navigate({ to: "/app/dashboard" });
   if (!settings) return null;
 
   const set = (change: Parameters<typeof updateSettings>[1]) =>
@@ -105,6 +107,11 @@ export function SettingsPage() {
             title="Wallets"
             amount={<SettingValue>{wallets}</SettingValue>}
             onClick={() => navigate({ to: "/app/wallets" })}
+          />
+          <ListRow
+            title="Income sources"
+            amount={<SettingValue>{settings.incomeSources.length}</SettingValue>}
+            onClick={() => forms.open("income-sources")}
           />
           {ledger.records.length > 0 ? (
             <ListRow
@@ -185,6 +192,7 @@ export function SettingsPage() {
         </SettingsGroup>
 
         <DataSection />
+        <AboutSection />
       </div>
     </Page>
   );

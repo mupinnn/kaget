@@ -12,6 +12,7 @@ import { GoalForm } from "../goals/goal-form";
 import { WithdrawForm } from "../goals/withdraw-form";
 import { RecordForm } from "../records/record-form";
 import { SplitForm } from "../records/split-form";
+import { IncomeSourcesForm } from "../settings/income-sources-form";
 import { WalletForm } from "../wallets/wallet-form";
 
 type FormEntry = {
@@ -53,6 +54,7 @@ const forms: Partial<Record<FormName, FormEntry>> = {
     Component: FundBudgetForm,
   },
   budget: { title: ({ id }) => (id ? "Edit budget" : "New budget"), Component: BudgetForm },
+  "income-sources": { back: true, title: () => "Income sources", Component: IncomeSourcesForm },
   wallet: { title: ({ id }) => (id ? "Edit wallet" : "New wallet"), Component: WalletForm },
 };
 

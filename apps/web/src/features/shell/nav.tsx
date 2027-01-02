@@ -15,7 +15,7 @@ const Profile = createLink(SideNavProfile);
 
 const record = { to: ".", search: { form: "record" }, state: { formOpened: true } } as const;
 
-const withoutBar = ["/app/settings", "/app/month-start", "/app/budgets/history"];
+const withoutBar = ["/app/settings", "/app/month-start", "/app/budgets/history", "/app/help"];
 
 /** Dot on Budgets while the new month needs a decision. */
 function useBudgetsMarker() {
@@ -33,7 +33,8 @@ export function MobileNav() {
   const { month } = useMonth();
   // These screens have a back button and end with their own actions.
   const overBudget = budgetId && budgetStatus(ledger, budgetId, month).left < 0;
-  if (goalId || recordId || overBudget || withoutBar.includes(pathname)) return null;
+  if (goalId || recordId || overBudget || withoutBar.some((path) => pathname.startsWith(path)))
+    return null;
   return (
     <BottomNav className="md:hidden">
       <BottomLink
