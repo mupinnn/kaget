@@ -122,6 +122,14 @@ export function EditIcon(props: IconProps) {
   );
 }
 
+export function DeleteIcon(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <path d="M5 7h14M10 11v6M14 11v6M9 7V4h6v3M7 7l1 13h8l1-13" />
+    </Icon>
+  );
+}
+
 export function CloseIcon(props: IconProps) {
   return (
     <Icon {...props}>
@@ -152,6 +160,39 @@ export function SunIcon(props: IconProps) {
     <Icon {...props}>
       <circle cx="12" cy="12" r="4" />
       <path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5L19 19M19 5l-1.5 1.5M6.5 17.5L5 19" />
+    </Icon>
+  );
+}
+
+/** The ones a toast starts with. */
+export function InfoIcon(props: IconProps) {
+  return (
+    <Icon strokeWidth="2.4" {...props}>
+      <path d="M12 11v6M12 7.5v.01" />
+    </Icon>
+  );
+}
+
+export function CheckIcon(props: IconProps) {
+  return (
+    <Icon strokeWidth="2.4" {...props}>
+      <path d="M5 12l5 5 9-10" />
+    </Icon>
+  );
+}
+
+export function RefreshIcon(props: IconProps) {
+  return (
+    <Icon strokeWidth="2.4" {...props}>
+      <path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7" />
+    </Icon>
+  );
+}
+
+export function WarnIcon(props: IconProps) {
+  return (
+    <Icon strokeWidth="2.4" {...props}>
+      <path d="M12 7v7M12 17.5v.01" />
     </Icon>
   );
 }
