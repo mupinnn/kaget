@@ -20,7 +20,9 @@
     "@tanstack/react-router": "^1.172.1",
     "dexie": "^4.4.7",
     "react": "catalog:",
-    "react-dom": "catalog:"
+    "react-dom": "catalog:",
+    "react-markdown": "^10.1.0",
+    "remark-gfm": "^4.0.1"
   },
   "devDependencies": {
     "@playwright/test": "catalog:",
@@ -42,6 +44,7 @@
     "vite-plugin-pwa": "^2.0.0",
     "vitest": "catalog:",
     "workbox-precaching": "^7.4.1",
-    "workbox-routing": "^7.4.1"
+    "workbox-routing": "^7.4.1",
+    "workbox-window": "^7.4.1"
   }
 }

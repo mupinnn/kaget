@@ -1,6 +1,14 @@
 import { expect, test } from "vitest";
-import { effectOn, monthTotals, recordsOf, recordTitle, searchText, spendingOf } from "./describe";
-import type { Expense, Transfer } from "./ledger";
+import {
+  balanceAround,
+  effectOn,
+  monthTotals,
+  recordsOf,
+  recordTitle,
+  searchText,
+  spendingOf,
+} from "./describe";
+import type { Adjustment, Expense, Transfer } from "./ledger";
 import { sampleLedger } from "./sample";
 
 const ledger = sampleLedger();
@@ -62,4 +70,22 @@ test("search finds items, budgets and wallets", () => {
   expect(searchText(ledger, split)).toContain("soap");
   expect(searchText(ledger, split)).toContain("fun");
   expect(searchText(ledger, transfer)).toContain("cash");
+});
+
+test("shows a wallet before and after a correction, in the order of the records", () => {
+  const fix: Adjustment = {
+    ...base,
+    id: "fix",
+    type: "adjustment",
+    walletId: "cash",
+    amount: -3_00,
+  };
+  const next = { ...ledger, records: [...ledger.records, fix] };
+  expect(balanceAround(next, fix)).toEqual({ before: 180_00, after: 177_00 });
+
+  // Saved later for an earlier date, so it comes first. A later one the same day doesn't count.
+  const early = { ...transfer, id: "early", date: "2027-01-02", createdAt: 9 };
+  const late = { ...transfer, id: "late", createdAt: 9 };
+  const more = { ...next, records: [...next.records, late, early] };
+  expect(balanceAround(more, fix)).toEqual({ before: 240_00, after: 237_00 });
 });

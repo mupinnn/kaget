@@ -10,6 +10,7 @@ const formNames = [
   "add-to-goal",
   "withdraw",
   "goal-reached",
+  "income-sources",
 ] as const;
 export type FormName = (typeof formNames)[number];
 

@@ -86,3 +86,92 @@ test("backs up and restores everything, also on a new device", async ({ page, br
   await expect(other.getByRole("main").getByText("$1,050").first()).toBeVisible();
   await other.close();
 });
+
+test("renames, deletes and adds income sources", async ({ page }) => {
+  await setUp(page);
+  await addRecord(page, "income", "50");
+  await page.goto("/app/settings");
+  await page.getByRole("button", { name: "Income sources" }).click();
+  const form = page.getByRole("dialog", { name: "Income sources" });
+
+  const salary = form.getByLabel("Name of Salary");
+  await salary.fill("gift");
+  await salary.press("Enter");
+  await expect(salary).toHaveAccessibleDescription("You already have Gift.");
+  await salary.fill("Paycheck");
+  await salary.press("Enter");
+  await expect(form.getByLabel("Name of Paycheck")).toHaveValue("Paycheck");
+
+  await form.getByRole("button", { name: "Delete Freelance" }).click();
+  await page.getByRole("button", { name: "Delete source" }).click();
+  await expect(form.getByLabel("Name of Freelance")).toBeHidden();
+  await form.getByRole("button", { name: "+ Add income source" }).click();
+  await form.getByLabel("New income source").fill("Tutoring");
+  await form.getByLabel("New income source").press("Enter");
+  await expect(form.getByLabel("Name of Tutoring")).toBeVisible();
+
+  // Leaving right after typing saves too.
+  await form.getByLabel("Name of Other").fill("Refunds");
+  await page.goBack();
+  await expect(form).toBeHidden();
+  await page.getByRole("button", { name: "Income sources" }).click();
+  await expect(form.getByLabel("Name of Refunds")).toBeVisible();
+
+  await page.goto("/app/records");
+  await page.getByRole("searchbox").fill("paycheck");
+  await expect(page.getByRole("button", { name: /Paycheck/ })).toBeVisible();
+});
+
+test("offers to install only where that works", async ({ page }) => {
+  await setUp(page);
+  await page.goto("/app/settings");
+  const row = page.getByRole("button", { name: "Install app" });
+  await expect(page.getByRole("button", { name: "Help" })).toBeVisible();
+  await expect(row).toBeHidden();
+
+  // Chrome makes no offer in a test, so stand in for it.
+  const offer = () => {
+    const prompt = async () => {
+      document.title = "Asked";
+    };
+    window.dispatchEvent(Object.assign(new Event("beforeinstallprompt"), { prompt }));
+  };
+  await page.evaluate(offer);
+  await row.click();
+  await expect(page).toHaveTitle("Asked");
+
+  await page.evaluate(offer);
+  await expect(row).toBeVisible();
+  await page.evaluate(() => window.dispatchEvent(new Event("appinstalled")));
+  await expect(row).toBeHidden();
+});
+
+test("hides installing in the installed app", async ({ page }) => {
+  await page.addInitScript(() => {
+    const matchMedia = window.matchMedia.bind(window);
+    window.matchMedia = (query) =>
+      matchMedia(query === "(display-mode: standalone)" ? "all" : query);
+  });
+  await setUp(page);
+  await page.goto("/app/settings");
+  await page.evaluate(() => window.dispatchEvent(new Event("beforeinstallprompt")));
+  await expect(page.getByRole("button", { name: "Help" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Install app" })).toBeHidden();
+});
+
+test.describe("on an iPhone", () => {
+  test.use({
+    userAgent:
+      "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1",
+    viewport: { width: 390, height: 844 },
+  });
+
+  test("explains how to install", async ({ page }) => {
+    await setUp(page);
+    await page.goto("/app/settings");
+    await page.getByRole("button", { name: "Install app" }).click();
+    await expect(page.getByRole("dialog", { name: "Install KaGet" })).toContainText(
+      "tap Share, then Add to Home Screen",
+    );
+  });
+});

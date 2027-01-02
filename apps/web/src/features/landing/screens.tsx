@@ -122,7 +122,7 @@ export function BudgetScreen() {
           Record expense
         </Button>
         <Button variant="plain" className="w-auto flex-1">
-          Add funds
+          Change funds
         </Button>
       </div>
       <PhoneNav current="Budgets" />

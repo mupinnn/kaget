@@ -165,7 +165,7 @@
 
 @theme static {
   --shadow-*: initial;
-  --shadow-hero: 0 12px 24px rgb(21 25 26 / 0.18); /* Home hero card only */
+  --shadow-hero: 0 12px 24px rgb(21 25 26 / 0.18); /* Home hero card and toasts only */
 }
 
 /* Control sizes, used as `h-button`, `min-h-row` or `size-touch`. */

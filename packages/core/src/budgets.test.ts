@@ -66,3 +66,15 @@ test("deleting frees the money, even after an old expense goes away", () => {
   const without = { ...ledger, records: ledger.records.filter(({ id }) => id !== "r1") };
   expect(walletBalance(without, "main")).toMatchObject({ budgeted: 170_00, free: 1980_00 });
 });
+
+test("a one-time budget always returns its leftover", () => {
+  const added = addBudget(sampleLedger(), "trip", { ...input, repeats: false }, month);
+  expect(added.budgets.at(-1)?.leftover).toBe("return");
+  const edited = editBudget(sampleLedger(), "fun", { ...input, repeats: false }, month);
+  expect(edited.budgets.find(({ id }) => id === "fun")?.leftover).toBe("return");
+});
+
+test("repeating a split of nothing means no split", () => {
+  const ledger = fundBudget(sampleLedger(), "fun", month, { second: 0 }, { repeat: true });
+  expect(ledger.budgets.find(({ id }) => id === "fun")?.split).toBeUndefined();
+});

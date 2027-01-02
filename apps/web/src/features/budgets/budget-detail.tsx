@@ -197,13 +197,13 @@ export function BudgetDetail({ budget }: { budget: Budget }) {
             Record expense
           </Button>
           <Button variant="plain" onClick={() => forms.open("fund-budget", { id: budget.id })}>
-            Add funds
+            Change funds
           </Button>
         </div>
       ) : (
         <div className="mt-auto flex flex-col gap-10 pt-14">
           <Button onClick={() => forms.open("fund-budget", { id: budget.id })}>
-            {over > 0 ? `Add ${format(over)} to this budget` : "Add funds"}
+            {over > 0 ? `Add ${format(over)} to this budget` : "Change funds"}
           </Button>
           <Button variant="outline" onClick={() => forms.open("budget", { id: budget.id })}>
             Edit budget

@@ -23,6 +23,8 @@ import { Route as AppWalletsRouteImport } from './routes/app/wallets'
 import { Route as AppBudgetsBudgetIdRouteImport } from './routes/app/budgets.$budgetId'
 import { Route as AppBudgetsHistoryRouteImport } from './routes/app/budgets_.history'
 import { Route as AppGoalsGoalIdRouteImport } from './routes/app/goals.$goalId'
+import { Route as AppHelpIndexRouteImport } from './routes/app/help.index'
+import { Route as AppHelpPageIdRouteImport } from './routes/app/help.$pageId'
 import { Route as AppRecordsRecordIdRouteImport } from './routes/app/records.$recordId'
 import { Route as AppWalletsWalletIdRouteImport } from './routes/app/wallets.$walletId'
 
@@ -96,6 +98,16 @@ const AppGoalsGoalIdRoute = AppGoalsGoalIdRouteImport.update({
   path: '/$goalId',
   getParentRoute: () => AppGoalsRoute,
 } as any)
+const AppHelpIndexRoute = AppHelpIndexRouteImport.update({
+  id: '/help/',
+  path: '/help/',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppHelpPageIdRoute = AppHelpPageIdRouteImport.update({
+  id: '/help/$pageId',
+  path: '/help/$pageId',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppRecordsRecordIdRoute = AppRecordsRecordIdRouteImport.update({
   id: '/$recordId',
   path: '/$recordId',
@@ -122,8 +134,10 @@ export interface FileRoutesByFullPath {
   '/app/budgets/$budgetId': typeof AppBudgetsBudgetIdRoute
   '/app/budgets/history': typeof AppBudgetsHistoryRoute
   '/app/goals/$goalId': typeof AppGoalsGoalIdRoute
+  '/app/help/$pageId': typeof AppHelpPageIdRoute
   '/app/records/$recordId': typeof AppRecordsRecordIdRoute
   '/app/wallets/$walletId': typeof AppWalletsWalletIdRoute
+  '/app/help/': typeof AppHelpIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -139,8 +153,10 @@ export interface FileRoutesByTo {
   '/app/budgets/$budgetId': typeof AppBudgetsBudgetIdRoute
   '/app/budgets/history': typeof AppBudgetsHistoryRoute
   '/app/goals/$goalId': typeof AppGoalsGoalIdRoute
+  '/app/help/$pageId': typeof AppHelpPageIdRoute
   '/app/records/$recordId': typeof AppRecordsRecordIdRoute
   '/app/wallets/$walletId': typeof AppWalletsWalletIdRoute
+  '/app/help': typeof AppHelpIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -158,8 +174,10 @@ export interface FileRoutesById {
   '/app/budgets/$budgetId': typeof AppBudgetsBudgetIdRoute
   '/app/budgets_/history': typeof AppBudgetsHistoryRoute
   '/app/goals/$goalId': typeof AppGoalsGoalIdRoute
+  '/app/help/$pageId': typeof AppHelpPageIdRoute
   '/app/records/$recordId': typeof AppRecordsRecordIdRoute
   '/app/wallets/$walletId': typeof AppWalletsWalletIdRoute
+  '/app/help/': typeof AppHelpIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -178,8 +196,10 @@ export interface FileRouteTypes {
     | '/app/budgets/$budgetId'
     | '/app/budgets/history'
     | '/app/goals/$goalId'
+    | '/app/help/$pageId'
     | '/app/records/$recordId'
     | '/app/wallets/$walletId'
+    | '/app/help/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -195,8 +215,10 @@ export interface FileRouteTypes {
     | '/app/budgets/$budgetId'
     | '/app/budgets/history'
     | '/app/goals/$goalId'
+    | '/app/help/$pageId'
     | '/app/records/$recordId'
     | '/app/wallets/$walletId'
+    | '/app/help'
   id:
     | '__root__'
     | '/'
@@ -213,8 +235,10 @@ export interface FileRouteTypes {
     | '/app/budgets/$budgetId'
     | '/app/budgets_/history'
     | '/app/goals/$goalId'
+    | '/app/help/$pageId'
     | '/app/records/$recordId'
     | '/app/wallets/$walletId'
+    | '/app/help/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -322,6 +346,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppGoalsGoalIdRouteImport
       parentRoute: typeof AppGoalsRoute
     }
+    '/app/help/': {
+      id: '/app/help/'
+      path: '/help'
+      fullPath: '/app/help/'
+      preLoaderRoute: typeof AppHelpIndexRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/app/help/$pageId': {
+      id: '/app/help/$pageId'
+      path: '/help/$pageId'
+      fullPath: '/app/help/$pageId'
+      preLoaderRoute: typeof AppHelpPageIdRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/app/records/$recordId': {
       id: '/app/records/$recordId'
       path: '/$recordId'
@@ -398,6 +436,8 @@ interface AppRouteChildren {
   AppWalletsRoute: typeof AppWalletsRouteWithChildren
   AppIndexRoute: typeof AppIndexRoute
   AppBudgetsHistoryRoute: typeof AppBudgetsHistoryRoute
+  AppHelpPageIdRoute: typeof AppHelpPageIdRoute
+  AppHelpIndexRoute: typeof AppHelpIndexRoute
 }
 
 const AppRouteChildren: AppRouteChildren = {
@@ -411,6 +451,8 @@ const AppRouteChildren: AppRouteChildren = {
   AppWalletsRoute: AppWalletsRouteWithChildren,
   AppIndexRoute: AppIndexRoute,
   AppBudgetsHistoryRoute: AppBudgetsHistoryRoute,
+  AppHelpPageIdRoute: AppHelpPageIdRoute,
+  AppHelpIndexRoute: AppHelpIndexRoute,
 }
 
 const AppRouteWithChildren = AppRoute._addFileChildren(AppRouteChildren)

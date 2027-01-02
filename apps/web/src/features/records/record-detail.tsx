@@ -1,4 +1,4 @@
-import { budgetNames, walletName } from "@kaget/core/describe";
+import { balanceAround, budgetNames, walletName } from "@kaget/core/describe";
 import type { LedgerRecord } from "@kaget/core/ledger";
 import { BalanceHero } from "@kaget/ui/balance-hero";
 import { Facts } from "../../components/facts";
@@ -25,6 +25,8 @@ export function RecordDetail({ record }: { record: LedgerRecord }) {
   const covers = ledger.fundings.filter((row) => row.recordId === record.id);
   const budgetName = (id?: string) => ledger.budgets.find((budget) => budget.id === id)?.name;
 
+  const balance = record.type === "adjustment" && balanceAround(ledger, record);
+
   const facts: ([string, string] | false | undefined)[] = [
     ...(record.type === "expense"
       ? ([
@@ -49,7 +51,13 @@ export function RecordDetail({ record }: { record: LedgerRecord }) {
           ["Fee", format(record.fee, { cents: "always" })],
         ] as [string, string][])
       : []),
-    record.type === "adjustment" && ["Wallet", text.wallet(record)],
+    ...(balance
+      ? ([
+          ["Wallet", text.wallet(record)],
+          ["Balance before", format(balance.before, { cents: "always" })],
+          ["Balance after", format(balance.after, { cents: "always" })],
+        ] as [string, string][])
+      : []),
     goal && [record.type === "transfer" ? "Withdrawn from" : "Bought with", goal.name],
     text.extraNote(record) ? ["Note", text.extraNote(record) ?? ""] : undefined,
   ];

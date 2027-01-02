@@ -92,3 +92,30 @@ test("looks back at a past month", async ({ page }) => {
   await expect(page.getByText("$20 over")).toBeVisible();
   await expect(page.getByText("Spent $120 of $100")).toBeVisible();
 });
+
+test("a one-time budget can only return its leftover, and then leaves", async ({ page }) => {
+  await setDate(page, "2027-01-12");
+  await setUp(page);
+  await page.goto("/app/budgets?form=budget");
+  await page.getByLabel("Budget name").fill("Trip");
+  await page.getByLabel("Amount each month").fill("300");
+  await expect(page.getByText("At month end, suggest")).toBeVisible();
+  await page.getByText("Just once").click();
+  await expect(page.getByText("At month end, suggest")).toBeHidden();
+  await page.getByRole("button", { name: "Choose wallets" }).click();
+  await page.getByRole("spinbutton", { name: "Main Bank" }).fill("300");
+  await page.getByRole("button", { name: "Set aside $300" }).click();
+  await expect(page.getByRole("dialog")).toBeHidden();
+
+  await setDate(page, "2027-02-01");
+  await page.goto("/app/budgets");
+  await page.getByRole("link", { name: "Review leftovers" }).click();
+  const choice = page.getByRole("radiogroup", { name: "What to do with Trip" });
+  await expect(choice.getByRole("radio")).toHaveCount(1);
+  await expect(choice.getByRole("radio", { name: "Return to free" })).toBeChecked();
+  await page.getByRole("button", { name: "Confirm" }).click();
+  await expect(page.getByRole("heading", { name: "No budgets yet" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Review leftovers" })).toBeHidden();
+  await page.getByRole("link", { name: "Wallets" }).click();
+  await expect(page.getByRole("main").getByText("$1,000 free").first()).toBeVisible();
+});

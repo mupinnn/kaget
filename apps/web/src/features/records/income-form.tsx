@@ -1,13 +1,11 @@
 import { walletName } from "@kaget/core/describe";
 import type { Income } from "@kaget/core/ledger";
-import { addIncomeSource, saveRecord } from "@kaget/core/records";
-import { MAX_NAME_LENGTH } from "@kaget/core/setup";
-import { Button } from "@kaget/ui/button";
+import { saveRecord } from "@kaget/core/records";
 import { ChoiceChips } from "@kaget/ui/choice-chips";
-import { TextField } from "@kaget/ui/text-field";
 import { useState } from "react";
 import { FieldCard, Form } from "../../components/form";
 import { useChange, useLedger } from "../../data/queries";
+import { AddIncomeSource } from "./add-income-source";
 import {
   AmountInput,
   NoteField,
@@ -71,57 +69,9 @@ export function IncomeForm({ draft, record, onSaved }: RecordTypeFormProps<Incom
           onValueChange={(details) => setSource(details.value)}
         />
       </FieldCard>
-      <AddSource onAdded={setSource} />
+      <AddIncomeSource onAdded={setSource} />
       <NoteField draft={draft} />
       <RecordDate draft={draft} />
     </Form>
-  );
-}
-
-function AddSource({ onAdded }: { onAdded: (name: string) => void }) {
-  const save = useChange();
-  const [open, setOpen] = useState(false);
-  const [name, setName] = useState("");
-
-  const add = () => {
-    if (!name.trim()) return;
-    save.mutate((current) => addIncomeSource(current, name), {
-      onSuccess: () => {
-        onAdded(name.trim());
-        setName("");
-        setOpen(false);
-      },
-    });
-  };
-
-  if (!open) {
-    return (
-      <Button variant="add" onClick={() => setOpen(true)}>
-        + Add income source
-      </Button>
-    );
-  }
-  return (
-    <div className="flex gap-8">
-      <TextField
-        autoFocus
-        variant="standalone"
-        label="New income source"
-        placeholder="Source name"
-        className="md:bg-ground"
-        maxLength={MAX_NAME_LENGTH}
-        value={name}
-        onChange={(event) => setName(event.target.value)}
-        onKeyDown={(event) => {
-          if (event.key !== "Enter") return;
-          // Adds the source instead of saving the income.
-          event.preventDefault();
-          add();
-        }}
-      />
-      <Button className="h-field w-auto rounded-field" disabled={!name.trim()} onClick={add}>
-        Add
-      </Button>
-    </div>
   );
 }
